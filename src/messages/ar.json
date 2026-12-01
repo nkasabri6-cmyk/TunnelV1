@@ -216,7 +216,8 @@
     "support_manage": "خدمة العملاء",
     "vendor_manage": "طلب المزوّد والصفحة العامة",
     "integrations_manage": "التكاملات",
-    "audit_view": "سجل النشاط"
+    "audit_view": "سجل النشاط",
+    "orders_purchase": "الطلبات وطلبات عروض الأسعار"
   },
   "sell": {
     "title": "البيع في TUNNEL",

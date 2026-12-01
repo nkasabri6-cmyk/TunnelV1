@@ -216,7 +216,8 @@
     "support_manage": "שירות לקוחות",
     "vendor_manage": "בקשת ספק ועמוד ציבורי",
     "integrations_manage": "אינטגרציות",
-    "audit_view": "יומן פעילות"
+    "audit_view": "יומן פעילות",
+    "orders_purchase": "הזמנות ובקשות הצעת מחיר"
   },
   "sell": {
     "title": "מכירה ב-TUNNEL",

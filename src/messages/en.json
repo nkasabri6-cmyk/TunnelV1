@@ -216,7 +216,8 @@
     "support_manage": "Customer service",
     "vendor_manage": "Vendor application & public page",
     "integrations_manage": "Integrations",
-    "audit_view": "Activity log"
+    "audit_view": "Activity log",
+    "orders_purchase": "Place orders & quote requests"
   },
   "sell": {
     "title": "Selling on TUNNEL",
