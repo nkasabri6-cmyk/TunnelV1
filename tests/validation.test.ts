@@ -54,3 +54,13 @@ describe("dbErrorKey", () => {
     expect(dbErrorKey("weird")).toBe("generic");
   });
 });
+
+import { nextStatuses } from "../src/lib/domain/order-flow";
+describe("order flow (UI mirror of transition_order)", () => {
+  it("vendor and buyer moves", () => {
+    expect(nextStatuses("pending_vendor", "vendor")).toEqual(["accepted", "declined"]);
+    expect(nextStatuses("pending_vendor", "buyer")).toEqual(["cancelled"]);
+    expect(nextStatuses("delivered", "vendor")).toEqual([]);
+    expect(nextStatuses("completed", "buyer")).toEqual([]);
+  });
+});

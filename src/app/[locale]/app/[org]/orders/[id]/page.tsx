@@ -1,0 +1,104 @@
+import { notFound } from "next/navigation";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { StatusPill } from "@/components/ui/notice";
+import { OrderActions } from "@/components/orders/order-actions";
+import { nextStatuses, STATUS_TONE, type OrderStatus } from "@/lib/domain/order-flow";
+import { shekel } from "@/lib/domain/pricing";
+import { requireWorkspace } from "@/lib/session";
+import { createClient } from "@/lib/supabase/server";
+
+type Order = { id: string; number: string; status: OrderStatus; buyer_org_id: string; vendor_org_id: string; buyer_user_id: string; fulfillment: string;
+  shipping_address: Record<string, string> | null; buyer_note: string | null; subtotal: number; shipping: number; vat: number; vat_exempt: boolean;
+  total: number; commission: number; commission_bps: number; lead_days: number; created_at: string; source: string; payment_status: string };
+
+export default async function OrderPage({ params }: { params: Promise<{ locale: Locale; org: string; id: string }> }) {
+  const { locale, org, id } = await params;
+  setRequestLocale(locale);
+  const { profile, ws, can } = await requireWorkspace(locale, org);
+  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  const supabase = await createClient();
+  const { data: o } = await supabase.from("orders").select("*").eq("id", id).maybeSingle<Order>();
+  if (!o || (o.buyer_org_id !== ws.id && o.vendor_org_id !== ws.id)) notFound();
+  const [{ data: items }, { data: events }, { data: names }] = await Promise.all([
+    supabase.from("order_items").select("id,title,selection,brief,price,lead_days").eq("order_id", id),
+    supabase.from("order_events").select("id,from_status,to_status,note,created_at,actor_id").eq("order_id", id).order("created_at"),
+    supabase.rpc("org_display_names", { p_ids: [o.buyer_org_id, o.vendor_org_id] }),
+  ]);
+  const name = new Map(((names ?? []) as { id: string; name: string }[]).map((n) => [n.id, n.name]));
+  const side = o.vendor_org_id === ws.id ? "vendor" : "buyer";
+  const canAct = side === "vendor" ? can("orders.manage") : can("orders.purchase") || o.buyer_user_id === profile.id;
+  const moves = canAct ? nextStatuses(o.status, side) : [];
+  const t = await getTranslations("orders");
+  const format = await getFormatter();
+  const money = (a: number) => <span dir="ltr">{shekel(a, locale)}</span>;
+
+  return (
+    <div className="mx-auto max-w-5xl">
+      <Link href={`/app/${ws.slug}/orders?tab=${side === "vendor" ? "sales" : "purchases"}`} className="text-sm font-semibold text-tunnel hover:underline">← {t("title")}</Link>
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-4 border-b-2 border-ink pb-5">
+        <div>
+          <h1 className="display text-5xl" dir="ltr">{o.number}</h1>
+          <p className="mt-2 text-ink-soft">{side === "vendor" ? t("from") : t("vendor")}: <strong className="text-ink">{name.get(side === "vendor" ? o.buyer_org_id : o.vendor_org_id)}</strong>
+            · {format.dateTime(new Date(o.created_at), { dateStyle: "medium", timeStyle: "short" })}</p>
+        </div>
+        <StatusPill status={STATUS_TONE[o.status]}>{t(`status_${o.status}`)}</StatusPill>
+      </div>
+
+      <div className="mt-8 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
+        <div className="grid content-start gap-8">
+          <section>
+            <h2 className="text-xl font-extrabold">{t("items")}</h2>
+            <ul className="mt-3 divide-y divide-line border-y border-line">
+              {(items ?? []).map((i) => (
+                <li key={i.id} className="py-4">
+                  <div className="flex justify-between gap-3"><span className="font-bold">{i.title}</span>{money(i.price)}</div>
+                  <p className="mt-1 text-sm text-ink-soft" dir="ltr">{Object.entries({ qty: (i.selection as Record<string, unknown>).quantity, ...((i.selection as { options?: object }).options ?? {}) })
+                    .filter(([, v]) => v !== undefined).map(([k, v]) => `${k}: ${String(v)}`).join(" · ")}</p>
+                  {Object.keys(i.brief ?? {}).length > 0 && (
+                    <details className="mt-2 text-sm"><summary className="cursor-pointer font-semibold text-tunnel">{t("brief")}</summary>
+                      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                        {Object.entries(i.brief as Record<string, unknown>).map(([k, v]) => (
+                          <div key={k} className="contents"><dt className="text-ink-soft" dir="ltr">{k}</dt><dd className="whitespace-pre-line">{Array.isArray(v) ? v.join(", ") : String(v)}</dd></div>
+                        ))}
+                      </dl></details>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section>
+            <h2 className="text-xl font-extrabold">{t("timeline")}</h2>
+            <ol className="mt-3 grid gap-3 border-s-2 border-tunnel ps-5">
+              {(events ?? []).map((e) => (
+                <li key={e.id}>
+                  <p className="text-sm text-ink-soft">{format.dateTime(new Date(e.created_at), { dateStyle: "medium", timeStyle: "short" })}</p>
+                  {e.to_status && <p className="font-semibold">{t(`status_${e.to_status}`)}</p>}
+                  {e.note && <p className="whitespace-pre-line">{e.note}</p>}
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+
+        <aside className="grid content-start gap-6">
+          <dl className="grid grid-cols-[1fr_auto] gap-y-2 rounded-[var(--radius-panel)] bg-sheet p-5 ring-1 ring-line">
+            <dt>{t("subtotal")}</dt><dd>{money(o.subtotal)}</dd>
+            {o.shipping > 0 && (<><dt>{t("shippingFee")}</dt><dd>{money(o.shipping)}</dd></>)}
+            <dt>{o.vat_exempt ? t("vatExempt") : t("vat")}</dt><dd>{money(o.vat)}</dd>
+            <dt className="border-t border-line pt-2 font-extrabold">{t("total")}</dt><dd className="border-t border-line pt-2 font-extrabold">{money(o.total)}</dd>
+            {side === "vendor" && can("finance.view") && (<><dt className="text-sm text-ink-soft">{t("commission", { pct: o.commission_bps / 100 })}</dt><dd className="text-sm text-ink-soft">{money(o.commission)}</dd></>)}
+            <dt className="text-sm text-ink-soft">{t("payment")}</dt><dd className="text-sm">{t(`pay_${o.payment_status}`)}</dd>
+          </dl>
+          <dl className="grid gap-1 text-[0.95rem]">
+            <dt className="font-semibold">{t("fulfillment")}</dt><dd>{t(`ful_${o.fulfillment}`)} · {t("leadDays", { count: o.lead_days })}</dd>
+            {o.shipping_address && <dd className="text-ink-soft">{[o.shipping_address.street, o.shipping_address.city, o.shipping_address.zip].filter(Boolean).join(", ")} <span dir="ltr">{o.shipping_address.phone}</span></dd>}
+            {o.buyer_note && (<><dt className="mt-3 font-semibold">{t("noteToVendor")}</dt><dd className="whitespace-pre-line">{o.buyer_note}</dd></>)}
+          </dl>
+          <OrderActions orderId={o.id} moves={moves} />
+        </aside>
+      </div>
+    </div>
+  );
+}

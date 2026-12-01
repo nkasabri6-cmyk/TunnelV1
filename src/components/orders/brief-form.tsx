@@ -1,0 +1,86 @@
+"use client";
+import { useLocale, useTranslations } from "next-intl";
+
+export type BriefField = {
+  key: string; type: "text" | "textarea" | "select" | "multiselect" | "number" | "date" | "url";
+  label: { he: string; ar?: string; en?: string }; required?: boolean;
+  choices?: { value: string; label: { he: string; ar?: string; en?: string } }[];
+};
+export type BriefAnswers = Record<string, string | number | string[]>;
+
+const pick = (l: { he: string; ar?: string; en?: string }, locale: string) => (l as Record<string, string>)[locale] || l.he;
+const control = "w-full rounded-[var(--radius-field)] border border-line bg-sheet px-3.5 py-2.5 focus:border-tunnel focus:outline-none aria-[invalid=true]:border-bad";
+
+/** Dynamic brief (section 9). Validation is repeated on the server by validate_brief(). */
+export function BriefForm({ fields, value, onChange, errors = [] }: {
+  fields: BriefField[]; value: BriefAnswers; onChange: (v: BriefAnswers) => void; errors?: string[];
+}) {
+  const locale = useLocale();
+  const t = useTranslations("brief");
+  const set = (k: string, v: string | number | string[] | undefined) => {
+    const next = { ...value };
+    if (v === undefined || v === "" || (Array.isArray(v) && v.length === 0)) delete next[k]; else next[k] = v;
+    onChange(next);
+  };
+  return (
+    <div className="grid gap-5">
+      {fields.map((f) => {
+        const id = `brief-${f.key}`;
+        const bad = errors.includes(f.key);
+        const label = (
+          <span className="font-semibold">{pick(f.label, locale)}{!f.required && <span className="ms-2 text-sm font-normal text-ink-soft">{t("optional")}</span>}</span>
+        );
+        if (f.type === "select" || f.type === "multiselect") {
+          const cur = value[f.key];
+          const isOn = (v: string) => (f.type === "select" ? cur === v : Array.isArray(cur) && cur.includes(v));
+          return (
+            <fieldset key={f.key} className="grid gap-2" aria-invalid={bad}>
+              <legend className="mb-1">{label}</legend>
+              <div className="flex flex-wrap gap-2">
+                {f.choices!.map((c) => (
+                  <button key={c.value} type="button" aria-pressed={isOn(c.value)}
+                    onClick={() => {
+                      if (f.type === "select") set(f.key, isOn(c.value) && !f.required ? undefined : c.value);
+                      else { const arr = Array.isArray(cur) ? cur : []; set(f.key, isOn(c.value) ? arr.filter((x) => x !== c.value) : [...arr, c.value]); }
+                    }}
+                    className={`inline-flex min-h-10 items-center rounded-[var(--radius-chip)] border px-4 transition-colors ${isOn(c.value) ? "border-tunnel bg-tunnel text-paper" : "border-line bg-sheet hover:border-tunnel/60"}`}>
+                    {pick(c.label, locale)}
+                  </button>
+                ))}
+              </div>
+              {bad && <p className="text-sm text-bad">{t("required")}</p>}
+            </fieldset>
+          );
+        }
+        return (
+          <label key={f.key} htmlFor={id} className="grid gap-1.5">
+            {label}
+            {f.type === "textarea" ? (
+              <textarea id={id} rows={3} className={control} aria-invalid={bad} maxLength={4000}
+                value={(value[f.key] as string) ?? ""} onChange={(e) => set(f.key, e.target.value)} />
+            ) : (
+              <input id={id} className={control} aria-invalid={bad}
+                type={f.type === "number" ? "number" : f.type === "date" ? "date" : f.type === "url" ? "url" : "text"}
+                dir={f.type === "url" || f.type === "number" ? "ltr" : undefined} min={f.type === "number" ? 0 : undefined}
+                value={(value[f.key] as string | number) ?? ""}
+                onChange={(e) => set(f.key, f.type === "number" ? (e.target.value === "" ? undefined : Number(e.target.value)) : e.target.value)} />
+            )}
+            {bad && <span className="text-sm text-bad">{f.type === "url" ? t("badUrl") : t("required")}</span>}
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Client-side mirror of validate_brief() for instant feedback. */
+export function briefErrors(fields: BriefField[], v: BriefAnswers): string[] {
+  return fields.filter((f) => {
+    const a = v[f.key];
+    const empty = a === undefined || a === "" || (Array.isArray(a) && a.length === 0);
+    if (empty) return !!f.required;
+    if (f.type === "url") return !/^https?:\/\/\S{3,}$/.test(String(a));
+    if (f.type === "date") return !/^\d{4}-\d{2}-\d{2}$/.test(String(a));
+    return false;
+  }).map((f) => f.key);
+}

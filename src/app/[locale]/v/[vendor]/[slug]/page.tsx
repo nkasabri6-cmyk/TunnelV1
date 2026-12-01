@@ -12,6 +12,8 @@ import { localName } from "@/lib/domain/localized";
 import { offeringText } from "@/lib/domain/offering-text";
 import { offeringConfigSchema } from "@/lib/domain/pricing";
 import { createClient } from "@/lib/supabase/server";
+import { getUser } from "@/lib/session";
+import type { BriefField } from "@/components/orders/brief-form";
 
 type P = { params: Promise<{ locale: Locale; vendor: string; slug: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -35,7 +37,12 @@ export default async function ProductPage({ params }: P) {
   const top = tree.find((c) => c.id === f.category_id || c.children.some((s) => s.id === f.category_id));
   const sub = top?.children.find((s) => s.id === f.category_id);
   const supabase = await createClient();
-  const { data: flag } = await supabase.from("feature_flags").select("enabled").eq("key", "marketplace.checkout").maybeSingle();
+  const [{ data: flag }, { data: briefTpl }, user] = await Promise.all([
+    supabase.from("feature_flags").select("enabled").eq("key", "marketplace.orders").maybeSingle(),
+    supabase.rpc("brief_for_category", { p_category: f.category_id }),
+    getUser(),
+  ]);
+  const briefFields = [...((briefTpl as { fields?: BriefField[] } | null)?.fields ?? []), ...(((f as { brief_fields?: BriefField[] }).brief_fields) ?? [])];
 
   return (
     <>
@@ -63,11 +70,9 @@ export default async function ProductPage({ params }: P) {
           </div>
           <section aria-label={t("configure")} className="lg:sticky lg:top-6 lg:self-start">
             <div className="rounded-[var(--radius-panel)] bg-sheet p-6 ring-1 ring-line sm:p-8">
-              {cfg.pricing.mode === "quote" ? (
-                <p className="text-lg">{t("quoteOnly")}</p>
-              ) : (
-                <ProductPurchase config={cfg} leadDays={f.lead_time_days} vatExempt={d.vendor.vat_exempt} checkoutOpen={!!flag?.enabled} />
-              )}
+              <ProductPurchase offeringId={f.id} vendorId={d.vendor.id} categoryId={f.category_id} config={cfg} leadDays={f.lead_time_days}
+                vatExempt={d.vendor.vat_exempt} ordersOpen={!!flag?.enabled} loggedIn={!!user} briefFields={briefFields}
+                nextPath={`/v/${d.vendor.slug}/${slug}`} />
             </div>
           </section>
         </div>

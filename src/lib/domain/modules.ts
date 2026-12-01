@@ -4,11 +4,13 @@ import type { BusinessType } from "./validation";
  * Workspace navigation. Only modules that are actually built are listed here.
  * `requires` is a permission key enforced again by RLS on the server.
  */
-export type ModuleKey = "overview" | "catalog" | "team" | "sell" | "settings";
+export type ModuleKey = "overview" | "orders" | "requests" | "catalog" | "team" | "sell" | "settings";
 export type WorkspaceModule = { key: ModuleKey; href: string; requires?: string; vendorOnly?: boolean };
 
 export const WORKSPACE_MODULES: WorkspaceModule[] = [
   { key: "overview", href: "" },
+  { key: "orders", href: "/orders", requires: "orders.view" },
+  { key: "requests", href: "/requests", requires: "orders.view" },
   { key: "catalog", href: "/catalog", requires: "catalog.manage" },
   { key: "team", href: "/team", requires: "members.view" },
   { key: "sell", href: "/sell", requires: "vendor.manage" },

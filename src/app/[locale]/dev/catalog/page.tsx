@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { OfferingEditor } from "@/components/catalog/offering-editor";
-import { Configurator } from "@/components/catalog/configurator";
+import { ProductPurchase } from "@/components/store/product-purchase";
 import { PRESETS } from "@/lib/domain/presets";
 import { offeringConfigSchema } from "@/lib/domain/pricing";
 
@@ -26,7 +26,11 @@ export default async function DevCatalog({ params, searchParams }: { params: Pro
       ) : (
         <div className="mx-auto max-w-md rounded-[var(--radius-panel)] bg-sheet p-6 ring-1 ring-line">
           <h1 className="mb-5 text-2xl font-extrabold">{preset.title[locale]}</h1>
-          <Configurator config={config} leadDays={preset.lead} vatExempt={false} />
+          <ProductPurchase offeringId="00000000-0000-4000-8000-000000000001" vendorId="00000000-0000-4000-8000-000000000002" categoryId="00000000-0000-4000-8000-000000000000"
+            config={config} leadDays={preset.lead} vatExempt={false} ordersOpen loggedIn nextPath="/"
+            briefFields={[{ key: "has_design", type: "select", required: true, label: { he: "יש לכם קובץ מוכן לדפוס?", ar: "هل لديك ملف جاهز للطباعة؟", en: "Print-ready file?" },
+              choices: [{ value: "yes", label: { he: "כן", ar: "نعم", en: "Yes" } }, { value: "need", label: { he: "צריך עיצוב", ar: "أحتاج تصميمًا", en: "I need design" } }] },
+              { key: "notes", type: "textarea", label: { he: "הערות לבית הדפוס", ar: "ملاحظات للمطبعة", en: "Notes" } }]} />
         </div>
       )}
     </main>

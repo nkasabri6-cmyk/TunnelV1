@@ -22,6 +22,7 @@ export async function SiteHeader() {
         {profile ? (
           <>
             {isStaff(profile) && <Link href="/admin" className={buttonClass("ghost", "sm", "hidden sm:inline-flex")}>{t("admin")}</Link>}
+            <Link href="/cart" className={buttonClass("ghost", "sm")}>{t("cart")}</Link>
             <Link href="/app" className={buttonClass("primary", "sm")}>{t("workspace")}</Link>
             <form action={signOut}><button className={buttonClass("ghost", "sm")}>{t("logout")}</button></form>
           </>

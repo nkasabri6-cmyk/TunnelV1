@@ -3,7 +3,7 @@
 מרקטפלייס, רשת מקצועית ומערכת ניהול לעולם השיווק, הפרסום, הדפוס והקריאייטיב בישראל.
 עברית (ברירת מחדל) · العربية · English.
 
-- 📐 [ארכיטקטורה](docs/ARCHITECTURE.md) · 🔎 [מחקר והחלטות](docs/RESEARCH.md) · 🗺️ [PRD ותוכנית פיתוח](docs/ROADMAP.md)
+- ✅ [מסמך התקדמות](docs/PROGRESS.md) · 📐 [ארכיטקטורה](docs/ARCHITECTURE.md) · 🔎 [מחקר והחלטות](docs/RESEARCH.md) · 🗺️ [PRD ותוכנית פיתוח](docs/ROADMAP.md)
 
 ## מה עובד היום (שלב 0)
 אתר ציבורי + קטלוג (18 תחומים / 103 תתי-תחומים) + חיפוש · התחברות אחת · סביבות עבודה מרובות לכל משתמש · צוות, תפקידים והרשאות · הזמנת עובדים · בקשת ספק ואישור ע״י TUNNEL · מנוע עמלות · Feature Flags · Super Admin.
@@ -23,7 +23,7 @@ npm run lint                 # typecheck
 npx supabase link --project-ref <ref>
 npx supabase db push
 ```
-טסטי אבטחה ובידוד: הריצו את `supabase/tests/tenancy_isolation.sql` ב-SQL Editor. הצלחה = הודעה `TUNNEL TESTS PASSED (28 checks)` (הטסט תמיד מסתיים ב-rollback).
+טסטי בסיס נתונים (108 בדיקות): `PGHOST=... PGPORT=... scripts/db-test.sh` בונה מסד נקי מהמיגרציות ומריץ את כל `supabase/tests/*.sql` (כל טסט מסתיים ב-rollback). רץ גם ב-GitHub Actions בכל push.
 
 קטגוריות: עורכים את `scripts/categories.py` ומריצים `python3 scripts/categories.py` ליצירת מיגרציית ה-seed.
 
