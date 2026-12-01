@@ -145,8 +145,11 @@ begin
   end if;
 
   units := qty * measure;
+  -- highest tier reached; below the first tier, the first tier's price applies (min_total protects the vendor)
   select t into tier from jsonb_array_elements(coalesce(p->'tiers', '[]')) t
-   where (t->>'min_qty')::numeric <= units order by (t->>'min_qty')::numeric desc limit 1;
+   order by ((t->>'min_qty')::numeric <= units) desc,
+            case when (t->>'min_qty')::numeric <= units then -(t->>'min_qty')::numeric else (t->>'min_qty')::numeric end
+   limit 1;
   if tier is not null then unit_price := (tier->>'unit_price')::numeric;
   elsif p ? 'base_price' then unit_price := (p->>'base_price')::numeric;
   else return jsonb_build_object('ok', false, 'errors', jsonb_build_array('no_price')); end if;

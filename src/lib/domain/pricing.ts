@@ -59,8 +59,8 @@ export const offeringConfigSchema = z.object({
   }),
   options: z.array(option).max(30).default([]),
   rules: z.array(z.object({
-    when: z.record(z.string(), z.union([z.string(), z.boolean()])),
-    forbid: z.record(z.string(), z.array(z.union([z.string(), z.boolean()]))),
+    when: z.record(z.string(), z.union([z.string(), z.boolean(), z.number()])),
+    forbid: z.record(z.string(), z.array(z.union([z.string(), z.boolean(), z.number()]))),
   })).max(50).default([]),
 });
 
@@ -109,15 +109,16 @@ export function computePrice(config: OfferingConfig, sel: Selections, baseLeadDa
   for (const r of config.rules) {
     const matches = Object.entries(r.when).every(([k, v]) => chosen[k] === v);
     if (!matches) continue;
-    for (const [k, vals] of Object.entries(r.forbid)) if (vals.includes(chosen[k] as string | boolean)) errors.push(`rule:${k}`);
+    for (const [k, vals] of Object.entries(r.forbid)) if (chosen[k] !== undefined && vals.includes(chosen[k] as string | boolean | number)) errors.push(`rule:${k}`);
   }
   if (errors.length) return { ok: false, errors: [...new Set(errors)] };
 
   const units = qty * measure;
   const tiers = [...p.tiers].sort((a, b) => a.min_qty - b.min_qty);
-  const tierHit = tiers.filter((t) => units >= t.min_qty).pop();
-  const unitPrice = tierHit ? tierHit.unit_price : p.base_price ?? 0;
+  // highest tier reached; below the first tier, the first tier's price applies (min_total protects the vendor)
+  const tierHit = tiers.filter((t) => units >= t.min_qty).pop() ?? tiers[0];
   if (!tierHit && p.base_price === undefined) return { ok: false, errors: ["no_price"] };
+  const unitPrice = tierHit ? tierHit.unit_price : p.base_price!;
 
   const lines: PriceLine[] = [{ key: "base", amount: units * unitPrice }];
   if (p.setup_fee) lines.push({ key: "setup", amount: p.setup_fee });
@@ -159,4 +160,7 @@ export function computePrice(config: OfferingConfig, sel: Selections, baseLeadDa
 export const VAT_BPS = 1800; // 18% (Israel, 2026). Exempt dealers (osek patur) charge none.
 export const withVat = (agorot: number, exempt: boolean) => (exempt ? agorot : round((agorot * (10000 + VAT_BPS)) / 10000));
 export const shekel = (agorot: number, locale: string) =>
-  new Intl.NumberFormat(locale === "he" ? "he-IL" : locale === "ar" ? "ar-IL" : "en-IL", { style: "currency", currency: "ILS", maximumFractionDigits: agorot % 100 ? 2 : 0 }).format(agorot / 100);
+  new Intl.NumberFormat(numberLocale(locale), { style: "currency", currency: "ILS", maximumFractionDigits: agorot % 100 ? 2 : 0 }).format(agorot / 100);
+
+/** Western digits in all three languages (standard for Arabic in Israel and consistent with inputs). */
+export const numberLocale = (locale: string) => (locale === "he" ? "he-IL" : locale === "ar" ? "ar-IL-u-nu-latn" : "en-IL");

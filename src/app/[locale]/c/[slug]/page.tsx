@@ -7,6 +7,8 @@ import { buttonClass } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { getCategory } from "@/lib/data/catalog";
+import { listings } from "@/lib/data/store";
+import { OfferingList } from "@/components/store/offering-list";
 import { localName } from "@/lib/domain/localized";
 
 type P = { params: Promise<{ locale: Locale; slug: string }> };
@@ -24,6 +26,7 @@ export default async function CategoryPage({ params }: P) {
   if (!found) notFound();
   const { category, parent, children } = found;
   const t = await getTranslations("category");
+  const items = await listings({ category: category.id });
 
   return (
     <>
@@ -55,11 +58,15 @@ export default async function CategoryPage({ params }: P) {
           </section>
         )}
 
+        {items.length > 0 && <section className="mt-12"><OfferingList items={items} locale={locale} /></section>}
+
+        {items.length === 0 && (
         <section className="mt-14 grid max-w-2xl gap-4 rounded-[var(--radius-panel)] border-2 border-dashed border-line p-8">
           <h2 className="text-2xl font-extrabold">{t("emptyTitle")}</h2>
           <p className="text-ink-soft">{t("emptyBody")}</p>
           <Link href="/sell" className={buttonClass("primary", "md", "justify-self-start")}>{t("emptyCta")}</Link>
         </section>
+        )}
       </main>
       <SiteFooter />
     </>

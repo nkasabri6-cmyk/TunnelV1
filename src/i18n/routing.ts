@@ -4,6 +4,8 @@ export const routing = defineRouting({
   locales: ["he", "ar", "en"],
   defaultLocale: "he",
   localePrefix: "as-needed",
+  // Hebrew is the default for everyone; visitors switch language explicitly (choice is remembered by cookie)
+  localeDetection: false,
 });
 
 export type Locale = (typeof routing.locales)[number];

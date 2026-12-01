@@ -126,7 +126,7 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: L
             <tbody>
               {(perms ?? []).map((p) => (
                 <tr key={p.key} className="border-t border-line">
-                  <th scope="row" className="sticky start-0 bg-sheet p-3 text-start font-medium">{tp(p.key)}</th>
+                  <th scope="row" className="sticky start-0 bg-sheet p-3 text-start font-medium">{tp(p.key.replace(".", "_"))}</th>
                   {roleList.map((r) => {
                     const has = r.key === "owner" || r.permissions.includes("*") || r.permissions.includes(p.key);
                     return <td key={r.id} className="p-3 text-center">{has ? <span className="text-tunnel" aria-label="✓">●</span> : <span className="text-line" aria-label="—">○</span>}</td>;
