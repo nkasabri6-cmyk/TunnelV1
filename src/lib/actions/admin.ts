@@ -72,3 +72,17 @@ export async function toggleFlag(form: FormData) {
   await supabase.from("feature_flags").update({ enabled: !enabled, updated_by: user!.id, updated_at: new Date().toISOString() }).eq("key", key);
   revalidatePath("/", "layout");
 }
+
+export async function addEarlyAccess(form: FormData) {
+  const email = z.email().parse(String(form.get("email") ?? "").trim().toLowerCase());
+  const supabase = await staff(["admin"]);
+  const user = await getProfile();
+  await supabase.from("early_access").upsert({ email, note: String(form.get("note") ?? "").slice(0, 200) || null, added_by: user!.id });
+  revalidatePath("/", "layout");
+}
+
+export async function removeEarlyAccess(form: FormData) {
+  const supabase = await staff(["admin"]);
+  await supabase.from("early_access").delete().eq("email", z.email().parse(form.get("email")));
+  revalidatePath("/", "layout");
+}

@@ -19,6 +19,7 @@ export default async function AdminLayout({ children, params }: { children: Reac
     { href: "/vendors", label: t("vendors") },
     { href: "/commissions", label: t("commissions") },
     { href: "/flags", label: t("flags") },
+    { href: "/access", label: t("access") },
   ];
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[272px_1fr]">

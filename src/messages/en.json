@@ -68,7 +68,8 @@
     "invalidCredentials": "Wrong email or password.",
     "emailNotConfirmed": "Confirm your email before logging in. Look for the link in your inbox.",
     "confirmFailed": "That confirmation link is invalid or expired. Log in again to get a new one.",
-    "termsNote": "Creating an account means you accept the terms of use and privacy policy (draft)."
+    "termsNote": "Creating an account means you accept the terms of use and privacy policy (draft).",
+    "signupClosed": "TUNNEL is in early access: sign-up is open to invited people only. Want in? Write to us and we'll add you."
   },
   "workspace": {
     "chooserTitle": "Which workspace?",
@@ -315,7 +316,13 @@
     "off": "Off",
     "toggle": "Toggle",
     "categoriesSub": "{count} active categories. Full catalog editing comes next.",
-    "scope": "Rule type"
+    "scope": "Rule type",
+    "access": "Early access",
+    "accessSub": "Public sign-up is closed. Only listed emails, invited employees and admins can create accounts.",
+    "addEmail": "Add to list",
+    "email": "Email",
+    "removeEmail": "Remove",
+    "listEmpty": "The list is empty."
   },
   "legal": {
     "draft": "Draft {version} — not yet reviewed by a lawyer. Not to be relied on before commercial launch.",

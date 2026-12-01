@@ -43,6 +43,9 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   if (!parsed.success) return { error: "validation" };
   const next = safeNext(form.get("next"));
   const supabase = await createClient();
+  // Closed beta: the database blocks the insert anyway; checking first gives a clear message.
+  const { data: allowed } = await supabase.rpc("signup_allowed", { p_email: parsed.data.email });
+  if (!allowed) return { error: "signupClosed" };
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -51,7 +54,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
       emailRedirectTo: `${await origin()}/auth/confirm?next=${encodeURIComponent(`/${locale}${next}`)}`,
     },
   });
-  if (error) return { error: error.code === "weak_password" ? "validation" : "generic" };
+  if (error) return { error: error.code === "weak_password" ? "validation" : /database error|signup closed/i.test(error.message) ? "signupClosed" : "generic" };
   if (data.session) redirect({ href: next, locale }); // email confirmation disabled
   return { sentTo: parsed.data.email };
 }

@@ -8,6 +8,7 @@ declare
   cfg jsonb := '{"pricing":{"mode":"configurable","unit":"piece","setup_fee":2500,"tiers":[{"min_qty":100,"unit_price":40}],"quantity":{"min":100,"max":1000,"step":50}},
                  "options":[{"key":"paper","type":"select","required":true,"label":{"he":"נייר"},"choices":[{"value":"350g","label":{"he":"350"}}]}]}';
 begin
+  update public.feature_flags set enabled = true where key = 'auth.signup_open'; -- test users (rolled back)
   insert into auth.users(id, email, aud, role, raw_user_meta_data, instance_id) values
     (u_v, 'vendor-v@t.test', 'authenticated', 'authenticated', '{}', '00000000-0000-0000-0000-000000000000'),
     (u_w, 'vendor-w@t.test', 'authenticated', 'authenticated', '{}', '00000000-0000-0000-0000-000000000000'),

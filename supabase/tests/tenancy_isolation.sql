@@ -8,6 +8,7 @@ declare
   org_a uuid; org_b uuid; role_designer uuid; role_owner_a uuid; inv_token text; app_id uuid;
   cat_bc uuid; n int; ok boolean; checks int := 0;
 begin
+  update public.feature_flags set enabled = true where key = 'auth.signup_open'; -- test users (rolled back)
   insert into auth.users(id, email, aud, role, raw_user_meta_data, instance_id)
   values (ua, 'test-a@tunnel.test', 'authenticated', 'authenticated', '{"full_name":"A","locale":"he"}', '00000000-0000-0000-0000-000000000000'),
          (ub, 'test-b@tunnel.test', 'authenticated', 'authenticated', '{"full_name":"B","locale":"ar"}', '00000000-0000-0000-0000-000000000000'),

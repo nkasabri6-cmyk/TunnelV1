@@ -11,7 +11,7 @@ export function AuthForm({ mode, next, initialError }: { mode: "login" | "signup
   const t = useTranslations("auth");
   const te = useTranslations("errors");
   const [state, action] = useActionState<AuthState, FormData>(mode === "login" ? signIn : signUp, initialError ? { error: initialError } : null);
-  const errorText = (k?: string) => (k ? (["invalidCredentials", "emailNotConfirmed", "confirmFailed"].includes(k) ? t(k) : te(k)) : null);
+  const errorText = (k?: string) => (k ? (["invalidCredentials", "emailNotConfirmed", "confirmFailed", "signupClosed"].includes(k) ? t(k) : te(k)) : null);
 
   if (state?.sentTo) {
     return (
