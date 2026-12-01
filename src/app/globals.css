@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   TUNNEL design tokens — derived from the brand book (#2F3AB5 / #F2F2F2).
+   One family (Rubik: Hebrew + Arabic + Latin). Heavy weights echo the
+   wordmark's chunky, soft-cornered letters; the comet arc is the signature.
+   --------------------------------------------------------------------------- */
+@theme {
+  --color-tunnel: #2f3ab5;        /* brand blue — primary actions, the arc */
+  --color-tunnel-deep: #232c8f;   /* pressed / hover */
+  --color-tunnel-tint: #e4e6f6;   /* selected rows, focus wash */
+  --color-paper: #f2f2f2;         /* brand off-white — page */
+  --color-sheet: #fbfbfb;         /* raised surfaces */
+  --color-ink: #161a4a;           /* text: a blue-black from the brand hue, not neutral */
+  --color-ink-soft: #4b4f78;      /* secondary text (7.4:1 on paper) */
+  --color-line: #d5d7e6;          /* hairlines, input borders */
+  --color-ok: #17724a;
+  --color-warn: #8a5a00;
+  --color-bad: #b3261e;
+
+  --font-sans: "Rubik Variable", system-ui, sans-serif; /* self-hosted (@fontsource-variable/rubik): no third-party font requests */
+
+  --radius-chip: 999px;
+  --radius-field: 10px;
+  --radius-panel: 18px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  ::selection { background: var(--color-tunnel); color: var(--color-paper); }
+  :focus-visible {
+    outline: 3px solid var(--color-tunnel);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  h1, h2, h3 { line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 { letter-spacing: 0; }
+}
+
+/* Display type: the heavy, tight setting used only for page-defining headlines */
+@utility display {
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
+
+/* Comet arc entrance — the one orchestrated motion on the site */
+@keyframes arc-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes star-in { from { opacity: 0; transform: scale(0.4) rotate(-40deg); } to { opacity: 1; transform: none; } }
+.arc-path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: arc-draw 1.1s var(--ease-out) 0.15s forwards; }
+.arc-star { opacity: 0; transform-box: fill-box; transform-origin: center; animation: star-in 0.5s var(--ease-out) 1.1s forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .arc-path { animation: none; stroke-dashoffset: 0; }
+  .arc-star { animation: none; opacity: 1; }
+  * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}

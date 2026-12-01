@@ -1,0 +1,39 @@
+import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { dirFor, routing, type Locale } from "@/i18n/routing";
+import { SITE_URL } from "@/lib/supabase/env";
+import "@fontsource-variable/rubik/wght.css";
+import "../globals.css";
+
+export const viewport: Viewport = { themeColor: "#2F3AB5", width: "device-width", initialScale: 1 };
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: t("title"), template: `%s · TUNNEL` },
+    description: t("description"),
+    alternates: { languages: { he: "/", ar: "/ar", en: "/en" } },
+    openGraph: { title: t("title"), description: t("description"), siteName: "TUNNEL", locale },
+  };
+}
+
+export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+  return (
+    <html lang={locale} dir={dirFor(locale as Locale)}>
+      <body className="min-h-dvh">
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}
