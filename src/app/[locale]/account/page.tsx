@@ -1,0 +1,83 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { SiteHeader } from "@/components/site/header";
+import { LocaleSwitcher } from "@/components/site/locale-switcher";
+import { buttonClass } from "@/components/ui/button";
+import { IconChat, IconChevron, IconGrid, IconHeart, IconReceipt, IconUser } from "@/components/ui/icons";
+import { signOut } from "@/lib/actions/auth";
+import { categoryArt } from "@/lib/media";
+import { getMyWorkspaces, getProfile, isStaff } from "@/lib/session";
+
+export const metadata: Metadata = { robots: { index: false } };
+const row = "flex min-h-14 items-center gap-3 px-4 font-semibold hover:bg-cream";
+
+export default async function Account({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("app");
+  const profile = await getProfile();
+  if (!profile) {
+    return (
+      <>
+        <SiteHeader />
+        <main id="main" className="mx-auto grid max-w-md justify-items-center gap-4 px-5 pt-12 pb-24 text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={categoryArt("social-media")} alt="" className="w-52" />
+          <h1 className="text-2xl font-extrabold">{t("loginTitle")}</h1>
+          <p className="text-ink-soft">{t("loginBody")}</p>
+          <Link href="/login?next=/account" className={buttonClass("primary", "lg")}>{t("loginCta")}</Link>
+        </main>
+      </>
+    );
+  }
+  const ws = await getMyWorkspaces();
+  const business = ws.filter((w) => w.business_types.some((b) => b !== "customer") || w.vendor_status !== "none");
+  const support = ws[0];
+  return (
+    <>
+      <SiteHeader />
+      <main id="main" className="mx-auto max-w-xl px-5 pt-6 pb-24 sm:pt-10">
+        <div className="flex items-center gap-4">
+          <span aria-hidden className="grid size-16 place-items-center rounded-full bg-tunnel text-2xl font-black text-paper">{(profile.full_name ?? profile.email)[0]}</span>
+          <div className="min-w-0">
+            <h1 className="truncate text-2xl font-extrabold">{profile.full_name ?? t("accountTitle")}</h1>
+            <p className="truncate text-sm text-ink-soft" dir="ltr">{profile.email}</p>
+          </div>
+        </div>
+
+        <ul className="mt-6 divide-y divide-line overflow-hidden rounded-[20px] bg-paper ring-1 ring-line">
+          <li><Link href="/orders" className={row}><IconReceipt className="size-5 text-tunnel" />{t("myOrders")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
+          <li><Link href="/messages" className={row}><IconChat className="size-5 text-tunnel" />{t("myMessages")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
+          <li><Link href="/favorites" className={row}><IconHeart className="size-5 text-tunnel" />{t("favoritesTitle")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
+          {support && <li><Link href={`/app/${support.slug}/support`} className={row}><IconUser className="size-5 text-tunnel" />{t("mySupport")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>}
+        </ul>
+
+        {(business.length > 0 || isStaff(profile)) && (
+          <ul className="mt-5 grid gap-3">
+            {business.map((w) => (
+              <li key={w.id}>
+                <Link href={`/app/${w.slug}`} className="flex items-center gap-3 rounded-[20px] bg-ink p-4 text-paper hover:bg-ink/90">
+                  <IconGrid className="size-6 shrink-0" />
+                  <span className="min-w-0"><span className="block font-bold">{t("businessCenter")} · {w.name}</span><span className="block text-sm text-paper/75">{t("businessCenterHint")}</span></span>
+                  <IconChevron className="ms-auto size-4 shrink-0" />
+                </Link>
+              </li>
+            ))}
+            {isStaff(profile) && <li><Link href="/admin" className="flex items-center gap-3 rounded-[20px] bg-wine p-4 font-bold text-paper">{t("adminLink")}<IconChevron className="ms-auto size-4" /></Link></li>}
+          </ul>
+        )}
+
+        <div className="mt-5 flex items-center justify-between gap-3 rounded-[20px] bg-paper p-4 ring-1 ring-line">
+          <span className="font-semibold">{t("language")}</span>
+          <LocaleSwitcher />
+        </div>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <Link href="/legal/customer_terms" className="text-sm text-ink-soft underline">{t("legal")}</Link>
+          <form action={signOut}><button className={buttonClass("ghost", "sm", "text-bad")}>{t("logout")}</button></form>
+        </div>
+      </main>
+    </>
+  );
+}

@@ -47,8 +47,14 @@ with sync_playwright() as p:
     ok(pg.context.cookies()[0]["httpOnly"], "pass cookie is httpOnly")
     seen(pg.get_by_text("סביבת הדגמה").first, "demo banner shown")
     ok(pg.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), "no horizontal scroll on the Demo Center (390px)")
-    seen(pg.get_by_role("heading", name="מוכנות המודולים"), "module readiness section")
+    for g in ("Marketplace — לקוחות", "Business Center — עסקים", "Employee Center — עובדים", "מערכות נוספות"):
+        seen(pg.get_by_role("heading", level=2, name=g), f"group: {g}")
+    ok(pg.get_by_text(re.compile(r"דרישות הושלמו")).count() == 0, "no development percentages on the main page")
+    pg.goto(f"{BASE}/demo/status", wait_until="networkidle")
+    seen(pg.get_by_role("heading", name="מוכנות המודולים"), "module readiness on the status page")
     ok("921" in pg.locator("#ready ~ p").first.inner_text(), "readiness covers all 921 requirements")
+    ok(pg.get_by_text(re.compile(r"\d+ מתוך \d+ דרישות הושלמו ונבדקו")).count() >= 11, "each system shows real tracker status")
+    pg.goto(f"{BASE}/demo", wait_until="networkidle")
 
     def go(url):
         for attempt in range(3):  # a dev server may abort the first hit of a route while compiling it
@@ -59,11 +65,46 @@ with sync_playwright() as p:
 
     def enter_as(name):
         go(f"{BASE}/demo")
-        pg.locator("#accounts ~ div").get_by_role("button", name=f"כניסה: {name}").click()
+        pg.locator("#accounts > summary").click()
+        pg.locator("#accounts").get_by_role("button", name=f"כניסה: {name}").click()
         try: pg.wait_for_url(lambda u: not u.rstrip("/").endswith("/demo"), timeout=30000)
         except Exception:
             pg.screenshot(path="/tmp/e2e-fail-demo-switch.png", full_page=True); raise
         pg.wait_for_load_state("networkidle")
+
+    # ---- system cards: every system, its status from the tracker, and a role picker
+    for name in ("לקוחה פרטית", "לקוח עסקי", "בית דפוס", "משרד פרסום", "סטודיו לעיצוב", "שלטי חוצות", "חברת שילוט", "צלם", "חברת הפקות", "סושיאל ויוצרי תוכן", "Super Admin"):
+        seen(pg.get_by_role("heading", level=3, name=name, exact=True), f"system card: {name}")
+    seen(pg.get_by_text("עוד לא נבנה"), "unbuilt systems are labelled honestly, with no enter button")
+    ok(pg.locator("li", has=pg.get_by_role("heading", name="Marketing Center")).get_by_role("button").count() == 0, "no fake enter button")
+    seen(pg.locator("#g-employee ~ div").get_by_text("עובד שטח"), "employee center lists the field worker role")
+    card = pg.locator("li", has=pg.get_by_role("heading", level=3, name="בית דפוס"))
+    card.get_by_label("כניסה בתור").select_option("print_finance")
+    card.get_by_role("button", name="כניסה למערכת: בית דפוס").click()
+    pg.wait_for_url(re.compile(r"/app/orly-print-demo$"), timeout=30000)
+    seen(pg.get_by_text("מחובר/ת כ: אילנה"), "role picker signs in as the chosen employee")
+
+    # ---- scenario: every step signs in as the right person and opens the exact screen
+    go(f"{BASE}/demo/s/print")
+    seen(pg.get_by_role("heading", level=1, name="הזמנת כרטיסי ביקור מקצה לקצה"), "print scenario page")
+    ok(pg.locator("ol > li").count() == 11, "print scenario has 11 steps")
+    pg.get_by_role("button", name="פתיחה בתור שי פרץ — 5", exact=True).click()
+    pg.wait_for_url(re.compile(r"/app/orly-print-demo/orders\?tab=sales$"), timeout=30000)
+    seen(pg.get_by_text("מחובר/ת כ: שי פרץ"), "scenario step switched to sales")
+    go(f"{BASE}/demo/s/print")
+    pg.get_by_role("button", name="בוצע").first.click()
+    pg.reload(); pg.wait_for_load_state("networkidle")
+    ok(pg.get_by_role("button", name="בוצע").first.get_attribute("aria-pressed") == "true", "step ticks are remembered")
+
+    # ---- floating dock: back to the Demo Center and quick switch from any page
+    go(f"{BASE}/c/print")
+    pg.locator("#demo-dock > summary").click()
+    pg.locator("#demo-dock").get_by_role("button", name="כניסה: דנה לוי").click()
+    pg.wait_for_url(lambda u: "/c/print" not in u, timeout=30000)
+    seen(pg.get_by_text("מחובר/ת כ: דנה לוי"), "dock switches account in one tap")
+    pg.locator("#demo-dock > summary").click()
+    pg.locator("#demo-dock").get_by_role("link", name="למרכז הדמו").click()
+    pg.wait_for_url(re.compile(r"/demo$"))
 
     # ---- one click: print sales manager sees the waiting order and accepts it
     enter_as("שי פרץ")
@@ -98,7 +139,7 @@ with sync_playwright() as p:
     # ---- switching languages keeps the demo
     go(f"{BASE}/ar/demo")
     seen(pg.get_by_text("بيئة عرض").first, "Arabic banner")
-    seen(pg.get_by_text("أنت متصل الآن كـمدير/ة النظام"), "Arabic Demo Center knows the current account")
+    seen(pg.get_by_text("الآن: مدير/ة النظام"), "Arabic Demo Center knows the current account")
 
     # ---- reset
     go(f"{BASE}/demo")

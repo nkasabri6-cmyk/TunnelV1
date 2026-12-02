@@ -30,7 +30,8 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(1500)
     def be(name):
         go(f"{BASE}/demo")
-        pg.locator("#accounts ~ div").get_by_role("button", name=f"כניסה: {name}").click()
+        pg.locator("#accounts").evaluate("d => d.open = true")
+        pg.locator("#accounts").get_by_role("button", name=f"כניסה: {name}").click()
         pg.wait_for_url(lambda u: not u.rstrip("/").endswith("/demo"), timeout=30000); pg.wait_for_load_state("networkidle")
     rail = lambda title: pg.locator("section").filter(has=pg.get_by_role("heading", name=title, exact=True))
     def no_hscroll(where):

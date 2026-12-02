@@ -1,0 +1,183 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { SiteHeader } from "@/components/site/header";
+import { buttonClass } from "@/components/ui/button";
+import { IconArrowBack, IconChat, IconCheck } from "@/components/ui/icons";
+import { OrderActions } from "@/components/orders/order-actions";
+import { ProofCard } from "@/components/orders/proof-card";
+import { OrderTimeline } from "@/components/orders/timeline";
+import { FileList } from "@/components/files/file-list";
+import { FileUploader } from "@/components/files/file-uploader";
+import { ReviewForm } from "@/components/social/forms";
+import { Stars } from "@/components/social/stars";
+import { openCustomerChat } from "@/lib/actions/customer";
+import { orderAgain } from "@/lib/actions/home";
+import { buyerWorkspaces, stepOf, STEPS } from "@/lib/data/customer";
+import { nextStatuses, type OrderStatus } from "@/lib/domain/order-flow";
+import { describeSelection, type SpecSnapshot } from "@/lib/domain/order-item-text";
+import { shekel } from "@/lib/domain/pricing";
+import { categoryArt, mediaUrl } from "@/lib/media";
+import { requireProfile } from "@/lib/session";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { robots: { index: false } };
+
+export default async function TrackOrder({ params }: { params: Promise<{ locale: Locale; id: string }> }) {
+  const { locale, id } = await params;
+  setRequestLocale(locale);
+  await requireProfile(locale, `/orders/${id}`);
+  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  const ws = await buyerWorkspaces();
+  const supabase = await createClient();
+  const { data: o } = await supabase.from("orders").select("*").eq("id", id).in("buyer_org_id", ws.map((w) => w.id)).maybeSingle();
+  if (!o) notFound();
+  const [{ data: items }, { data: names }, { data: page }, { data: proofs }, { data: decisions, error: decisionsError }, { data: review }, { data: events }] = await Promise.all([
+    supabase.from("order_items").select("id,title,selection,price,spec_snapshot,offering_id,offerings(cover_path)").eq("order_id", id),
+    supabase.rpc("org_display_names", { p_ids: [o.vendor_org_id] }),
+    supabase.from("vendor_pages").select("logo_path").eq("org_id", o.vendor_org_id).maybeSingle(),
+    supabase.from("file_assets").select("id,name,created_at").eq("entity_type", "order").eq("entity_id", id).eq("purpose", "proof").is("deleted_at", null).order("created_at", { ascending: false }),
+    supabase.from("proof_decisions").select("file_id,decision,created_at").eq("order_id", id).order("created_at", { ascending: false }),
+    supabase.from("reviews").select("rating,body,vendor_reply").eq("order_id", id).maybeSingle(),
+    supabase.from("order_events").select("id,to_status,note,created_at").eq("order_id", id).order("created_at", { ascending: false }).limit(30),
+  ]);
+  const t = await getTranslations("app");
+  const to = await getTranslations("orders");
+  const ts = await getTranslations("social");
+  const tf = await getTranslations("files");
+  const format = await getFormatter();
+  const vendorName = ((names ?? []) as { name: string }[])[0]?.name ?? "—";
+  const logo = mediaUrl(page?.logo_path);
+  const step = stepOf(o.status);
+  const latestProof = (proofs ?? [])[0] as { id: string; name: string } | undefined;
+  const decided = (decisions ?? []).find((d) => d.file_id === latestProof?.id) as { decision: string } | undefined;
+  const open = !["declined", "cancelled", "completed"].includes(o.status);
+  const moves = nextStatuses(o.status as OrderStatus, "buyer");
+  const buyer = ws.find((w) => w.id === o.buyer_org_id)!;
+  const reason = (events ?? []).find((e) => e.to_status === o.status && e.note)?.note;
+  const money = (a: number) => <span dir="ltr">{shekel(a, locale)}</span>;
+
+  return (
+    <>
+      <SiteHeader />
+      <main id="main" className="mx-auto max-w-3xl px-5 pt-5 pb-24 sm:px-8 sm:pt-8">
+        <Link href="/orders" className="inline-flex items-center gap-1 text-sm font-semibold text-tunnel hover:underline"><IconArrowBack className="size-4" />{t("backToOrders")}</Link>
+
+        {/* Status */}
+        <section className={`mt-4 rounded-[28px] p-5 sm:p-7 ${step < 0 ? "bg-wine-tint" : "bg-cream"}`}>
+          <div className="flex items-center gap-3">
+            {logo
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={logo} alt="" className="size-12 rounded-[14px]" />
+              : <span aria-hidden className="grid size-12 place-items-center rounded-[14px] bg-tunnel text-lg font-bold text-paper">{vendorName[0]}</span>}
+            <div className="min-w-0">
+              <p className="truncate font-bold">{vendorName}</p>
+              <p className="text-sm text-ink-soft">{t("orderNo", { number: o.number })} · {format.dateTime(new Date(o.created_at), { dateStyle: "medium" })}</p>
+            </div>
+          </div>
+          <h1 className={`mt-5 text-[clamp(1.8rem,6vw,2.6rem)] font-black leading-tight ${step < 0 ? "text-wine" : "text-tunnel"}`}>{t(`st_${o.status}`)}</h1>
+          <p className="mt-1 text-ink-soft">{t(`sd_${o.status}`)}</p>
+          {reason && <p className="mt-3 rounded-[14px] bg-paper p-3 whitespace-pre-line">{reason}</p>}
+          {step >= 0 && (
+            <ol className="mt-6 grid grid-cols-5 gap-1.5" aria-label={t("track")}>
+              {STEPS.map((s, i) => (
+                <li key={s} className="grid gap-1.5" aria-current={i === step ? "step" : undefined}>
+                  <span className={`h-2 rounded-full ${i <= step ? "bg-tunnel" : "bg-paper"}`} />
+                  <span className={`flex items-center gap-0.5 text-[0.72rem] font-semibold sm:text-xs ${i <= step ? "text-ink" : "text-ink-soft"}`}>
+                    {i < step && <IconCheck className="size-3.5 text-tunnel" />}{t(`step_${s}`)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+
+        <div className="mt-5 grid gap-5">
+          {latestProof && !decided && open && !decisionsError && <ProofCard order={o.id} file={latestProof.id} fileName={latestProof.name} />}
+          {latestProof && decided && (
+            <p className={`rounded-[18px] p-4 font-semibold ${decided.decision === "approved" ? "bg-ok/10 text-ok" : "bg-wine-tint text-wine"}`}>
+              {decided.decision === "approved" ? t("proofApproved") : t("proofChanges")}: <bdi>{latestProof.name}</bdi>
+            </p>
+          )}
+
+          {/* Primary actions */}
+          <div className="grid gap-2 sm:grid-cols-2">
+            <form action={openCustomerChat}><input type="hidden" name="order" value={o.id} />
+              <button className={buttonClass("primary", "lg", "w-full")}><IconChat className="size-5" />{t("chat")}</button></form>
+            {["completed", "delivered"].includes(o.status) && (items ?? []).some((i) => i.offering_id) && (
+              <form action={orderAgain}><input type="hidden" name="order" value={o.id} />
+                <button className={buttonClass("quiet", "lg", "w-full")}>{(await getTranslations("feed"))("againCta")}</button></form>
+            )}
+          </div>
+          {moves.length > 0 && <OrderActions orderId={o.id} moves={moves} />}
+
+          {/* What was ordered */}
+          <section aria-labelledby="items" className="rounded-[24px] bg-paper p-5 ring-1 ring-line">
+            <h2 id="items" className="text-lg font-extrabold">{t("whatOrdered")}</h2>
+            <ul className="mt-3 grid gap-4">
+              {(items ?? []).map((i) => {
+                const img = mediaUrl((i as { offerings?: { cover_path?: string | null } | null }).offerings?.cover_path) ?? categoryArt("print");
+                return (
+                  <li key={i.id} className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-start gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={img} alt="" className="size-16 rounded-[12px] bg-cream object-cover" />
+                    <div className="min-w-0">
+                      <p className="font-bold">{i.title}</p>
+                      <p className="text-sm text-ink-soft">
+                        {describeSelection(i.selection as Parameters<typeof describeSelection>[0], (i.spec_snapshot ?? {}) as SpecSnapshot, locale,
+                          { quantity: to("specQuantity"), size: to("specSize"), yes: to("specYes") }).map((s) => `${s.label}: ${s.value}`).join(" · ")}
+                      </p>
+                    </div>
+                    <span className="font-bold">{money(i.price)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-1 border-t border-line pt-3 text-[0.95rem]">
+              <dt className="text-ink-soft">{to("subtotal")}</dt><dd>{money(o.subtotal)}</dd>
+              {o.shipping > 0 && (<><dt className="text-ink-soft">{to("shippingFee")}</dt><dd>{money(o.shipping)}</dd></>)}
+              <dt className="text-ink-soft">{o.vat_exempt ? to("vatExempt") : to("vat")}</dt><dd>{money(o.vat)}</dd>
+              <dt className="text-lg font-extrabold">{t("total")}</dt><dd className="text-lg font-extrabold">{money(o.total)}</dd>
+            </dl>
+            <p className="mt-3 rounded-[12px] bg-cream p-3 text-sm text-ink-soft">{t("payNote")}</p>
+          </section>
+
+          {/* Files */}
+          <section aria-labelledby="files" className="rounded-[24px] bg-paper p-5 ring-1 ring-line">
+            <h2 id="files" className="text-lg font-extrabold">{t("yourFiles")}</h2>
+            <p className="mt-1 text-sm text-ink-soft">{t("uploadHint")}</p>
+            <div className="mt-3"><FileList entityType="order" entityId={o.id} orgNames={{ [o.buyer_org_id]: buyer.name, [o.vendor_org_id]: vendorName }} emptyText={tf("empty")} /></div>
+            {open && <div className="mt-4"><FileUploader target={{ orgId: o.buyer_org_id, entityType: "order", entityId: o.id }} purposes={["print_file", "reference", "general"]} /></div>}
+          </section>
+
+          {/* Review */}
+          {o.status === "completed" && (
+            <section aria-labelledby="review" className="rounded-[24px] bg-cream p-5">
+              <h2 id="review" className="text-lg font-extrabold">{review ? ts("yourReview") : ts("rateTitle")}</h2>
+              {review ? (
+                <div className="mt-2 grid gap-2">
+                  <Stars value={review.rating} label={ts("stars", { n: review.rating })} />
+                  {review.body && <p className="whitespace-pre-line">{review.body}</p>}
+                  {review.vendor_reply && <p className="border-s-[3px] border-wine ps-3 text-[0.95rem]"><span className="font-semibold">{ts("vendorReply")}:</span> {review.vendor_reply}</p>}
+                </div>
+              ) : <div className="mt-3"><ReviewForm order={o.id} back={`/orders/${o.id}`} /></div>}
+            </section>
+          )}
+
+          {(events ?? []).length > 0 && (
+            <details className="rounded-[24px] bg-paper p-5 ring-1 ring-line" open>
+              <summary className="cursor-pointer text-lg font-extrabold">{to("timeline")}</summary>
+              <div className="mt-3"><OrderTimeline events={events ?? []} tone="wine" /></div>
+            </details>
+          )}
+
+          <p className="text-center text-sm text-ink-soft">
+            {t("help")} <Link href={`/app/${buyer.slug}/support/new?order=${o.id}`} className="font-semibold text-tunnel underline">{ts("support")}</Link>
+          </p>
+        </div>
+      </main>
+    </>
+  );
+}

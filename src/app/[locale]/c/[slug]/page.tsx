@@ -8,7 +8,8 @@ import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { getCategory } from "@/lib/data/catalog";
 import { listings } from "@/lib/data/store";
-import { OfferingList } from "@/components/store/offering-list";
+import { ProductGrid } from "@/components/store/product-grid";
+import { categoryArt } from "@/lib/media";
 import { localName } from "@/lib/domain/localized";
 
 type P = { params: Promise<{ locale: Locale; slug: string }> };
@@ -28,45 +29,65 @@ export default async function CategoryPage({ params }: P) {
   const t = await getTranslations("category");
   const items = await listings({ category: category.id });
 
+  const ta = await getTranslations("app");
+  const tq = await getTranslations("orders");
+  const art = categoryArt(category.slug === "billboards" ? "billboards" : (parent ?? category).slug);
+  const siblings = parent ? (await getCategory(parent.slug))!.children : children;
+
   return (
     <>
       <SiteHeader />
-      <main id="main" className="mx-auto max-w-[1240px] px-5 pb-24 sm:px-8">
-        <nav aria-label="breadcrumb" className="mt-6 text-sm text-ink-soft">
-          <ol className="flex flex-wrap gap-2">
-            <li><Link href="/#catalog" className="hover:text-tunnel">{t("breadcrumbHome")}</Link></li>
-            {parent && (<><li aria-hidden>/</li><li><Link href={`/c/${parent.slug}`} className="hover:text-tunnel">{localName(parent, locale)}</Link></li></>)}
-          </ol>
-        </nav>
-        <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-b-2 border-ink pb-5">
-          <h1 className="display text-[clamp(2.6rem,7vw,5.2rem)] text-tunnel">{localName(category, locale)}</h1>
-          <span className="text-ink-soft">{t(`kind_${category.offering_kind}`)}</span>
-        </div>
-
-        {children.length > 0 && (
-          <section aria-labelledby="subs" className="mt-10">
-            <h2 id="subs" className="text-lg font-bold">{t("subcategories")}</h2>
-            <ul className="mt-4 flex flex-wrap gap-2.5">
-              {children.map((c) => (
-                <li key={c.id}>
-                  <Link href={`/c/${c.slug}`} className="inline-flex h-11 items-center rounded-[var(--radius-chip)] border border-line bg-sheet px-5 font-medium hover:border-tunnel hover:text-tunnel">
-                    {localName(c, locale)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {items.length > 0 && <section className="mt-12"><OfferingList items={items} locale={locale} /></section>}
-
-        {items.length === 0 && (
-        <section className="mt-14 grid max-w-2xl gap-4 rounded-[var(--radius-panel)] border-2 border-dashed border-line p-8">
-          <h2 className="text-2xl font-extrabold">{t("emptyTitle")}</h2>
-          <p className="text-ink-soft">{t("emptyBody")}</p>
-          <Link href="/sell" className={buttonClass("primary", "md", "justify-self-start")}>{t("emptyCta")}</Link>
+      <main id="main" className="pb-24">
+        <section className="bg-cream">
+          <div className="mx-auto grid max-w-[1240px] items-center gap-4 px-5 pt-5 pb-6 sm:px-8 sm:pt-8 md:grid-cols-[1fr_20rem]">
+            <div className="min-w-0">
+              <nav aria-label="breadcrumb" className="text-sm text-ink-soft">
+                <ol className="flex flex-wrap gap-2">
+                  <li><Link href="/" className="hover:text-tunnel">{t("breadcrumbHome")}</Link></li>
+                  {parent && (<><li aria-hidden>/</li><li><Link href={`/c/${parent.slug}`} className="hover:text-tunnel">{localName(parent, locale)}</Link></li></>)}
+                </ol>
+              </nav>
+              <h1 className="display mt-3 text-[clamp(2.2rem,7vw,4.2rem)] text-tunnel">{localName(category, locale)}</h1>
+              <p className="mt-2 text-ink-soft">{t(`kind_${category.offering_kind}`)}</p>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={art} alt="" className="hidden w-full md:block" />
+          </div>
+          {siblings.length > 0 && (
+            <nav aria-label={t("subcategories")} className="mx-auto max-w-[1240px] pb-4">
+              <ul className="flex gap-2 overflow-x-auto px-5 pb-1 sm:px-8">
+                {siblings.map((c) => (
+                  <li key={c.id}>
+                    <Link href={`/c/${c.slug}`} aria-current={c.id === category.id ? "page" : undefined}
+                      className={`inline-flex h-10 items-center whitespace-nowrap rounded-full px-4 text-[0.95rem] font-semibold transition-colors ${c.id === category.id ? "bg-tunnel text-paper" : "bg-paper hover:bg-cream-deep"}`}>
+                      {localName(c, locale)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </section>
-        )}
+
+        <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+          {items.length > 0 && <section className="mt-8"><ProductGrid items={items} locale={locale} /></section>}
+
+          {items.length === 0 && (
+            <section className="mt-10 grid max-w-2xl gap-4 rounded-[24px] bg-cream p-8">
+              <h2 className="text-2xl font-extrabold">{t("emptyTitle")}</h2>
+              <p className="text-ink-soft">{t("emptyBody")}</p>
+              <Link href="/sell" className={buttonClass("primary", "md", "justify-self-start")}>{t("emptyCta")}</Link>
+            </section>
+          )}
+
+          <section className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-[24px] bg-wine p-6 text-paper sm:p-8">
+            <div>
+              <h2 className="text-xl font-extrabold">{tq("requestQuote")}</h2>
+              <p className="mt-1 text-paper/85">{tq("requestsIntro")}</p>
+            </div>
+            <Link href={`/request?category=${category.id}`} className="inline-flex h-11 items-center rounded-full bg-paper px-5 font-bold text-wine">{tq("newRfq")}</Link>
+          </section>
+        </div>
       </main>
       <SiteFooter />
     </>

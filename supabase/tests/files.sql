@@ -75,6 +75,22 @@ begin
   if (select count(*) from public.order_events where order_id = ord and note like 'file:proof:%') <> 1 then raise exception 'FAIL proof not on timeline'; end if; checks := checks + 1;
   begin perform public.remove_file(f1); ok := false; exception when others then ok := sqlerrm like '%forbidden%'; end;
   if not ok then raise exception 'FAIL vendor removed buyer file'; end if; checks := checks + 1;
+  -- proof approval: only the buyer decides; "changes" needs a note; only real proofs of this order
+  begin perform public.decide_proof(ord, f2, 'approved'); ok := false; exception when others then ok := sqlerrm like '%forbidden%'; end;
+  if not ok then raise exception 'FAIL vendor approved own proof'; end if; checks := checks + 1;
+  perform set_config('request.jwt.claims', json_build_object('sub', u_b, 'role', 'authenticated')::text, true);
+  begin perform public.decide_proof(ord, f1, 'approved'); ok := false; exception when others then ok := sqlerrm like '%proof not found%'; end;
+  if not ok then raise exception 'FAIL print file accepted as a proof'; end if; checks := checks + 1;
+  begin perform public.decide_proof(ord, f2, 'changes', ' '); ok := false; exception when others then ok := sqlerrm like '%note is required%'; end;
+  if not ok then raise exception 'FAIL changes without a note'; end if; checks := checks + 1;
+  perform public.decide_proof(ord, f2, 'changes', 'להגדיל את הלוגו');
+  perform public.decide_proof(ord, f2, 'approved');
+  if (select count(*) from public.proof_decisions where order_id = ord) <> 2 then raise exception 'FAIL proof history'; end if;
+  if (select count(*) from public.order_events where order_id = ord and note like 'proof:%') <> 2 then raise exception 'FAIL proof decisions not on timeline'; end if;
+  checks := checks + 2;
+  perform set_config('request.jwt.claims', json_build_object('sub', u_c, 'role', 'authenticated')::text, true);
+  if (select count(*) from public.proof_decisions) <> 0 then raise exception 'FAIL outsider sees proof decisions'; end if; checks := checks + 1;
+  perform set_config('request.jwt.claims', json_build_object('sub', u_v, 'role', 'authenticated')::text, true);
 
   perform set_config('request.jwt.claims', json_build_object('sub', u_c, 'role', 'authenticated')::text, true);
   if (select count(*) from public.file_assets where entity_id = ord) <> 0 then raise exception 'FAIL outsider sees order files'; end if; checks := checks + 1;

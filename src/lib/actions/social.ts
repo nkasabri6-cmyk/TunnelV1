@@ -36,6 +36,7 @@ export async function sendMessage(_: SocialState, form: FormData): Promise<Socia
   const { error } = await supabase.rpc("send_message", { p_conv: p.data.conv, p_org: p.data.org, p_body: p.data.body });
   if (error) return { error: socialError(error.message) };
   revalidatePath(`/[locale]/app/${p.data.slug}/messages/${p.data.conv}`, "page");
+  revalidatePath(`/[locale]/messages/${p.data.conv}`, "page");
   return { ok: "sent" };
 }
 

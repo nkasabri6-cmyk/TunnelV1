@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 export type InboxRow = { id: string; kind: "direct" | "order" | "rfq"; subject: string; order_id: string | null; last_message_at: string;
   other_names: string | null; last_body: string | null; unread: number };
 
-export async function Inbox({ slug, orgId, current, locale }: { slug: string; orgId: string; current?: string; locale: Locale }) {
+export async function Inbox({ slug, orgId, current, hrefBase }: { slug: string; orgId: string; current?: string; locale: Locale; hrefBase?: string }) {
   const supabase = await createClient();
   const { data } = await supabase.rpc("inbox", { p_org: orgId });
   const rows = (data ?? []) as InboxRow[];
@@ -18,7 +18,7 @@ export async function Inbox({ slug, orgId, current, locale }: { slug: string; or
     <ul className="divide-y divide-line">
       {rows.map((r) => (
         <li key={r.id}>
-          <Link href={`/app/${slug}/messages/${r.id}`} aria-current={r.id === current ? "page" : undefined}
+          <Link href={`${hrefBase ?? `/app/${slug}/messages`}/${r.id}`} aria-current={r.id === current ? "page" : undefined}
             className={`grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 px-3 py-3.5 hover:bg-ink/4 ${r.id === current ? "bg-tunnel-tint" : ""}`}>
             <span className={`truncate ${r.unread > 0 ? "font-extrabold" : "font-semibold"}`}>{r.other_names ?? "—"}</span>
             <span className="text-xs text-ink-soft tabular-nums">{format.relativeTime(new Date(r.last_message_at))}</span>

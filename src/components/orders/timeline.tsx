@@ -1,0 +1,33 @@
+import { getFormatter, getTranslations } from "next-intl/server";
+import { FileName } from "@/components/files/file-name";
+
+export type OrderEvent = { id: string; to_status: string | null; note: string | null; created_at: string };
+
+/** Order history: status changes, files and proof decisions, oldest first. Shared by the customer and business views. */
+export async function OrderTimeline({ events, tone = "blue" }: { events: OrderEvent[]; tone?: "blue" | "wine" }) {
+  const [t, tf, ta, format] = await Promise.all([getTranslations("orders"), getTranslations("files"), getTranslations("app"), getFormatter()]);
+  const list = [...events].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const split = (note: string) => { const [, kind, ...rest] = note.split(":"); return { kind, rest: rest.join(":") }; };
+  return (
+    <ol className={`grid gap-3 border-s-2 ps-5 ${tone === "wine" ? "border-wine" : "border-tunnel"}`}>
+      {list.map((e) => {
+        let body: React.ReactNode = e.note ? <p className="whitespace-pre-line">{e.note}</p> : null;
+        if (e.note?.startsWith("file:")) {
+          const { kind, rest } = split(e.note);
+          body = <p><span className="font-semibold">{tf(`event_${kind}`)}</span> <FileName name={rest} /></p>;
+        } else if (e.note?.startsWith("proof:")) {
+          const { kind, rest } = split(e.note);
+          const [file, ...note] = rest.split("\n");
+          body = <p><span className="font-semibold">{kind === "approved" ? ta("proofApproved") : ta("proofChanges")}</span> <FileName name={file} />{note.length > 0 && <span className="block whitespace-pre-line">{note.join("\n")}</span>}</p>;
+        }
+        return (
+          <li key={e.id}>
+            <p className="text-sm text-ink-soft">{format.dateTime(new Date(e.created_at), { dateStyle: "medium", timeStyle: "short" })}</p>
+            {e.to_status && <p className="font-semibold">{t(`status_${e.to_status}`)}</p>}
+            {body}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

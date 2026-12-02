@@ -66,7 +66,7 @@ k("err_reset", "האיפוס לא בוצע. סמנו את תיבת האישור 
 root = pathlib.Path(__file__).resolve().parents[2] / "src/messages"
 for i, loc in enumerate(["he", "ar", "en"]):
     p = root / f"{loc}.json"; d = json.loads(p.read_text())
-    d["demo"] = {key: v[i] for key, v in T.items()}
+    d.setdefault("demo", {}).update({key: v[i] for key, v in T.items()})
     for bt, names in {"outdoor_media": ("שלטי חוצות", "لوحات طرقية", "Outdoor media"), "content_creator": ("יוצר/ת תוכן", "صانع/ة محتوى", "Content creator")}.items():
         d["businessTypes"][bt] = names[i]
     for pk, names in {"sites": ("אתרי פרסום ומלאי", "مواقع الإعلان والمخزون", "Billboard sites and inventory"),

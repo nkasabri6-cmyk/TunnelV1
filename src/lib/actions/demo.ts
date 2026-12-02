@@ -23,9 +23,17 @@ export async function switchAccount(_: DemoState, form: FormData): Promise<DemoS
   if (!account || password.length < 16) return { error: "unavailable" };
   const supabase = await createClient();
   await supabase.auth.signOut({ scope: "local" });
-  const { error } = await supabase.auth.signInWithPassword({ email: account.email, password });
+  // The auth server can drop its first request after a demo reset (stale pooled connection) — retry briefly.
+  let error: unknown = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    ({ error } = await supabase.auth.signInWithPassword({ email: account.email, password }));
+    if (!error) break;
+    await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+  }
   if (error) return { error: "signin" };
-  redirect({ href: landingHref(account), locale: (await getLocale()) as Locale });
+  const next = String(form.get("next") ?? "");
+  const safe = /^\/(?!\/)[A-Za-z0-9/_?=&.%-]{0,200}$/.test(next) ? next : landingHref(account);
+  redirect({ href: safe, locale: (await getLocale()) as Locale });
   return null;
 }
 

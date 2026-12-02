@@ -6,23 +6,26 @@ import { SiteFooter } from "@/components/site/footer";
 import { CheckoutForm } from "@/components/orders/checkout-form";
 import { buttonClass } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { createPersonalWorkspace } from "@/lib/actions/customer";
+import { mediaUrl, categoryArt } from "@/lib/media";
 import { removeCartItem } from "@/lib/actions/orders";
 import { shekel, withVat } from "@/lib/domain/pricing";
 import { can, getMyWorkspaces, requireProfile } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
 type Item = { id: string; selection: { quantity?: number }; offering_id: string;
-  offerings: { title: string; slug: string; org_id: string; fulfillment: Record<string, boolean>; shipping_fee: number } | null };
+  offerings: { title: string; slug: string; org_id: string; fulfillment: Record<string, boolean>; shipping_fee: number; cover_path: string | null } | null };
 
 export default async function CartPage({ params, searchParams }: { params: Promise<{ locale: Locale }>; searchParams: Promise<{ again?: string }> }) {
   const { locale } = await params;
   const again = (await searchParams).again;
   const tfe = await getTranslations("feed");
+  const ta = await getTranslations("app");
   setRequestLocale(locale);
   const profile = await requireProfile(locale, "/cart");
   const t = await getTranslations("orders");
   const supabase = await createClient();
-  const { data } = await supabase.from("cart_items").select("id,selection,offering_id,offerings(title,slug,org_id,fulfillment,shipping_fee)")
+  const { data } = await supabase.from("cart_items").select("id,selection,offering_id,offerings(title,slug,org_id,fulfillment,shipping_fee,cover_path)")
     .eq("user_id", profile.id).order("created_at");
   const items = ((data ?? []) as unknown as Item[]).filter((i) => i.offerings);
   const priced = await Promise.all(items.map(async (i) => ({ i, r: (await supabase.rpc("price_offering", { p_offering: i.offering_id, p_sel: i.selection })).data as
@@ -39,7 +42,7 @@ export default async function CartPage({ params, searchParams }: { params: Promi
     <>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-[1100px] px-5 pb-24 pt-8 sm:px-8">
-        <h1 className="display text-5xl text-tunnel">{t("cart")}</h1>
+        <h1 className="display text-[clamp(2rem,6vw,3rem)]">{t("cart")}</h1>
         {again && <div className="mt-6"><Notice tone={again === "1" ? "ok" : "warn"}>{again === "1" ? tfe("againAdded") : tfe("againNone")}</Notice></div>}
         {items.length === 0 ? (
           <div className="mt-8 grid gap-4"><p className="text-lg text-ink-soft">{t("cartEmpty")}</p>
@@ -49,13 +52,17 @@ export default async function CartPage({ params, searchParams }: { params: Promi
             <section>
               {vendorIds.map((v) => (
                 <div key={v} className="mb-8">
-                  <h2 className="border-b-2 border-ink pb-2 text-xl font-extrabold">{vname.get(v)?.name}</h2>
+                  <h2 className="border-b border-line pb-2 text-lg font-extrabold">{vname.get(v)?.name}</h2>
                   <ul className="divide-y divide-line">
                     {priced.filter((p) => p.i.offerings!.org_id === v).map(({ i, r }) => (
-                      <li key={i.id} className="flex flex-wrap items-baseline justify-between gap-3 py-4">
-                        <span className="grid">
+                      <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                        <span className="flex min-w-0 items-center gap-3">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={mediaUrl(i.offerings!.cover_path) ?? categoryArt("print")} alt="" className="size-16 shrink-0 rounded-[12px] bg-cream object-cover" />
+                        <span className="grid min-w-0">
                           <Link href={`/v/${vname.get(v)?.slug}/${i.offerings!.slug}`} className="font-bold hover:text-tunnel">{i.offerings!.title}</Link>
                           <span className="text-sm text-ink-soft">{t("qty", { count: i.selection.quantity ?? 1 })}</span>
+                        </span>
                         </span>
                         <span className="flex items-center gap-3">
                           {r?.ok ? <span className="font-bold" dir="ltr">{shekel(withVat(r.total!, !!r.vat_exempt), locale)}</span>
@@ -69,11 +76,16 @@ export default async function CartPage({ params, searchParams }: { params: Promi
               ))}
               <p className="text-sm text-ink-soft">{t("splitNote")}</p>
             </section>
-            <section className="rounded-[var(--radius-panel)] bg-sheet p-6 ring-1 ring-line">
+            <section className="self-start rounded-[24px] bg-paper p-6 shadow-[var(--shadow-float)] ring-1 ring-line lg:sticky lg:top-24">
               <h2 className="mb-5 text-xl font-extrabold">{t("checkout")}</h2>
               {!flag?.enabled ? <Notice tone="warn">{t("err_notOpen")}</Notice>
                 : !valid ? <Notice tone="bad">{t("fixCart")}</Notice>
-                : buyers.length === 0 ? <Notice tone="warn">{t("needWorkspace")} <Link href="/app/new" className="font-semibold underline">{t("createWorkspace")}</Link></Notice>
+                : buyers.length === 0 ? (
+                  <form action={createPersonalWorkspace} className="grid gap-3">
+                    <p className="text-ink-soft">{ta("personalNote")}</p>
+                    <button className={buttonClass("primary", "lg", "w-full")}>{ta("continueOrder")}</button>
+                  </form>
+                )
                 : ful.length === 0 ? <Notice tone="warn">{t("noCommonFulfillment")}</Notice>
                 : <CheckoutForm itemIds={items.map((i) => i.id)} workspaces={buyers.map((w) => ({ id: w.id, slug: w.slug, name: w.name }))} fulfillments={[...ful]} />}
             </section>

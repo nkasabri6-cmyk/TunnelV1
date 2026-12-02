@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { dirFor, routing, type Locale } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/supabase/env";
 import { DemoBanner } from "@/components/demo/demo-banner";
+import { DemoDock } from "@/components/demo/demo-dock";
 import "@fontsource-variable/rubik/wght.css";
 import "../globals.css";
 
@@ -39,6 +40,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <NextIntlClientProvider>
           <DemoBanner />
           {children}
+          <DemoDock />
         </NextIntlClientProvider>
       </body>
     </html>

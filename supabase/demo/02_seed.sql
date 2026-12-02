@@ -38,7 +38,8 @@ begin
     'service_areas', to_jsonb(p_areas), 'about', p_about, 'accept_terms', true))).id;
   perform demo.act('super_admin');
   perform public.review_vendor_application(v_app, 'approved', null);
-  update public.vendor_pages set tagline = p_tagline where org_id = v_org;
+  update public.vendor_pages set tagline = p_tagline, logo_path = '/demo-assets/' || p_slug || '/logo.svg',
+         cover_path = '/demo-assets/' || p_slug || '/cover.svg' where org_id = v_org;
   return v_org;
 end $$;
 
@@ -46,8 +47,9 @@ create or replace function demo.offer(owner text, p_org uuid, p_cat text, p_slug
                                       p_lead int, p_ful jsonb, p_ship int default 0, p_kind text default 'custom') returns uuid language plpgsql as $$
 declare v uuid;
 begin
-  insert into public.offerings(org_id, category_id, kind, slug, title, summary, config, lead_time_days, fulfillment, shipping_fee, created_by, status)
-  values (p_org, demo.cat(p_cat), p_kind::public.offering_kind, p_slug, p_title, p_summary, p_cfg, p_lead, p_ful, p_ship, demo.uid(owner), 'published')
+  insert into public.offerings(org_id, category_id, kind, slug, title, summary, config, lead_time_days, fulfillment, shipping_fee, created_by, status, cover_path)
+  values (p_org, demo.cat(p_cat), p_kind::public.offering_kind, p_slug, p_title, p_summary, p_cfg, p_lead, p_ful, p_ship, demo.uid(owner), 'published',
+          '/demo-assets/products/' || p_slug || '.svg')
   returning id into v;
   return v;
 end $$;
@@ -85,6 +87,28 @@ begin
   with e as (select id, row_number() over (order by id) - 1 n, count(*) over () c from public.order_events where order_id = p_order)
   update public.order_events oe set created_at = v_start + (now() - interval '20 minutes' - v_start) * (e.n::numeric / greatest(e.c - 1, 1))
     from e where oe.id = e.id;
+end $$;
+
+-- Demo DB only: portfolio images may also be the art shipped with the app (/demo-assets/...).
+create or replace function public.portfolio_paths_ok()
+returns trigger language plpgsql set search_path = public as $$
+declare p text;
+begin
+  foreach p in array new.images loop
+    if p !~ ('^' || new.org_id::text || '/[A-Za-z0-9._-]{1,120}$') and p !~ '^/demo-assets/[a-z0-9-]+/work-[0-9]+\.svg$' then
+      raise exception 'image path must be inside the workspace folder';
+    end if;
+  end loop;
+  return new;
+end; $$;
+
+create or replace function demo.portfolio(owner text, p_slug text, titles text[], clients text[]) returns void language plpgsql as $$
+declare i int;
+begin
+  for i in 1 .. cardinality(titles) loop
+    insert into public.portfolio_items(org_id, title, client_name, year, images, published, sort, created_by)
+    values (demo.org(p_slug), titles[i], clients[i], 2026 - (i % 2), array['/demo-assets/' || p_slug || '/work-' || i || '.svg'], true, i, demo.uid(owner));
+  end loop;
 end $$;
 
 -- ---------------------------------------------------------------- wipe (tenant data only; users, categories, templates, global rules stay)
@@ -256,6 +280,18 @@ begin
       "options":[{"key":"usage","type":"select","required":true,"label":{"he":"זכויות שימוש","ar":"حقوق الاستخدام","en":"Usage rights"},
         "choices":[{"value":"organic","label":{"he":"אורגני","ar":"عضوي","en":"Organic"}},{"value":"ads","label":{"he":"כולל ממומן","ar":"يشمل الممول","en":"Incl. paid ads"},"price":{"mode":"fixed","amount":40000}}]}]}',
     7, digital, 0, 'service');
+
+  -- ======================= portfolios (demo art shipped with the app)
+  perform demo.portfolio('print_owner', 'orly-print-demo', array['כרטיסי ביקור עם הטבעה','תפריט מקופל לבית קפה','מדבקות לחנות אונליין','פלייר לפתיחת סניף'], array['מאפיית השקד','קפה הנמל','חנות מדבקות','רשת צעד']);
+  perform demo.portfolio('agency_owner', 'gal-agency-demo', array['קמפיין חורף — רשת צעד','שלט חוצות לקמפיין השקה','סדרת פוסטים לסושיאל'], array['רשת צעד','רשת צעד','מרפאת שיניים']);
+  perform demo.portfolio('designer_owner', 'nour-design-demo', array['מיתוג למאפייה משפחתית','אריזת עוגיות','כרטיסי ביקור לסטודיו'], array['מאפיית השקד','מאפיית השקד','סטודיו פילאטיס']);
+  perform demo.portfolio('signage_owner', 'north-signs-demo', array['שלט חזית למספרה','שלט מואר לבית קפה','מיתוג רכב לחברת הובלות'], array['מספרת לב','קפה הנמל','הובלות הצפון']);
+  perform demo.portfolio('outdoor_owner', 'outdoor-il-demo', array['קמפיין כביש 22','שלט כניסה לחיפה'], array['רשת צעד','עיריית חיפה']);
+  perform demo.portfolio('photographer', 'omer-photo-demo', array['צילומי מוצר לקוסמטיקה','צילומי אוכל למסעדה','צילום כנס עסקי'], array['מותג טבע','מסעדת הנמל','כנס צפון']);
+  perform demo.portfolio('video_owner', 'frame-films-demo', array['פרסומת לרשת כושר','סרטון תדמית לסטארטאפ'], array['פיט ג׳ים','סטארטאפ צפון']);
+  perform demo.portfolio('social_manager', 'linoy-social-demo', array['ניהול אינסטגרם למספרה','קמפיין חג לחנות פרחים'], array['מספרת לב','פרחי הגליל']);
+  perform demo.portfolio('influencer', 'maya-tal-demo', array['שיתוף פעולה עם מאפייה','סדרת סטוריז למותג קפה'], array['מאפיית השקד','קפה הנמל']);
+  perform demo.portfolio('content_creator', 'rami-ugc-demo', array['UGC לאפליקציית משלוחים','3 סרטונים לחנות בגדים'], array['שליח בקליק','בוטיק נצרת']);
 
   -- ======================= customers
   perform demo.act('business_customer');

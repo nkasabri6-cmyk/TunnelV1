@@ -2,81 +2,65 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Wordmark } from "@/components/brand/logo";
 import { buttonClass } from "@/components/ui/button";
-import { getProfile, isStaff } from "@/lib/session";
-import { signOut } from "@/lib/actions/auth";
+import { IconBag, IconHeart, IconReceipt, IconSearch, IconUser } from "@/components/ui/icons";
+import { getProfile } from "@/lib/session";
+import { createClient } from "@/lib/supabase/server";
 import { LocaleSwitcher } from "./locale-switcher";
-import { MobileMenu } from "./mobile-menu";
-
-const menuLink = "flex min-h-14 items-center rounded-[14px] px-3 hover:bg-ink/5";
+import { BottomNav } from "./bottom-nav";
 
 /**
- * Public header. Mobile: logo, cart and a menu sheet (nothing can push the page wider than the screen).
- * Desktop (md+): the full row of links.
+ * Customer app header (Wolt-like): logo, search, orders, favorites, cart. On phones the header keeps only
+ * the logo and the cart; everything else lives in the bottom tab bar. No business jargon here — the
+ * Business Center is reached from the account page.
  */
-export async function SiteHeader() {
-  const t = await getTranslations("nav");
+export async function SiteHeader({ search = true }: { search?: boolean }) {
+  const t = await getTranslations("app");
+  const n = await getTranslations("nav");
   const profile = await getProfile();
+  let cart = 0;
+  if (profile) {
+    const supabase = await createClient();
+    const { count } = await supabase.from("cart_items").select("id", { count: "exact", head: true }).eq("user_id", profile.id);
+    cart = count ?? 0;
+  }
+  const cartLink = (
+    <Link href="/cart" aria-label={t("cartCount", { count: cart })} className="relative grid size-11 place-items-center rounded-full text-ink hover:bg-cream">
+      <IconBag className="size-6" />
+      {cart > 0 && <span className="absolute -top-0.5 -end-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-wine px-1 text-[0.7rem] font-bold text-paper">{cart}</span>}
+    </Link>
+  );
   return (
-    <header className="sticky top-0 z-40 border-b border-transparent bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-paper/75">
-      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-3 ps-[max(1.25rem,env(safe-area-inset-left))] pe-[max(1.25rem,env(safe-area-inset-right))] sm:h-[72px] sm:px-8">
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-lg focus:bg-paper focus:p-3">{t("skip")}</a>
-        <Link href="/" className="shrink-0 text-tunnel" aria-label="TUNNEL">
-          <Wordmark className="h-7 w-auto sm:h-9" />
-        </Link>
+    <>
+      <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/92 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-paper/80">
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-3 ps-[max(1.25rem,env(safe-area-inset-left))] pe-[max(1.25rem,env(safe-area-inset-right))] sm:h-[72px] sm:gap-5 sm:px-8">
+          <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-lg focus:bg-paper focus:p-3">{n("skip")}</a>
+          <Link href="/" className="shrink-0 text-tunnel" aria-label="TUNNEL"><Wordmark className="h-7 w-auto sm:h-8" /></Link>
 
-        <nav aria-label="TUNNEL" className="hidden items-center gap-1 md:flex lg:gap-2">
-          <Link href="/#catalog" className={buttonClass("ghost", "sm")}>{t("marketplace")}</Link>
-          <Link href="/sell" className={buttonClass("ghost", "sm")}>{t("sell")}</Link>
-          <LocaleSwitcher />
-          {profile ? (
-            <>
-              {isStaff(profile) && <Link href="/admin" className={buttonClass("ghost", "sm")}>{t("admin")}</Link>}
-              <Link href="/cart" className={buttonClass("ghost", "sm")}>{t("cart")}</Link>
-              <Link href="/app" className={buttonClass("primary", "sm")}>{t("workspace")}</Link>
-              <form action={signOut}><button className={buttonClass("ghost", "sm")}>{t("logout")}</button></form>
-            </>
-          ) : (
-            <>
-              <Link href="/login" className={buttonClass("ghost", "sm")}>{t("login")}</Link>
-              <Link href="/signup" className={buttonClass("primary", "sm")}>{t("signup")}</Link>
-            </>
+          {search && (
+            <form action="/search" role="search" className="hidden flex-1 md:block">
+              <label className="flex h-11 max-w-md items-center gap-2 rounded-full bg-cream px-4 text-ink-soft focus-within:ring-2 focus-within:ring-tunnel">
+                <IconSearch className="size-5 shrink-0" />
+                <span className="sr-only">{t("tabSearch")}</span>
+                <input name="q" type="search" placeholder={t("searchShort")} className="h-full w-0 min-w-0 flex-1 bg-transparent text-ink placeholder:text-ink-soft focus:outline-none" />
+              </label>
+            </form>
           )}
-        </nav>
+          <div className="flex-1 md:hidden" />
 
-        <div className="flex items-center gap-1 md:hidden">
+          <nav aria-label="TUNNEL" className="hidden items-center gap-1 md:flex">
+            <Link href="/orders" className={buttonClass("ghost", "sm", "gap-1.5")}><IconReceipt className="size-5" />{t("tabOrders")}</Link>
+            <Link href="/favorites" className={buttonClass("ghost", "sm", "gap-1.5")}><IconHeart className="size-5" />{t("tabFavorites")}</Link>
+            <LocaleSwitcher />
+          </nav>
+          {cartLink}
           {profile ? (
-            <Link href="/cart" className="grid size-11 place-items-center rounded-full text-ink hover:bg-ink/5">
-              <span className="sr-only">{t("cart")}</span>
-              <svg aria-hidden viewBox="0 0 24 24" className="size-6"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.4-1.1L21 8H6.2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><circle cx="9.5" cy="20" r="1.4" fill="currentColor" /><circle cx="17" cy="20" r="1.4" fill="currentColor" /></svg>
-            </Link>
+            <Link href="/account" className="hidden size-11 place-items-center rounded-full bg-tunnel-tint text-tunnel md:grid" aria-label={t("accountTitle")}><IconUser className="size-6" /></Link>
           ) : (
-            <Link href="/login" className={buttonClass("ghost", "sm", "px-3")}>{t("login")}</Link>
+            <Link href="/login" className={buttonClass("primary", "sm", "hidden md:inline-flex")}>{n("login")}</Link>
           )}
-          <MobileMenu label={t("menu")} closeLabel={t("closeMenu")}>
-            <Link href="/#catalog" className={menuLink}>{t("marketplace")}</Link>
-            <Link href="/sell" className={menuLink}>{t("sell")}</Link>
-            {profile ? (
-              <>
-                <Link href="/app" className={menuLink}>{t("workspace")}</Link>
-                <Link href="/cart" className={menuLink}>{t("cart")}</Link>
-                {isStaff(profile) && <Link href="/admin" className={menuLink}>{t("admin")}</Link>}
-              </>
-            ) : (
-              <>
-                <Link href="/login" className={menuLink}>{t("login")}</Link>
-                <Link href="/signup" className={buttonClass("primary", "lg", "mt-2 justify-center")}>{t("signup")}</Link>
-              </>
-            )}
-            <div className="mt-4 flex items-center justify-between gap-3 border-t border-line px-3 pt-4 text-base font-medium">
-              <span className="text-ink-soft">{t("language")}</span>
-              <LocaleSwitcher />
-            </div>
-            {profile && (
-              <form action={signOut} className="mt-1"><button className={`${menuLink} w-full text-base font-semibold text-ink-soft`}>{t("logout")}</button></form>
-            )}
-          </MobileMenu>
         </div>
-      </div>
-    </header>
+      </header>
+      <BottomNav />
+    </>
   );
 }

@@ -6,6 +6,7 @@ import { AREA_COOKIE, isRegion, regionAreas } from "@/lib/domain/regions";
 import { orderAgain } from "@/lib/actions/home";
 import { getMyWorkspaces, getUser } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
+import { categoryArt, mediaUrl } from "@/lib/media";
 import { AreaPicker, OfferingCard, Rail, VendorCard, WorkCard, type OfferingCardData, type VendorCardData, type WorkCardData } from "./feed";
 
 type Feed = { near: VendorCardData[]; nationwide: VendorCardData[]; top_rated: VendorCardData[]; new_vendors: VendorCardData[];
@@ -46,13 +47,15 @@ export async function HomeFeed({ locale }: { locale: Locale }) {
       <Rail id="again" title={t("again")} count={again.length}>
         {again.map((o) => (
           <li key={o.id} className="w-[15.5rem] shrink-0 snap-start sm:w-[17rem]">
-            <form action={orderAgain} className="grid h-full content-between gap-5 rounded-[var(--radius-panel)] bg-sheet p-5 ring-1 ring-line">
+            <form action={orderAgain} className="grid h-full grid-cols-[4rem_minmax(0,1fr)] content-between gap-x-3 gap-y-4 rounded-[20px] bg-cream p-4">
               <input type="hidden" name="order" value={o.id} />
-              <span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={o.cover ?? categoryArt("print")} alt="" className="size-16 rounded-[12px] bg-paper object-cover" />
+              <span className="min-w-0">
                 <span className="line-clamp-2 text-lg font-extrabold leading-snug">{o.items}</span>
                 <span className="mt-1 block truncate text-sm text-ink-soft">{o.vendor} · {format.dateTime(new Date(o.created_at), { dateStyle: "medium" })}</span>
               </span>
-              <button className={buttonClass("quiet", "sm", "justify-self-start")}>{t("againCta")}</button>
+              <button className={buttonClass("primary", "sm", "col-span-2 justify-self-start")}>{t("againCta")}</button>
             </form>
           </li>
         ))}
@@ -86,11 +89,11 @@ async function recentOrders() {
   const ws = await getMyWorkspaces();
   if (ws.length === 0) return [];
   const supabase = await createClient();
-  const { data } = await supabase.from("orders").select("id,created_at,vendor_org_id,order_items(title,offering_id)")
+  const { data } = await supabase.from("orders").select("id,created_at,vendor_org_id,order_items(title,offering_id,offerings(cover_path))")
     .in("buyer_org_id", ws.map((w) => w.id)).in("status", ["completed", "delivered"]).order("created_at", { ascending: false }).limit(8);
-  const rows = ((data ?? []) as { id: string; created_at: string; vendor_org_id: string; order_items: { title: string; offering_id: string | null }[] }[])
+  const rows = ((data ?? []) as unknown as { id: string; created_at: string; vendor_org_id: string; order_items: { title: string; offering_id: string | null; offerings: { cover_path: string | null } | null }[] }[])
     .filter((o) => o.order_items.some((i) => i.offering_id));
   const { data: names } = rows.length ? await supabase.rpc("org_display_names", { p_ids: [...new Set(rows.map((r) => r.vendor_org_id))] }) : { data: [] };
   const name = new Map(((names ?? []) as { id: string; name: string }[]).map((n) => [n.id, n.name]));
-  return rows.map((o) => ({ id: o.id, created_at: o.created_at, vendor: name.get(o.vendor_org_id) ?? "—", items: o.order_items.map((i) => i.title).join(" · ") }));
+  return rows.map((o) => ({ id: o.id, created_at: o.created_at, vendor: name.get(o.vendor_org_id) ?? "—", items: o.order_items.map((i) => i.title).join(" · "), cover: mediaUrl(o.order_items[0]?.offerings?.cover_path) }));
 }

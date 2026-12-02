@@ -75,7 +75,7 @@ export async function placeOrder(_: OrderState, form: FormData): Promise<OrderSt
   if (error) return { error: orderError(error.message), detail: error.message.includes(":") ? error.message.split(":").slice(1).join(":").trim().slice(0, 140) : undefined };
   const ids = data as string[];
   revalidatePath("/", "layout");
-  redirect({ href: ids.length === 1 ? `/app/${p.data.org_slug}/orders/${ids[0]}` : `/app/${p.data.org_slug}/orders?placed=${ids.length}`, locale });
+  redirect({ href: ids.length === 1 ? `/orders/${ids[0]}` : `/orders`, locale });
   return null;
 }
 

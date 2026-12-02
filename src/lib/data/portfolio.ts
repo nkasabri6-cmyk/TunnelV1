@@ -6,4 +6,4 @@ export type PortfolioItem = {
 };
 
 /** Public URL of a portfolio image (the bucket is public; paths are "<org_id>/<uuid>.<ext>"). */
-export const portfolioUrl = (path: string) => `${SUPABASE_URL}/storage/v1/object/public/portfolio/${path}`;
+export const portfolioUrl = (path: string) => (path.startsWith("/") ? path : `${SUPABASE_URL}/storage/v1/object/public/portfolio/${path}`);

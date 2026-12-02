@@ -57,7 +57,8 @@ with sync_playwright() as p:
         page = ctx.new_page()
         if DEMO[0]:
             page.goto(f"{BASE}/api/demo/enter?key={DEMO[0]}", wait_until="networkidle")
-            page.locator("#accounts ~ div").get_by_role("button", name=f"כניסה: {DEMO[1]}").click()
+            page.locator("#accounts").evaluate("d => d.open = true")
+            page.locator("#accounts").get_by_role("button", name=f"כניסה: {DEMO[1]}").click()
             page.wait_for_url(lambda u: not u.rstrip("/").endswith("/demo"), timeout=30000); page.wait_for_load_state("networkidle")
         elif LOGIN[0]:
             page.goto(f"{BASE}/en/login"); page.get_by_label("Email", exact=True).fill(LOGIN[0]); page.get_by_label("Password", exact=True).fill(LOGIN[1])

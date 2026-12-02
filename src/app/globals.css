@@ -1,28 +1,38 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   TUNNEL design tokens — derived from the brand book (#2F3AB5 / #F2F2F2).
+   TUNNEL design tokens — brand book + extended palette (blue, burgundy, cream, soft black, white).
    One family (Rubik: Hebrew + Arabic + Latin). Heavy weights echo the
    wordmark's chunky, soft-cornered letters; the comet arc is the signature.
    --------------------------------------------------------------------------- */
 @theme {
-  --color-tunnel: #2f3ab5;        /* brand blue — primary actions, the arc */
+  /* Palette (brand book + Dec 2026 extension). Contrast-checked: every text pairing used is ≥ 4.5:1. */
+  --color-tunnel: #2f3ab5;        /* primary blue — main actions, the comet arc (8.8:1 on white) */
   --color-tunnel-deep: #232c8f;   /* pressed / hover */
-  --color-tunnel-tint: #e4e6f6;   /* selected rows, focus wash */
-  --color-paper: #f2f2f2;         /* brand off-white — page */
-  --color-sheet: #fbfbfb;         /* raised surfaces */
-  --color-ink: #161a4a;           /* text: a blue-black from the brand hue, not neutral */
-  --color-ink-soft: #4b4f78;      /* secondary text (7.4:1 on paper) */
-  --color-line: #d5d7e6;          /* hairlines, input borders */
+  --color-tunnel-tint: #e7e9f8;   /* selected, focus wash */
+  --color-wine: #76243d;          /* burgundy — offers, highlights, secondary buttons (10:1 on white) */
+  --color-wine-deep: #5c1b30;
+  --color-wine-tint: #f5e7ea;
+  --color-cream: #f4ede5;         /* warm surface for the customer app: banners, tiles, sections */
+  --color-cream-deep: #eae0d4;
+  --color-paper: #ffffff;         /* page + text on dark */
+  --color-sheet: #ffffff;         /* raised surfaces */
+  --color-canvas: #f6f6f8;        /* business systems: cool, quiet background */
+  --color-ink: #222222;           /* soft black text (15.9:1 on white, 13.7:1 on cream) */
+  --color-ink-soft: #5f5751;      /* secondary text, warm grey (6.6:1 white, 6.1:1 cream) */
+  --color-line: #e6dfd6;          /* hairlines, input borders */
   --color-ok: #17724a;
   --color-warn: #8a5a00;
   --color-bad: #b3261e;
 
-  --font-sans: "Rubik Variable", system-ui, sans-serif; /* self-hosted (@fontsource-variable/rubik): no third-party font requests */
+  --font-sans: "Rubik Variable", system-ui, sans-serif; /* self-hosted: Hebrew + Arabic + Latin, 300–900 */
 
   --radius-chip: 999px;
-  --radius-field: 10px;
-  --radius-panel: 18px;
+  --radius-field: 12px;
+  --radius-panel: 20px;
+
+  --shadow-card: 0 1px 2px rgb(34 34 34 / 0.05), 0 10px 28px -14px rgb(34 34 34 / 0.22);
+  --shadow-float: 0 2px 6px rgb(34 34 34 / 0.08), 0 18px 40px -16px rgb(34 34 34 / 0.35);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -48,6 +58,8 @@
     min-width: 0;
   }
   img, svg, video, canvas { max-width: 100%; }
+  /* room for the phone tab bar on customer pages */
+  @media (width < 48rem) { body:has(#bottom-nav) { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); } }
   ::selection { background: var(--color-tunnel); color: var(--color-paper); }
   :focus-visible {
     outline: 3px solid var(--color-tunnel);
@@ -78,6 +90,11 @@
 }
 
 @keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+/* loading placeholder */
+.skeleton { background: linear-gradient(90deg, var(--color-cream) 25%, var(--color-cream-deep) 50%, var(--color-cream) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
 @keyframes drop { from { transform: translateY(-12px); opacity: 0; } }
 
 /* iOS Safari zooms into any focused control under 16px. Unlayered on purpose: it must win over

@@ -1,4 +1,4 @@
-"""Phone navigation E2E (375px, touch): public menu sheet, workspace drawer, Escape, no horizontal scroll.
+"""Phone navigation E2E (375px, touch): customer tab bar, workspace drawer, Escape, no horizontal scroll.
 Run: AUDIT_EMAIL=<local account> python3 e2e/mobile_nav.py"""
 import os, re
 from playwright.sync_api import sync_playwright, expect
@@ -30,15 +30,19 @@ with sync_playwright() as p:
     q = pg.locator("#q"); box = q.bounding_box()
     ok(box and box["height"] >= 48, f"search field is large ({box and box['height']}px)")
     ok(pg.evaluate("parseFloat(getComputedStyle(document.querySelector('#q')).fontSize) >= 16"), "search text ≥16px (no iOS zoom)")
-    pg.get_by_role("button", name="Menu").click()
-    seen(pg.get_by_role("dialog", name="Menu"), "menu sheet opens")
-    pg.keyboard.press("Escape")
-    expect(pg.get_by_role("dialog")).to_have_count(0); ok(True, "Escape closes the sheet")
-    pg.get_by_role("button", name="Menu").click()
-    pg.get_by_role("dialog").get_by_role("link", name="Sell on TUNNEL").click()
-    pg.wait_for_url(re.compile(r"/en/sell$")); ok(True, "menu link navigates")
-    expect(pg.get_by_role("dialog")).to_have_count(0); ok(True, "sheet closed after navigation")
-    no_hscroll(pg, "sell")
+    tabs = pg.locator("#bottom-nav")
+    expect(tabs).to_be_visible(); ok(True, "customer tab bar on phone")
+    ok(tabs.get_by_role("link").count() == 5, "five tabs: home, search, orders, favorites, account")
+    ok(tabs.get_by_role("link", name="Home").get_attribute("aria-current") == "page", "current tab marked")
+    tb = tabs.bounding_box(); ok(tb and tb["y"] + tb["height"] >= 811, "tab bar sits on the bottom edge")
+    tabs.get_by_role("link", name="Search").click()
+    pg.wait_for_url(re.compile(r"/en/search")); ok(True, "search tab navigates")
+    ok(tabs.get_by_role("link", name="Search").get_attribute("aria-current") == "page", "search tab now current")
+    no_hscroll(pg, "search")
+    last = pg.evaluate("(() => { const els = [...document.querySelectorAll('main a, main button')].filter(e => e.offsetParent); const r = els.at(-1)?.getBoundingClientRect(); return r ? r.bottom + scrollY : 0 })()")
+    pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    ok(pg.evaluate(f"document.documentElement.scrollHeight - {last}") >= 64, "content is not hidden behind the tab bar")
+    pg.goto(f"{BASE}/en/sell", wait_until="networkidle"); no_hscroll(pg, "sell")
 
     if EMAIL:
         pg.goto(f"{BASE}/en/login"); pg.get_by_label("Email", exact=True).fill(EMAIL); pg.get_by_label("Password", exact=True).fill(PASSWORD)
@@ -55,6 +59,7 @@ with sync_playwright() as p:
     nav = pg.locator("#ws-nav")
     ok(not nav.is_visible(), "workspace navigation closed on phone: content first")
     seen(pg.locator("main h1, main h2"), "page content visible without scrolling past navigation")
+    ok(pg.locator("#bottom-nav").count() == 0, "business center has no customer tab bar")
     pg.get_by_role("button", name="Menu").click()
     expect(nav).to_be_visible(); ok(True, "drawer opens")
     nav.get_by_role("link", name="Clients & suppliers").click()

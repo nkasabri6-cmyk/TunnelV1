@@ -7,7 +7,9 @@ import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { ProductPurchase } from "@/components/store/product-purchase";
 import { getCategoryTree } from "@/lib/data/catalog";
-import { offering } from "@/lib/data/store";
+import { offering, vendor as getVendor } from "@/lib/data/store";
+import { categoryArt, mediaUrl } from "@/lib/media";
+import { IconClock, IconTruck } from "@/components/ui/icons";
 import { localName } from "@/lib/domain/localized";
 import { offeringText } from "@/lib/domain/offering-text";
 import { offeringConfigSchema } from "@/lib/domain/pricing";
@@ -44,32 +46,54 @@ export default async function ProductPage({ params }: P) {
   ]);
   const briefFields = [...((briefTpl as { fields?: BriefField[] } | null)?.fields ?? []), ...(((f as { brief_fields?: BriefField[] }).brief_fields) ?? [])];
 
+  const v = await getVendor(d.vendor.slug);
+  const logo = mediaUrl((v?.page as { logo_path?: string | null } | null)?.logo_path);
+  const img = mediaUrl((f as { cover_path?: string | null }).cover_path) ?? categoryArt(top?.slug);
+  const tp = await getTranslations("product");
+  const ful = (["pickup", "shipping", "digital"] as const).filter((k) => f.fulfillment?.[k]).map((k) => t(`fulfill_${k}`)).join(" · ");
+
   return (
     <>
       <SiteHeader />
-      <main id="main" className="mx-auto max-w-[1240px] px-5 pb-24 sm:px-8">
-        <nav aria-label="breadcrumb" className="mt-6 text-sm text-ink-soft">
-          <ol className="flex flex-wrap gap-2">
-            {top && <li><Link href={`/c/${top.slug}`} className="hover:text-tunnel">{localName(top, locale)}</Link></li>}
-            {sub && (<><li aria-hidden>/</li><li><Link href={`/c/${sub.slug}`} className="hover:text-tunnel">{localName(sub, locale)}</Link></li></>)}
-          </ol>
-        </nav>
-        <div className="mt-6 grid gap-12 lg:grid-cols-[1.1fr_1fr]">
-          <div>
-            <h1 lang={txt.lang} className="display text-[clamp(2.4rem,6vw,4.4rem)] text-tunnel">{txt.title}</h1>
-            <p className="mt-4 text-lg">
-              {t("by")} <Link href={`/v/${d.vendor.slug}`} className="font-bold text-tunnel underline-offset-4 hover:underline">{d.vendor.name}</Link>
-            </p>
-            {txt.summary && <p lang={txt.lang} className="mt-6 max-w-[60ch] text-xl text-ink-soft">{txt.summary}</p>}
-            {f.description && <div lang={f.content_locale} className="mt-8 max-w-[65ch] whitespace-pre-line leading-relaxed">{f.description}</div>}
-            <dl className="mt-10 grid max-w-md grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-t-2 border-ink pt-5 text-[0.95rem]">
-              <dt className="text-ink-soft">{t("fulfillment")}</dt>
-              <dd>{(["pickup", "shipping", "digital"] as const).filter((k) => f.fulfillment?.[k]).map((k) => t(`fulfill_${k}`)).join(" · ")}</dd>
-              <dt className="text-ink-soft">{t("vat")}</dt><dd>{d.vendor.vat_exempt ? t("exemptNote") : t("vatNote")}</dd>
-            </dl>
+      <main id="main" className="mx-auto max-w-[1240px] pb-24 sm:px-8">
+        <div className="grid gap-8 lg:mt-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
+          <div className="min-w-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={img} alt="" className="aspect-[4/3] w-full bg-cream object-cover sm:rounded-[28px]" />
+            <div className="px-5 sm:px-0">
+              <nav aria-label="breadcrumb" className="mt-5 text-sm text-ink-soft">
+                <ol className="flex flex-wrap gap-2">
+                  {top && <li><Link href={`/c/${top.slug}`} className="hover:text-tunnel">{localName(top, locale)}</Link></li>}
+                  {sub && (<><li aria-hidden>/</li><li><Link href={`/c/${sub.slug}`} className="hover:text-tunnel">{localName(sub, locale)}</Link></li></>)}
+                </ol>
+              </nav>
+              <h1 lang={txt.lang} className="mt-2 text-[clamp(1.9rem,5vw,2.8rem)] font-black leading-tight">{txt.title}</h1>
+              <Link href={`/v/${d.vendor.slug}`} className="mt-3 inline-flex items-center gap-2.5 rounded-full bg-cream py-1.5 ps-1.5 pe-4 font-bold hover:bg-cream-deep">
+                {logo
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={logo} alt="" className="size-8 rounded-full" />
+                  : <span aria-hidden className="grid size-8 place-items-center rounded-full bg-tunnel text-sm text-paper">{d.vendor.name[0]}</span>}
+                {d.vendor.name}
+              </Link>
+              {txt.summary && <p lang={txt.lang} className="mt-5 max-w-[60ch] text-lg text-ink-soft">{txt.summary}</p>}
+              <ul className="mt-5 flex flex-wrap gap-2 text-sm">
+                <li className="inline-flex h-9 items-center gap-1.5 rounded-full bg-cream px-3"><IconClock className="size-4" />{t("leadDays", { count: f.lead_time_days })}</li>
+                {ful && <li className="inline-flex h-9 items-center gap-1.5 rounded-full bg-cream px-3"><IconTruck className="size-4" />{ful}</li>}
+              </ul>
+              {f.description && <div lang={f.content_locale} className="mt-6 max-w-[65ch] whitespace-pre-line leading-relaxed">{f.description}</div>}
+              <ol className="mt-8 grid gap-3 sm:grid-cols-3">
+                {(["step1", "step2", "step3"] as const).map((k, i) => (
+                  <li key={k} className="flex gap-3 rounded-[18px] bg-cream p-4">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-tunnel font-bold text-paper">{i + 1}</span>
+                    <span className="text-[0.95rem] leading-snug">{tp(k)}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-6 text-sm text-ink-soft">{d.vendor.vat_exempt ? t("exemptNote") : t("vatNote")}</p>
+            </div>
           </div>
-          <section aria-label={t("configure")} className="lg:sticky lg:top-6 lg:self-start">
-            <div className="rounded-[var(--radius-panel)] bg-sheet p-6 ring-1 ring-line sm:p-8">
+          <section aria-label={t("configure")} className="px-5 sm:px-0 lg:sticky lg:top-24 lg:self-start">
+            <div className="rounded-[24px] bg-paper p-5 shadow-[var(--shadow-float)] ring-1 ring-line sm:p-7">
               <ProductPurchase offeringId={f.id} vendorId={d.vendor.id} categoryId={f.category_id} config={cfg} leadDays={f.lead_time_days}
                 vatExempt={d.vendor.vat_exempt} ordersOpen={!!flag?.enabled} loggedIn={!!user} briefFields={briefFields}
                 nextPath={`/v/${d.vendor.slug}/${slug}`} />

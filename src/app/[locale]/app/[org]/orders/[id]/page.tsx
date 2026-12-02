@@ -6,7 +6,7 @@ import { StatusPill } from "@/components/ui/notice";
 import { OrderActions } from "@/components/orders/order-actions";
 import { FileList } from "@/components/files/file-list";
 import { FileUploader } from "@/components/files/file-uploader";
-import { FileName } from "@/components/files/file-name";
+import { OrderTimeline } from "@/components/orders/timeline";
 import { nextStatuses, STATUS_TONE, type OrderStatus } from "@/lib/domain/order-flow";
 import { shekel } from "@/lib/domain/pricing";
 import { describeBrief, describeSelection, type SpecSnapshot } from "@/lib/domain/order-item-text";
@@ -43,7 +43,6 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
   const tf = await getTranslations("files");
   const format = await getFormatter();
   const canAttach = canAct && !["declined", "cancelled"].includes(o.status);
-  const fileEvent = (note: string) => { const [, purpose, ...rest] = note.split(":"); return { purpose, name: rest.join(":") }; };
   const money = (a: number) => <span dir="ltr">{shekel(a, locale)}</span>;
   const ts = await getTranslations("social");
   const tfe = await getTranslations("feed");
@@ -120,17 +119,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
           )}
           <section>
             <h2 className="text-xl font-extrabold">{t("timeline")}</h2>
-            <ol className="mt-3 grid gap-3 border-s-2 border-tunnel ps-5">
-              {(events ?? []).map((e) => (
-                <li key={e.id}>
-                  <p className="text-sm text-ink-soft">{format.dateTime(new Date(e.created_at), { dateStyle: "medium", timeStyle: "short" })}</p>
-                  {e.to_status && <p className="font-semibold">{t(`status_${e.to_status}`)}</p>}
-                  {e.note?.startsWith("file:") ? (
-                    <p><span className="font-semibold">{tf(`event_${fileEvent(e.note).purpose}`)}</span> <FileName name={fileEvent(e.note).name} /></p>
-                  ) : e.note && <p className="whitespace-pre-line">{e.note}</p>}
-                </li>
-              ))}
-            </ol>
+            <div className="mt-3"><OrderTimeline events={events ?? []} /></div>
           </section>
         </div>
 

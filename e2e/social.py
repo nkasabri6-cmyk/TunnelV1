@@ -32,7 +32,8 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(1500)
     def be(name):
         go(f"{BASE}/demo")
-        pg.locator("#accounts ~ div").get_by_role("button", name=f"כניסה: {name}").click()
+        pg.locator("#accounts").evaluate("d => d.open = true")
+        pg.locator("#accounts").get_by_role("button", name=f"כניסה: {name}").click()
         pg.wait_for_url(lambda u: not u.rstrip("/").endswith("/demo"), timeout=30000); pg.wait_for_load_state("networkidle")
 
     # ---------------- messages: customer ↔ print house on an order, unread badge, reply
@@ -148,7 +149,7 @@ with sync_playwright() as p:
         return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 40, 30, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
     be("אורלי כהן")
     go(f"{BASE}/app/orly-print-demo/portfolio")
-    seen(pg.get_by_text("עוד אין פרויקטים"), "empty portfolio invites the first project")
+    seen(pg.get_by_text("כרטיסי ביקור עם הטבעה").first, "seeded portfolio projects listed for the owner")
     pg.get_by_role("link", name="פרויקט חדש").click(); pg.wait_for_load_state("networkidle")
     pg.get_by_label("שם הפרויקט").fill(f"כרטיסי ביקור עם הטבעה בזהב {RUN}")
     pg.get_by_label("תיאור").fill("נייר 400 גרם, סופט-טאץ׳ והטבעה בזהב חם.")
@@ -178,10 +179,11 @@ with sync_playwright() as p:
     ok(r.status == 404, "production worker cannot edit the portfolio")
     be("אורלי כהן")
     go(f"{BASE}/app/orly-print-demo/portfolio")
-    pg.get_by_role("button", name="הסתרה מהדף").click(); pg.wait_for_load_state("networkidle")
-    seen(pg.get_by_text("טיוטה"), "unpublished back to draft")
+    row = pg.locator("li").filter(has_text=f"כרטיסי ביקור עם הטבעה בזהב {RUN}").last
+    row.get_by_role("button", name="הסתרה מהדף").click(); pg.wait_for_load_state("networkidle")
+    seen(pg.locator("li").filter(has_text=f"כרטיסי ביקור עם הטבעה בזהב {RUN}").last.get_by_text("טיוטה"), "unpublished back to draft")
     go(f"{BASE}/v/orly-print-demo")
-    ok(pg.get_by_role("heading", name="תיק עבודות").count() == 0, "draft disappears from the public page")
+    ok(pg.get_by_role("img", name=f"כרטיסי ביקור עם הטבעה בזהב {RUN}").count() == 0, "draft disappears from the public page")
 
     ok(not errors, f"no page errors: {errors[:3]}")
     print(f"E2E SOCIAL PASSED ({checks} checks)")

@@ -667,11 +667,11 @@
   "title": "עיצוב ומיתוג",
   "counts": {
    "done": 2,
-   "built": 0,
-   "partial": 11,
+   "built": 1,
+   "partial": 12,
    "db": 0,
    "external": 0,
-   "missing": 3
+   "missing": 1
   },
   "total": 16
  },
@@ -681,10 +681,10 @@
   "counts": {
    "done": 2,
    "built": 0,
-   "partial": 3,
+   "partial": 4,
    "db": 0,
    "external": 0,
-   "missing": 1
+   "missing": 0
   },
   "total": 6
  },
