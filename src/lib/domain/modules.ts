@@ -6,7 +6,7 @@ import type { BusinessType } from "./validation";
  */
 export type ModuleKey =
   | "overview" | "clients" | "projects" | "tasks" | "documents" | "finance"
-  | "orders" | "requests" | "catalog" | "team" | "sell" | "settings";
+  | "orders" | "requests" | "catalog" | "team" | "sell" | "settings" | "messages" | "support";
 export type ModuleGroup = "work" | "business" | "market" | "admin";
 /** `requires`: any one of these permissions grants the module (RLS still decides what rows are visible). */
 export type WorkspaceModule = { key: ModuleKey; href: string; group: ModuleGroup; requires?: string[] };
@@ -14,6 +14,7 @@ export type WorkspaceModule = { key: ModuleKey; href: string; group: ModuleGroup
 export const WORKSPACE_MODULES: WorkspaceModule[] = [
   { key: "overview", href: "", group: "work" },
   { key: "tasks", href: "/tasks", group: "work" },
+  { key: "messages", href: "/messages", group: "work" },
   { key: "projects", href: "/projects", group: "work", requires: ["projects.view", "projects.view_all", "projects.manage"] },
   { key: "clients", href: "/clients", group: "business", requires: ["clients.view"] },
   { key: "documents", href: "/documents", group: "business", requires: ["orders.view", "finance.view"] },
@@ -24,6 +25,7 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
   { key: "sell", href: "/sell", group: "market", requires: ["vendor.manage"] },
   { key: "team", href: "/team", group: "admin", requires: ["members.view"] },
   { key: "settings", href: "/settings", group: "admin", requires: ["org.manage"] },
+  { key: "support", href: "/support", group: "admin" },
 ];
 
 export const canOpen = (m: WorkspaceModule, can: (p: string) => boolean) => !m.requires || m.requires.some(can);

@@ -237,10 +237,10 @@
   "id": "19",
   "title": "צ׳אטים ותקשורת",
   "counts": {
-   "done": 0,
-   "built": 0,
-   "partial": 1,
-   "db": 8,
+   "done": 4,
+   "built": 3,
+   "partial": 2,
+   "db": 0,
    "external": 0,
    "missing": 6
   },
@@ -250,10 +250,10 @@
   "id": "20",
   "title": "שירות לקוחות ומחלוקות",
   "counts": {
-   "done": 0,
+   "done": 8,
    "built": 0,
    "partial": 1,
-   "db": 9,
+   "db": 1,
    "external": 0,
    "missing": 3
   },
@@ -263,10 +263,10 @@
   "id": "21",
   "title": "ביקורות ואמינות",
   "counts": {
-   "done": 0,
+   "done": 3,
    "built": 0,
    "partial": 2,
-   "db": 4,
+   "db": 1,
    "external": 0,
    "missing": 2
   },
@@ -302,10 +302,10 @@
   "id": "24",
   "title": "TUNNEL Super Admin",
   "counts": {
-   "done": 1,
+   "done": 2,
    "built": 3,
    "partial": 3,
-   "db": 4,
+   "db": 3,
    "external": 0,
    "missing": 27
   },
@@ -525,8 +525,8 @@
   "counts": {
    "done": 0,
    "built": 0,
-   "partial": 3,
-   "db": 1,
+   "partial": 4,
+   "db": 0,
    "external": 0,
    "missing": 3
   },

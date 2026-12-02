@@ -14,6 +14,8 @@ if "--pages" in sys.argv:
     PAGES = sys.argv[sys.argv.index("--pages") + 1].split(",")
 # optional signed-in audit: AUDIT_EMAIL / AUDIT_PASSWORD (local test accounts only)
 LOGIN = (os.environ.get("AUDIT_EMAIL"), os.environ.get("AUDIT_PASSWORD", "Tunnel-e2e-pass-1"))
+# optional demo-build audit: DEMO_ACCESS_KEY + DEMO_AS (an account name from the Demo Center), pages with seeded data
+DEMO = (os.environ.get("DEMO_ACCESS_KEY"), os.environ.get("DEMO_AS"))
 WIDTHS = [int(x) for x in os.environ.get("AUDIT_WIDTHS", ",".join(map(str, WIDTHS))).split(",")]
 
 PROBE = """() => {
@@ -53,7 +55,11 @@ with sync_playwright() as p:
     for w in WIDTHS:
         ctx = b.new_context(viewport={"width": w, "height": 800}, device_scale_factor=2, is_mobile=w < 1024 and os.environ.get("ENGINE") != "webkit" or None, has_touch=w < 1024) if os.environ.get("ENGINE") != "webkit" else b.new_context(viewport={"width": w, "height": 800}, device_scale_factor=2, has_touch=w < 1024, user_agent=p.devices["iPhone 13"]["user_agent"] if w < 1024 else None)
         page = ctx.new_page()
-        if LOGIN[0]:
+        if DEMO[0]:
+            page.goto(f"{BASE}/api/demo/enter?key={DEMO[0]}", wait_until="networkidle")
+            page.locator("#accounts ~ div").get_by_role("button", name=f"כניסה: {DEMO[1]}").click()
+            page.wait_for_url(lambda u: not u.rstrip("/").endswith("/demo"), timeout=30000); page.wait_for_load_state("networkidle")
+        elif LOGIN[0]:
             page.goto(f"{BASE}/en/login"); page.get_by_label("Email", exact=True).fill(LOGIN[0]); page.get_by_label("Password", exact=True).fill(LOGIN[1])
             page.get_by_role("button", name="Log in").click(); page.wait_for_load_state("networkidle")
         for loc, prefix in LOCALES.items():

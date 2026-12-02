@@ -11,6 +11,10 @@ import { nextStatuses, STATUS_TONE, type OrderStatus } from "@/lib/domain/order-
 import { shekel } from "@/lib/domain/pricing";
 import { describeBrief, describeSelection, type SpecSnapshot } from "@/lib/domain/order-item-text";
 import { requireWorkspace } from "@/lib/session";
+import { buttonClass } from "@/components/ui/button";
+import { ReviewForm, ReviewReplyForm } from "@/components/social/forms";
+import { Stars } from "@/components/social/stars";
+import { openOrderChat } from "@/lib/actions/social";
 import { createClient } from "@/lib/supabase/server";
 
 type Order = { id: string; number: string; status: OrderStatus; buyer_org_id: string; vendor_org_id: string; buyer_user_id: string; fulfillment: string;
@@ -40,6 +44,10 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
   const canAttach = canAct && !["declined", "cancelled"].includes(o.status);
   const fileEvent = (note: string) => { const [, purpose, ...rest] = note.split(":"); return { purpose, name: rest.join(":") }; };
   const money = (a: number) => <span dir="ltr">{shekel(a, locale)}</span>;
+  const ts = await getTranslations("social");
+  const { data: review } = await supabase.from("reviews").select("id,rating,body,vendor_reply,hidden,created_at").eq("order_id", o.id).maybeSingle();
+  const canReview = side === "buyer" && o.status === "completed" && !review && (can("orders.purchase") || o.buyer_user_id === profile.id);
+  const back = `/app/${ws.slug}/orders/${o.id}`;
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -92,6 +100,22 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
               </div>
             )}
           </section>
+          {(review || canReview) && (
+            <section aria-labelledby="review" className="rounded-[var(--radius-panel)] bg-sheet p-5 ring-1 ring-line">
+              <h2 id="review" className="text-xl font-extrabold">{review ? (side === "buyer" ? ts("yourReview") : ts("reviews")) : ts("rateTitle")}</h2>
+              {review ? (
+                <div className="mt-3 grid gap-3">
+                  <Stars value={review.rating} label={ts("stars", { n: review.rating })} />
+                  {review.body && <p className="whitespace-pre-line">{review.body}</p>}
+                  {review.vendor_reply ? (
+                    <div className="border-s-2 border-tunnel ps-4"><p className="text-sm font-semibold text-ink-soft">{ts("vendorReply")}</p><p className="whitespace-pre-line">{review.vendor_reply}</p></div>
+                  ) : side === "vendor" && can("orders.manage") && <ReviewReplyForm review={review.id} back={back} />}
+                </div>
+              ) : (
+                <><p className="mt-1 text-ink-soft">{ts("rateIntro")}</p><div className="mt-4"><ReviewForm order={o.id} back={back} /></div></>
+              )}
+            </section>
+          )}
           <section>
             <h2 className="text-xl font-extrabold">{t("timeline")}</h2>
             <ol className="mt-3 grid gap-3 border-s-2 border-tunnel ps-5">
@@ -123,6 +147,13 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
             {o.buyer_note && (<><dt className="mt-3 font-semibold">{t("noteToVendor")}</dt><dd className="whitespace-pre-line">{o.buyer_note}</dd></>)}
           </dl>
           <OrderActions orderId={o.id} moves={moves} />
+          <div className="grid gap-2 border-t border-line pt-5">
+            <form action={openOrderChat}>
+              <input type="hidden" name="order" value={o.id} /><input type="hidden" name="slug" value={ws.slug} />
+              <button className={buttonClass("quiet", "md", "w-full")}>{ts("orderChat")}</button>
+            </form>
+            <Link href={`/app/${ws.slug}/support/new?order=${o.id}`} className="text-center text-sm font-semibold text-tunnel hover:underline">{ts("support")}</Link>
+          </div>
         </aside>
       </div>
     </div>
