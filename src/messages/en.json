@@ -14,7 +14,8 @@
     "language": "Language",
     "menu": "Menu",
     "skip": "Skip to content",
-    "cart": "Cart"
+    "cart": "Cart",
+    "closeMenu": "Close menu"
   },
   "home": {
     "heroTitle": "Everything marketing.\nOne platform.",
@@ -33,7 +34,8 @@
     "sellCta": "Apply to sell",
     "osTitle": "A system to run your business — even with zero marketplace orders",
     "osBody": "Team and permissions, clients, projects and orders. Every business sees only the tools that fit it, and every employee sees only what they're allowed to.",
-    "earlyAccess": "TUNNEL is in early access: vendors are applying and being reviewed now. Ordering and payments open once the first vendors are approved."
+    "earlyAccess": "TUNNEL is in early access: vendors are applying and being reviewed now. Ordering and payments open once the first vendors are approved.",
+    "quickLabel": "Jump to a category"
   },
   "category": {
     "breadcrumbHome": "TUNNEL",

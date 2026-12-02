@@ -45,13 +45,19 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: sudo apt-get install -y postgresql-client >/dev/null && pip install playwright >/dev/null
+      - run: sudo apt-get install -y postgresql-client >/dev/null && pip install playwright >/dev/null && python3 -m playwright install chromium >/dev/null
       - run: scripts/local-stack/up.sh --reset
       # local test database only: open sign-up so the test can create users
       - run: psql -d tunnel_local -c "update feature_flags set enabled = true where key in ('auth.signup_open', 'marketplace.orders')"
       - run: set -a && . ./.env.local.e2e && set +a && npm run build && (npm start -- -p 3000 > next.log 2>&1 &) && npx wait-on -t 60000 http://localhost:3000
       - run: python3 e2e/business_os.py
       - run: python3 e2e/marketplace_files.py
+      - run: python3 e2e/mobile_nav.py
+      - run: AUDIT_WIDTHS=320,390,768 python3 e2e/mobile_audit.py
+      # Safari engine (WebKit) with an iPhone profile — not available in every sandbox, so it runs here in CI
+      - run: python3 -m playwright install --with-deps webkit >/dev/null
+      - run: ENGINE=webkit python3 e2e/mobile_nav.py
+      - run: ENGINE=webkit AUDIT_WIDTHS=320,375,390,430 python3 e2e/mobile_audit.py
       - if: failure()
         uses: actions/upload-artifact@v4
         with: { name: e2e-screens, path: "/tmp/e2e-fail-*.png" }

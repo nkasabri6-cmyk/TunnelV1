@@ -81,7 +81,7 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$ANON
 LOCAL_SERVICE_ROLE_KEY=$SERVICE
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ENV
-sleep 2
-curl -fsS http://localhost:54321/auth/v1/health >/dev/null && echo "auth ok" || { echo "auth failed"; tail -20 "$S/auth.log"; exit 1; }
-curl -fsS -H "apikey: $ANON" "http://localhost:54321/rest/v1/categories?select=slug&limit=1" >/dev/null && echo "rest ok" || { echo "rest failed"; tail -20 "$S/postgrest.log"; exit 1; }
-sleep 2; curl -fsS -H "apikey: $SERVICE" -H "Authorization: Bearer $SERVICE" "http://localhost:54321/storage/v1/bucket" >/dev/null && echo "storage ok" || { echo "storage failed"; tail -20 "$S/storage.log"; exit 1; }
+wait_ok() { for _ in $(seq 1 30); do curl -fsS "$@" >/dev/null 2>&1 && return 0; sleep 1; done; return 1; }
+wait_ok http://localhost:54321/auth/v1/health && echo "auth ok" || { echo "auth failed"; tail -20 "$S/auth.log"; exit 1; }
+wait_ok -H "apikey: $ANON" "http://localhost:54321/rest/v1/categories?select=slug&limit=1" && echo "rest ok" || { echo "rest failed"; tail -20 "$S/postgrest.log"; exit 1; }
+wait_ok -H "apikey: $SERVICE" -H "Authorization: Bearer $SERVICE" "http://localhost:54321/storage/v1/bucket" && echo "storage ok" || { echo "storage failed"; tail -20 "$S/storage.log"; exit 1; }

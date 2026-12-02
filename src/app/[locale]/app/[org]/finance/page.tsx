@@ -146,7 +146,22 @@ export default async function FinancePage({ params, searchParams }: { params: Pr
         <h2 id="prof" className="text-2xl font-extrabold">{t("profitabilityTitle")}</h2>
         <p className="mt-1 text-sm text-ink-soft">{t("profitabilityHint")}</p>
         {profRows.length === 0 ? <p className="mt-4 text-ink-soft">{t("noProfitability")}</p> : (
-          <div className="mt-4 overflow-x-auto">
+          <>
+          <ul className="mt-4 grid gap-3 sm:hidden">
+            {profRows.map((p) => (
+              <li key={p.project_id} className="rounded-[var(--radius-panel)] bg-sheet p-4 ring-1 ring-line">
+                <Link href={`/app/${ws.slug}/projects/${p.project_id}`} className="font-bold text-tunnel hover:underline">{p.title}</Link>
+                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm tabular-nums">
+                  <dt className="text-ink-soft">{t("income")}</dt><dd className="text-end">{money(p.income)}</dd>
+                  <dt className="text-ink-soft">{t("expense")}</dt><dd className="text-end">{money(p.expenses)}</dd>
+                  <dt className="font-semibold">{t("profit")}</dt><dd className={`text-end font-bold ${p.profit < 0 ? "text-bad" : "text-ok"}`}>{money(p.profit)}</dd>
+                  <dt className="text-ink-soft">{t("budget")}</dt><dd className="text-end text-ink-soft">{p.budget != null ? money(p.budget) : "—"}</dd>
+                  <dt className="text-ink-soft">{t("timeLogged")}</dt><dd className="text-end text-ink-soft">{minutesFmt(Number(p.minutes))}</dd>
+                </dl>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[40rem]">
               <thead className="border-b border-line text-sm text-ink-soft">
                 <tr>{["project", "income", "expense", "profit", "budget", "timeLogged"].map((h) => <th key={h} className={`py-2 font-medium ${h === "project" ? "text-start" : "text-end"}`}>{t(h)}</th>)}</tr>
@@ -164,6 +179,7 @@ export default async function FinancePage({ params, searchParams }: { params: Pr
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
     </div>

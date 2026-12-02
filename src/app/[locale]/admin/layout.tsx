@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { Wordmark } from "@/components/brand/logo";
 import { LocaleSwitcher } from "@/components/site/locale-switcher";
 import { SideNav } from "@/components/workspace/side-nav";
+import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { requireStaff } from "@/lib/session";
 
 export const metadata = { robots: { index: false } };
@@ -22,10 +23,11 @@ export default async function AdminLayout({ children, params }: { children: Reac
     { href: "/access", label: t("access") },
   ];
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[272px_1fr]">
-      <aside className="bg-ink text-paper lg:sticky lg:top-0 lg:h-dvh">
-        <div className="flex h-full flex-col gap-6 p-5">
-          <Link href="/" aria-label="TUNNEL"><Wordmark className="h-8 w-auto" /></Link>
+    <WorkspaceShell tone="ink" brand={<Link href="/" aria-label="TUNNEL" className="text-paper"><Wordmark className="h-8 w-auto" /></Link>}
+      title={t("title")} subtitle={profile.platform_role} menuLabel={n("menu")} closeLabel={n("closeMenu")}
+      nav={
+        <>
+          <span className="hidden lg:block"><Link href="/" aria-label="TUNNEL"><Wordmark className="h-8 w-auto" /></Link></span>
           <p className="text-lg font-extrabold">{t("title")}</p>
           <nav aria-label={t("title")}><SideNav base="/admin" items={items} /></nav>
           <div className="mt-auto grid gap-3 border-t border-paper/15 pt-4 text-sm">
@@ -35,9 +37,9 @@ export default async function AdminLayout({ children, params }: { children: Reac
               <Link href="/app" className="rounded-full px-3 py-1.5 font-semibold hover:bg-paper/10">{n("workspace")}</Link>
             </div>
           </div>
-        </div>
-      </aside>
-      <main id="main" className="min-w-0 px-5 py-8 sm:px-10 sm:py-12">{children}</main>
-    </div>
+        </>
+      }>
+      {children}
+    </WorkspaceShell>
   );
 }

@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { CometArc } from "@/components/brand/comet-arc";
+import { HeroSearch } from "@/components/site/hero-search";
 import { buttonClass } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
@@ -21,22 +21,15 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
       <SiteHeader />
       <main id="main">
         {/* Hero: the headline, then the brand's comet arc landing on the search */}
-        <section className="mx-auto max-w-[1240px] px-5 pt-10 sm:px-8 sm:pt-16">
-          <h1 className="display max-w-[14ch] whitespace-pre-line text-[clamp(3.1rem,9vw,7.6rem)] text-tunnel">
+        <section className="mx-auto max-w-[1240px] px-5 pt-8 sm:px-8 sm:pt-14">
+          <h1 className="display max-w-[14ch] whitespace-pre-line text-[clamp(2.6rem,11vw,7.6rem)] text-tunnel">
             {t("heroTitle")}
           </h1>
-          <p className="mt-7 max-w-[56ch] text-lg text-ink-soft sm:text-xl">{t("heroSub")}</p>
+          <p className="mt-5 max-w-[56ch] text-[1.05rem] text-ink-soft sm:mt-7 sm:text-xl">{t("heroSub")}</p>
 
-          <div className="relative mt-6 sm:mt-2">
-            <CometArc className="pointer-events-none h-24 w-full text-tunnel sm:h-40" />
-            <form action={locale === "he" ? "/search" : `/${locale}/search`} role="search"
-              className="relative -mt-3 flex flex-col gap-3 rounded-[var(--radius-panel)] bg-tunnel p-3 sm:-mt-6 sm:flex-row sm:items-center sm:p-3.5">
-              <label htmlFor="q" className="sr-only">{t("searchLabel")}</label>
-              <input id="q" name="q" type="search" required minLength={2} placeholder={t("searchPlaceholder")}
-                className="h-14 flex-1 rounded-[12px] bg-paper px-5 text-lg text-ink placeholder:text-ink-soft/70 focus:outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-paper" />
-              <button className={buttonClass("inverse", "md", "h-14 px-8 text-lg")}>{t("searchCta")}</button>
-            </form>
-          </div>
+          <HeroSearch action={locale === "he" ? "/search" : `/${locale}/search`} label={t("searchLabel")} placeholder={t("searchPlaceholder")}
+            cta={t("searchCta")} quickLabel={t("quickLabel")}
+            quick={tree.slice(0, 6).map((c) => ({ slug: c.slug, name: localName(c, locale) }))} />
           <p className="mt-4 max-w-[70ch] text-sm text-ink-soft">{t("earlyAccess")}</p>
         </section>
 

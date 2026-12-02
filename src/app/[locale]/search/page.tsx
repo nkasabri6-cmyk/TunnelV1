@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { searchCategories } from "@/lib/data/catalog";
 import { localName } from "@/lib/domain/localized";
-import { buttonClass } from "@/components/ui/button";
+import { SearchBar } from "@/components/site/hero-search";
 
 export default async function SearchPage({ params, searchParams }: { params: Promise<{ locale: Locale }>; searchParams: Promise<{ q?: string }> }) {
   const { locale } = await params;
@@ -19,12 +19,9 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
     <>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-[1240px] px-5 pb-24 sm:px-8">
-        <form role="search" className="mt-8 flex max-w-2xl gap-2">
-          <label htmlFor="q" className="sr-only">{th("searchLabel")}</label>
-          <input id="q" name="q" type="search" defaultValue={q} minLength={2} required placeholder={th("searchPlaceholder")}
-            className="h-12 flex-1 rounded-[var(--radius-field)] border border-line bg-sheet px-4 text-lg focus:border-tunnel focus:outline-none" />
-          <button className={buttonClass("primary", "md", "h-12")}>{th("searchCta")}</button>
-        </form>
+        <div className="mt-6 max-w-2xl">
+          <SearchBar action={locale === "he" ? "/search" : `/${locale}/search`} label={th("searchLabel")} placeholder={th("searchPlaceholder")} cta={th("searchCta")} defaultValue={q} size="md" />
+        </div>
         <h1 className="mt-10 text-3xl font-extrabold">{q ? t("resultsFor", { q }) : t("title")}</h1>
         {!q && <p className="mt-3 text-ink-soft">{t("empty")}</p>}
         {q && results.length === 0 && (

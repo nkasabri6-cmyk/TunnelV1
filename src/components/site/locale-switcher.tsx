@@ -15,7 +15,7 @@ export function LocaleSwitcher({ tone = "ink" }: { tone?: "ink" | "paper" }) {
   const params = useParams();
   const [pending, start] = useTransition();
   return (
-    <label className={`inline-flex items-center gap-2 text-sm ${tone === "paper" ? "text-paper" : "text-ink"}`}>
+    <label className={`inline-flex items-center gap-2 ${tone === "paper" ? "text-paper" : "text-ink"}`}>
       <span className="sr-only">{t("language")}</span>
       <select
         value={locale}
@@ -26,7 +26,7 @@ export function LocaleSwitcher({ tone = "ink" }: { tone?: "ink" | "paper" }) {
             router.replace({ pathname, params }, { locale: e.target.value as Locale }),
           )
         }
-        className="h-9 cursor-pointer rounded-[var(--radius-chip)] border border-current/25 bg-transparent px-3 font-medium"
+        className="h-10 cursor-pointer rounded-[var(--radius-chip)] border border-current/25 bg-transparent px-3 text-base font-medium"
       >
         {routing.locales.map((l) => (
           <option key={l} value={l} lang={l} className="text-ink">{LABELS[l]}</option>

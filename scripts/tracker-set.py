@@ -5,7 +5,7 @@ P = pathlib.Path(__file__).resolve().parents[1] / "docs/requirements/MASTER-TRAC
 def update(changes: dict):
     lines = P.read_text().split("\n"); done = set()
     for i, ln in enumerate(lines):
-        m = re.match(r"\| (\d+\.\d+) \| (.*?) \| (.*?) \| (.*?) \| (.*?) \| (.*?) \| (.*?) \| (.*?) \|$", ln)
+        m = re.match(r"\| (X?\d+\.\d+) \| (.*?) \| (.*?) \| (.*?) \| (.*?) \| (.*?) \| (.*?) \| (.*?) \|$", ln)
         if m and m.group(1) in changes:
             c = changes[m.group(1)]; cols = list(m.groups())
             for k, idx in {"status": 2, "built": 3, "missing": 4, "tested": 5, "ext": 6, "ref": 7}.items():

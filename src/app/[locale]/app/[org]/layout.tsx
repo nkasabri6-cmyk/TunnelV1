@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { Wordmark } from "@/components/brand/logo";
 import { LocaleSwitcher } from "@/components/site/locale-switcher";
 import { SideNav } from "@/components/workspace/side-nav";
+import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { WORKSPACE_MODULES, canOpen, type ModuleGroup } from "@/lib/domain/modules";
 import { getMyWorkspaces, isStaff, requireWorkspace } from "@/lib/session";
 import { signOut } from "@/lib/actions/auth";
@@ -25,14 +26,15 @@ export default async function WorkspaceLayout({ children, params }: { children: 
   const roleLabel = tr.has(ws.role_key) ? tr(ws.role_key) : ws.role_key;
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[272px_1fr] print:block">
-      <aside className="bg-tunnel text-paper print:hidden">
-        <div className="flex flex-col gap-6 p-5 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto">
-          <Link href="/" aria-label="TUNNEL" className="text-paper"><Wordmark className="h-8 w-auto" /></Link>
+    <WorkspaceShell brand={<Link href="/" aria-label="TUNNEL" className="text-paper"><Wordmark className="h-8 w-auto" /></Link>}
+      title={ws.name} subtitle={t("role", { role: roleLabel })} menuLabel={tn("menu")} closeLabel={tn("closeMenu")}
+      nav={
+        <>
+          <span className="hidden lg:block"><Link href="/" aria-label="TUNNEL" className="text-paper"><Wordmark className="h-8 w-auto" /></Link></span>
 
           <details className="group rounded-[14px] bg-paper/10">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3">
-              <span className="grid">
+              <span className="grid min-w-0">
                 <span className="truncate text-lg font-extrabold">{ws.name}</span>
                 <span className="text-sm text-paper/70">{t("role", { role: roleLabel })}</span>
               </span>
@@ -57,9 +59,9 @@ export default async function WorkspaceLayout({ children, params }: { children: 
               <form action={signOut}><button className="rounded-full px-3 py-1.5 font-semibold hover:bg-paper/10">{tn("logout")}</button></form>
             </div>
           </div>
-        </div>
-      </aside>
-      <main id="main" className="min-w-0 px-5 py-8 sm:px-10 sm:py-12 print:p-0">{children}</main>
-    </div>
+        </>
+      }>
+      {children}
+    </WorkspaceShell>
   );
 }

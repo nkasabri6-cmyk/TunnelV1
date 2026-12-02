@@ -31,6 +31,10 @@
   html {
     background: var(--color-paper);
     color: var(--color-ink);
+    /* iOS: no font inflation in landscape; no grey flash on tap */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -39,6 +43,7 @@
     font-size: 1rem;
     line-height: 1.6;
   }
+  img, svg, video, canvas { max-width: 100%; }
   ::selection { background: var(--color-tunnel); color: var(--color-paper); }
   :focus-visible {
     outline: 3px solid var(--color-tunnel);
@@ -67,3 +72,10 @@
   .arc-star { animation: none; opacity: 1; }
   * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes drop { from { transform: translateY(-12px); opacity: 0; } }
+
+/* iOS Safari zooms into any focused control under 16px. Unlayered on purpose: it must win over
+   text-size utilities on every input, select and textarea in the product. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: max(16px, 1em); }

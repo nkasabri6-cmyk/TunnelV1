@@ -7,7 +7,10 @@ import { SITE_URL } from "@/lib/supabase/env";
 import "@fontsource-variable/rubik/wght.css";
 import "../globals.css";
 
-export const viewport: Viewport = { themeColor: "#2F3AB5", width: "device-width", initialScale: 1 };
+// viewportFit=cover: content can use the full iPhone screen; safe-area insets are padded where it matters.
+// interactiveWidget=resizes-content: the on-screen keyboard shrinks the layout instead of covering inputs.
+// No maximumScale: users must always be able to zoom (accessibility); inputs are ≥16px so iOS doesn't auto-zoom.
+export const viewport: Viewport = { themeColor: "#2F3AB5", width: "device-width", initialScale: 1, viewportFit: "cover", interactiveWidget: "resizes-content" };
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

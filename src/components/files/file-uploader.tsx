@@ -78,7 +78,7 @@ export function FileUploader({ target, purposes, accept }: { target: FileTarget;
           onChange={(e) => e.target.files?.length && void send(e.target.files)} />
       </label>
       <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder={t("notePlaceholder")} aria-label={t("note")}
-        className="h-10 rounded-[var(--radius-field)] border border-line bg-sheet px-3 text-sm focus:border-tunnel focus:outline-none" />
+        className="h-11 rounded-[var(--radius-field)] border border-line bg-sheet px-3 text-base focus:border-tunnel focus:outline-none" />
       {items.length > 0 && (
         <ul className="grid gap-1.5 text-sm" aria-live="polite">
           {items.map((i) => (
