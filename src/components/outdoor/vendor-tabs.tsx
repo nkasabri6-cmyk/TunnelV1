@@ -1,13 +1,14 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 
-const TABS = ["", "/calendar", "/issues", "/reports", "/import"] as const;
-const KEY: Record<string, string> = { "": "tabInventory", "/calendar": "tabCalendar", "/issues": "tabIssues", "/reports": "tabReports", "/import": "tabImport" };
+const TABS = ["", "/proposals", "/proofs", "/calendar", "/pricing", "/landowners", "/screens", "/issues", "/reports", "/import"] as const;
+const KEY: Record<string, string> = { "": "tabInventory", "/proposals": "tabProposals", "/proofs": "tabProofs", "/calendar": "tabCalendar", "/pricing": "tabPricing", "/landowners": "tabLandowners", "/screens": "tabScreens", "/issues": "tabIssues", "/reports": "tabReports", "/import": "tabImport" };
 
 /** Section tabs of the Outdoor module in the Business Center. */
-export async function OutdoorTabs({ slug, active, manage }: { slug: string; active: string; manage: boolean }) {
+export async function OutdoorTabs({ slug, active, manage, orders = manage }: { slug: string; active: string; manage: boolean; orders?: boolean }) {
   const t = await getTranslations("outdoorBiz");
-  const tabs = TABS.filter((x) => manage || x === "" || x === "/issues" || x === "/calendar");
+  // field crew: inventory, calendar, faults (and photos when they may manage orders); money and contracts: managers only
+  const tabs = TABS.filter((x) => manage || x === "" || x === "/issues" || x === "/calendar" || ((x === "/proofs" || x === "/proposals") && orders));
   return (
     <nav aria-label={t("title")} className="mb-6 flex gap-2 overflow-x-auto pb-1">
       {tabs.map((x) => (

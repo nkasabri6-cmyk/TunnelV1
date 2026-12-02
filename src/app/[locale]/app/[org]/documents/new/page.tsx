@@ -1,3 +1,4 @@
+import { israelToday } from "@/lib/domain/dates";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -20,7 +21,7 @@ export default async function NewDocumentPage({ params, searchParams }: { params
     can("clients.view") ? getContactOptions(ws.id, ["client", "lead"]) : [], getProjectOptions(ws.id),
     supabase.from("organizations").select("vat_exempt").eq("id", ws.id).single(),
   ]);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = israelToday();
   const in30 = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
   return (
     <div className="mx-auto max-w-5xl">

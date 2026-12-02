@@ -1,3 +1,4 @@
+import { israelToday } from "@/lib/domain/dates";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { deleteTask, moveTask } from "@/lib/actions/biz";
@@ -17,7 +18,7 @@ export async function TaskCard({ task, assignee, project, canMove, canDelete }: 
   const t = await getTranslations("biz");
   const format = await getFormatter();
   const i = TASK_COLUMNS.indexOf(task.status);
-  const overdue = task.due_date && task.status !== "done" && task.due_date < new Date().toISOString().slice(0, 10);
+  const overdue = task.due_date && task.status !== "done" && task.due_date < israelToday();
   const step = (to: number, label: string, glyph: string) => (
     <form action={moveTask}>
       <input type="hidden" name="id" value={task.id} /><input type="hidden" name="status" value={TASK_COLUMNS[to]} />

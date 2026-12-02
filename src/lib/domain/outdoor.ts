@@ -17,22 +17,46 @@ export const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 export const addDays = (iso: string, n: number) => isoDay(new Date(Date.parse(`${iso}T00:00:00Z`) + n * DAY));
 export const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY) + 1;
 
+export type PriceRule = {
+  id: string; org_id: string; name: string; kind: "season" | "holiday" | "duration" | "volume"; percent: number;
+  starts: string | null; ends: string | null; min_days: number | null; min_sites: number | null; city: string | null; type_key: string | null;
+};
+export type RuleLine = { kind: PriceRule["kind"]; name: string; percent: number; amount: number; days?: number };
 export type Estimate =
-  | { ok: true; days: number; months: number; weeks: number; space: number; print: number; install: number; total: number }
+  | { ok: true; days: number; months: number; weeks: number; base: number; rules: RuleLine[]; space: number; print: number; install: number; total: number }
   | { ok: false; error: "dates" | "min_days" | "past"; min_days?: number };
 
-/** Same rule as outdoor_quote(): full 30-day months at the monthly price, the rest in started weeks. */
-export function estimate(s: Pick<PublicSite, "price_week" | "price_month" | "min_days" | "print_fee" | "install_fee">,
-  starts: string, ends: string, print: boolean, install: boolean, today = isoDay(new Date())): Estimate {
+/** PostgreSQL round(): halves away from zero. */
+const pgRound = (x: number) => Math.sign(x) * Math.round(Math.abs(x) + 1e-9);
+
+/**
+ * Same algorithm as outdoor_quote() in the database: full 30-day months at the monthly price, the rest in started weeks;
+ * then the best length-of-booking rule, every season/holiday rule by overlapping days, the best volume rule for `volume` sites.
+ */
+export function estimate(s: Pick<PublicSite, "org_id" | "city" | "type_key" | "price_week" | "price_month" | "min_days" | "print_fee" | "install_fee">,
+  starts: string, ends: string, print: boolean, install: boolean, today = isoDay(new Date()), rules: PriceRule[] = [], volume = 1): Estimate {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(starts) || !/^\d{4}-\d{2}-\d{2}$/.test(ends) || ends < starts) return { ok: false, error: "dates" };
   if (starts < today) return { ok: false, error: "past" };
   const days = daysBetween(starts, ends);
   if (days < s.min_days) return { ok: false, error: "min_days", min_days: s.min_days };
   const months = Math.floor(days / 30);
   const weeks = Math.ceil((days - months * 30) / 7);
-  const space = months * s.price_month + weeks * s.price_week;
+  const base = months * s.price_month + weeks * s.price_week;
+  const mine = rules.filter((r) => r.org_id === s.org_id && (!r.city || r.city === s.city) && (!r.type_key || r.type_key === s.type_key));
+  const out: RuleLine[] = [];
+  const dur = mine.filter((r) => r.kind === "duration" && (r.min_days ?? 0) <= days).sort((a, b) => (b.min_days ?? 0) - (a.min_days ?? 0) || a.percent - b.percent)[0];
+  if (dur) out.push({ kind: "duration", name: dur.name, percent: Number(dur.percent), amount: pgRound((base * Number(dur.percent)) / 100) });
+  for (const r of mine.filter((x) => (x.kind === "season" || x.kind === "holiday") && x.starts! <= ends && x.ends! >= starts)
+    .sort((a, b) => (a.starts! < b.starts! ? -1 : a.starts! > b.starts! ? 1 : a.name.localeCompare(b.name)))) {
+    const ov = daysBetween(r.starts! > starts ? r.starts! : starts, r.ends! < ends ? r.ends! : ends);
+    const amount = pgRound((((base * Number(r.percent)) / 100) * ov) / days);
+    if (amount !== 0) out.push({ kind: r.kind, name: r.name, percent: Number(r.percent), amount, days: ov });
+  }
+  const vol = mine.filter((r) => r.kind === "volume" && (r.min_sites ?? 0) <= Math.max(volume, 1)).sort((a, b) => (b.min_sites ?? 0) - (a.min_sites ?? 0) || a.percent - b.percent)[0];
+  if (vol) out.push({ kind: "volume", name: vol.name, percent: Number(vol.percent), amount: pgRound((base * Number(vol.percent)) / 100) });
+  const space = Math.max(base + out.reduce((a, l) => a + l.amount, 0), 0);
   const p = print ? s.print_fee : 0, i = install ? s.install_fee : 0;
-  return { ok: true, days, months, weeks, space, print: p, install: i, total: space + p + i };
+  return { ok: true, days, months, weeks, base, rules: out, space, print: p, install: i, total: space + p + i };
 }
 
 export const typeName = (t: SiteType | undefined, locale: string) => (t ? (locale === "ar" ? t.name_ar : locale === "en" ? t.name_en : t.name_he) : "");

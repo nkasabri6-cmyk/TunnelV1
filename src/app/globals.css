@@ -102,3 +102,8 @@
 /* iOS Safari zooms into any focused control under 16px. Unlayered on purpose: it must win over
    text-size utilities on every input, select and textarea in the product. */
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: max(16px, 1em); }
+
+/* Outdoor map: quiet, desaturated base map so price pins and clusters carry the colour */
+.tn-map .tn-tiles { filter: grayscale(0.9) contrast(0.92) brightness(1.06); }
+.tn-map.leaflet-container { background: #f2f0ed; font-family: inherit; }
+.tn-map .leaflet-control-attribution { font-size: 10px; background: rgb(255 255 255 / 0.8); }

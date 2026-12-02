@@ -4,9 +4,9 @@ import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { freeSites } from "@/lib/actions/outdoor";
-import { addDays, estimate, isoDay, typeName, type PublicSite, type SiteType } from "@/lib/domain/outdoor";
+import { addDays, estimate, isoDay, typeName, type PriceRule, type PublicSite, type SiteType } from "@/lib/domain/outdoor";
 import { shekel } from "@/lib/domain/pricing";
-import { useCampaign } from "./use-campaign";
+import { useCampaign, useCompare } from "./use-campaign";
 import { SiteSheet } from "./site-sheet";
 import type { Pin } from "./site-map";
 
@@ -15,17 +15,19 @@ const SiteMap = dynamic(() => import("./site-map").then((m) => m.SiteMap), { ssr
 type Filters = { city: string; type: string; max: string; from: string; to: string; lit: boolean; digital: "" | "yes" | "no"; free: boolean; q: string };
 
 /** Customer side of TUNNEL Outdoor: filter, see the sites on a map, open a site, build a campaign. */
-export function OutdoorExplorer({ sites, types, initial }: { sites: PublicSite[]; types: SiteType[]; initial: Partial<Filters> }) {
+export function OutdoorExplorer({ sites, types, rules, initial }: { sites: PublicSite[]; types: SiteType[]; rules: PriceRule[]; initial: Partial<Filters> }) {
   const t = useTranslations("outdoor");
   const locale = useLocale();
   const camp = useCampaign();
+  const cmp = useCompare();
   const today = isoDay(new Date());
   const [f, setF] = useState<Filters>({ city: "", type: "", max: "", from: addDays(today, 14), to: addDays(today, 41), lit: false, digital: "", free: true, q: "", ...initial });
   const [free, setFree] = useState<Record<string, boolean>>({});
   const [pending, start] = useTransition();
   const [open, setOpen] = useState<string | null>(null);
   const [view, setView] = useState<"list" | "map">("list");
-  const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setF((x) => ({ ...x, [k]: v }));
+  const [limit, setLimit] = useState(48);
+  const set = <K extends keyof Filters>(k: K, v: Filters[K]) => { setF((x) => ({ ...x, [k]: v })); setLimit(48); };
   const cities = useMemo(() => [...new Set(sites.map((s) => s.city))].sort((a, b) => a.localeCompare(b, "he")), [sites]);
   const typeMap = useMemo(() => new Map(types.map((x) => [x.key, x])), [types]);
   const datesOk = /^\d{4}-\d{2}-\d{2}$/.test(f.from) && /^\d{4}-\d{2}-\d{2}$/.test(f.to) && f.to >= f.from;
@@ -49,7 +51,8 @@ export function OutdoorExplorer({ sites, types, initial }: { sites: PublicSite[]
   }));
   const total = camp.draft.items.reduce((a, it) => {
     const s = sites.find((x) => x.id === it.site_id); if (!s) return a;
-    const e = estimate(s, it.starts, it.ends, it.print, it.install, today); return a + (e.ok ? e.total : 0);
+    const vol = camp.draft.items.filter((x) => sites.find((y) => y.id === x.site_id)?.org_id === s.org_id).length;
+    const e = estimate(s, it.starts, it.ends, it.print, it.install, today, rules, vol); return a + (e.ok ? e.total : 0);
   }, 0);
   const site = open ? sites.find((s) => s.id === open) ?? null : null;
   const control = "h-11 rounded-full bg-paper px-4 text-[0.95rem] ring-1 ring-line focus:ring-ink focus:outline-none";
@@ -91,8 +94,8 @@ export function OutdoorExplorer({ sites, types, initial }: { sites: PublicSite[]
             <div className="rounded-[20px] bg-cream p-6"><p className="font-bold">{t("noneTitle")}</p><p className="mt-1 text-ink-soft">{t("noneBody")}</p></div>
           ) : (
             <ul className="grid gap-x-5 gap-y-7 sm:grid-cols-2">
-              {shown.map((s) => {
-                const e = datesOk ? estimate(s, f.from, f.to, false, false, today) : null;
+              {shown.slice(0, limit).map((s) => {
+                const e = datesOk ? estimate(s, f.from, f.to, false, false, today, rules) : null;
                 const busy = datesOk && free[s.id] === false;
                 return (
                   <li key={s.id}>
@@ -121,6 +124,11 @@ export function OutdoorExplorer({ sites, types, initial }: { sites: PublicSite[]
               })}
             </ul>
           )}
+          {shown.length > limit && (
+            <button type="button" onClick={() => setLimit((n) => n + 48)} className="mx-auto mt-8 block h-12 rounded-full px-6 font-semibold ring-1 ring-line hover:ring-ink" data-testid="show-more">
+              {t("showMore", { n: shown.length - limit })}
+            </button>
+          )}
         </section>
         <section className={`${view === "list" ? "hidden lg:block" : ""} lg:sticky lg:top-[170px] lg:h-[calc(100dvh-190px)]`}>
           <SiteMap pins={pins} active={open} onPick={setOpen} fitKey={`${f.city}|${f.type}`} className="h-[calc(100dvh-230px)] rounded-[20px] ring-1 ring-line lg:h-full" />
@@ -132,6 +140,12 @@ export function OutdoorExplorer({ sites, types, initial }: { sites: PublicSite[]
         {view === "list" ? t("showMap") : t("showList")}
       </button>
 
+      {cmp.ids.length > 1 && (
+        <Link href={`/outdoor/compare?from=${f.from}&to=${f.to}`} data-testid="compare-link"
+          className={`fixed end-4 z-30 rounded-full bg-paper px-4 py-2.5 text-sm font-semibold shadow-[0_8px_24px_-8px_rgb(0_0_0/0.35)] ring-1 ring-line ${camp.draft.items.length ? "bottom-[calc(env(safe-area-inset-bottom)+150px)] lg:bottom-28" : "bottom-[calc(env(safe-area-inset-bottom)+80px)] lg:bottom-6"}`}>
+          {t("compareN", { n: cmp.ids.length })}
+        </Link>
+      )}
       {camp.ready && camp.draft.items.length > 0 && (
         <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+64px)] z-30 px-3 lg:bottom-4">
           <div className="mx-auto flex max-w-3xl items-center gap-3 rounded-[20px] bg-paper p-3 ps-5 shadow-[0_12px_40px_-12px_rgb(0_0_0/0.35)] ring-1 ring-line" data-testid="campaign-tray">
@@ -144,7 +158,7 @@ export function OutdoorExplorer({ sites, types, initial }: { sites: PublicSite[]
         </div>
       )}
 
-      {site && <SiteSheet site={site} type={typeMap.get(site.type_key)} from={f.from} to={f.to} onClose={() => setOpen(null)} camp={camp} />}
+      {site && <SiteSheet site={site} type={typeMap.get(site.type_key)} from={f.from} to={f.to} onClose={() => setOpen(null)} camp={camp} rules={rules} sites={sites} />}
     </div>
   );
 }

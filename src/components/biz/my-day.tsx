@@ -1,3 +1,4 @@
+import { israelToday } from "@/lib/domain/dates";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { moveTask } from "@/lib/actions/biz";
@@ -12,7 +13,7 @@ export async function MyDay({ ws, profile, can }: {
 }) {
   const [t, tb, format] = await Promise.all([getTranslations("myday"), getTranslations("biz"), getFormatter()]);
   const supabase = await createClient();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = israelToday();
   const base = `/app/${ws.slug}`;
   const [{ data: taskRows }, waiting, making] = await Promise.all([
     supabase.from("tasks").select("id,title,status,priority,due_date,project_id").eq("org_id", ws.id).eq("assignee_id", profile.id).neq("status", "done")

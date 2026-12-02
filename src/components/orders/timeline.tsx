@@ -4,9 +4,10 @@ import { FileName } from "@/components/files/file-name";
 export type OrderEvent = { id: string; to_status: string | null; note: string | null; created_at: string };
 
 /** Order history: status changes, files and proof decisions, oldest first. Shared by the customer and business views. */
-export async function OrderTimeline({ events, tone = "blue" }: { events: OrderEvent[]; tone?: "blue" | "wine" }) {
+export async function OrderTimeline({ events, tone = "blue", hideEvidence = false }: { events: OrderEvent[]; tone?: "blue" | "wine"; hideEvidence?: boolean }) {
   const [t, tf, ta, tw, format] = await Promise.all([getTranslations("orders"), getTranslations("files"), getTranslations("app"), getTranslations("work"), getFormatter()]);
-  const list = [...events].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  // the customer of an outdoor order sees installation photos only after the company approves them (Files section), not as raw upload events
+  const list = [...events].filter((e) => !(hideEvidence && e.note?.startsWith("file:evidence:"))).sort((a, b) => a.created_at.localeCompare(b.created_at));
   const split = (note: string) => { const [, kind, ...rest] = note.split(":"); return { kind, rest: rest.join(":") }; };
   return (
     <ol className={`grid gap-3 border-s-2 ps-5 ${tone === "wine" ? "border-wine" : "border-tunnel"}`}>

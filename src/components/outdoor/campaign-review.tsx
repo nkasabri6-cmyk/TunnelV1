@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { quoteCampaign, submitCampaign, type ServerQuote, type SubmitState } from "@/lib/actions/outdoor";
-import { estimate, isoDay, typeName, type PublicSite, type SiteType } from "@/lib/domain/outdoor";
+import { estimate, isoDay, typeName, type PriceRule, type PublicSite, type SiteType } from "@/lib/domain/outdoor";
 import { shekel } from "@/lib/domain/pricing";
 import { Notice } from "@/components/ui/notice";
 import { useCampaign } from "./use-campaign";
@@ -12,8 +12,8 @@ import { fmt } from "./explorer";
 type Buyer = { id: string; name: string };
 
 /** Review the campaign: sites grouped by company, dates and options per site, server prices, then send. */
-export function CampaignReview({ sites, types, buyers, signedIn, loginHref, needWorkspace }: {
-  sites: PublicSite[]; types: SiteType[]; buyers: Buyer[]; signedIn: boolean; loginHref: string; needWorkspace: React.ReactNode;
+export function CampaignReview({ sites, types, rules, buyers, signedIn, loginHref, needWorkspace }: {
+  sites: PublicSite[]; types: SiteType[]; rules: PriceRule[]; buyers: Buyer[]; signedIn: boolean; loginHref: string; needWorkspace: React.ReactNode;
 }) {
   const t = useTranslations("outdoor");
   const te = useTranslations("errors");
@@ -41,7 +41,8 @@ export function CampaignReview({ sites, types, buyers, signedIn, loginHref, need
   }, [items, byId]);
   const priceOf = (siteId: string) => {
     const q = quotes[siteId]; if (q) return q.ok ? q.total ?? 0 : null;
-    const i = items.find((x) => x.site_id === siteId)!; const e = estimate(byId.get(siteId)!, i.starts, i.ends, i.print, i.install, today); return e.ok ? e.total : null;
+    const i = items.find((x) => x.site_id === siteId)!; const s = byId.get(siteId)!;
+    const e = estimate(s, i.starts, i.ends, i.print, i.install, today, rules, items.filter((x) => byId.get(x.site_id)?.org_id === s.org_id).length); return e.ok ? e.total : null;
   };
   const subtotal = items.reduce((a, i) => a + (priceOf(i.site_id) ?? 0), 0);
   const vat = Math.round(subtotal * 0.18);
@@ -59,8 +60,8 @@ export function CampaignReview({ sites, types, buyers, signedIn, loginHref, need
     );
   }
 
-  const send = () => start(async () => {
-    const r = await submitCampaign({ buyerOrg: buyer, name: camp.draft.name || t("defaultName"), budget: budget ? Math.round(Number(budget)) : null, note, items });
+  const send = (mode: "order" | "quote") => start(async () => {
+    const r = await submitCampaign({ buyerOrg: buyer, name: camp.draft.name || t("defaultName"), budget: budget ? Math.round(Number(budget)) : null, note, items, mode });
     if (!r || r.error || !r.id) { setState(r ?? { error: "generic" }); return; }
     camp.clear();
     router.push(`/outdoor/campaigns/${r.id}?new=1`);
@@ -130,8 +131,11 @@ export function CampaignReview({ sites, types, buyers, signedIn, loginHref, need
               <label className="grid gap-1 text-sm font-semibold">{t("orderAs")}
                 <select value={buyer} onChange={(e) => setBuyer(e.target.value)} className="h-11 rounded-[12px] border border-line px-3 font-normal">{buyers.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
             )}
-            <button type="button" onClick={send} disabled={pending || problems.length > 0} aria-busy={pending}
+            <button type="button" onClick={() => send("order")} disabled={pending || problems.length > 0} aria-busy={pending}
               className="inline-flex h-13 items-center justify-center rounded-full bg-tunnel px-7 font-semibold text-paper hover:bg-tunnel-deep disabled:opacity-40">{pending ? t("sending") : t("sendCampaign")}</button>
+            <button type="button" onClick={() => send("quote")} disabled={pending || problems.length > 0}
+              className="inline-flex h-12 items-center justify-center rounded-full px-6 font-semibold ring-1 ring-line hover:ring-ink disabled:opacity-40">{t("askProposals")}</button>
+            <p className="text-xs text-ink-soft">{t("askProposalsHint")}</p>
           </>
         )}
         <p className="text-xs text-ink-soft">{t("noPaymentYet")}</p>

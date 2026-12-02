@@ -1,3 +1,4 @@
+import { israelToday } from "@/lib/domain/dates";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -25,7 +26,7 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
   const rows = ((await q).data ?? []) as unknown as Row[];
   const base = `/app/${ws.slug}/projects`;
   const tab = (on: boolean) => `inline-flex h-10 items-center rounded-full px-4 font-semibold ${on ? "bg-tunnel text-paper" : "hover:bg-ink/5"}`;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = israelToday();
 
   return (
     <div className="mx-auto max-w-6xl">

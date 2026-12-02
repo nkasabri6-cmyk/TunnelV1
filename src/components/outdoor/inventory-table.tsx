@@ -23,6 +23,7 @@ export function InventoryTable({ rows, slug, manage, types }: { rows: InvRow[]; 
   const [bulk, bulkAction] = useActionState<SiteState, FormData>(bulkUpdate, null);
   const [book, bookAction] = useActionState<SiteState, FormData>(addBookings, null);
   const [action, setAction] = useState("percent");
+  const [limit, setLimit] = useState(100);
   const typeMap = new Map(types.map((x) => [x.key, x]));
   const cities = useMemo(() => [...new Set(rows.map((r) => r.city))].sort(), [rows]);
   const shown = rows.filter((r) => (!city || r.city === city) && (!status || (status === "hidden" ? !r.listed : r.status === status))
@@ -85,7 +86,7 @@ export function InventoryTable({ rows, slug, manage, types }: { rows: InvRow[]; 
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
-            {shown.map((r) => (
+            {shown.slice(0, limit).map((r) => (
               <tr key={r.id} className={sel.has(r.id) ? "bg-tunnel-tint/50" : ""}>
                 {manage && <td className="p-3"><input type="checkbox" aria-label={r.code} checked={sel.has(r.id)} onChange={() => toggle(r.id)} className="size-4" /></td>}
                 <td className="p-3 font-mono text-xs">{r.code}</td>
@@ -100,6 +101,7 @@ export function InventoryTable({ rows, slug, manage, types }: { rows: InvRow[]; 
           </tbody>
         </table>
       </div>
+      {shown.length > limit && <button type="button" onClick={() => setLimit((n) => n + 200)} className="justify-self-center rounded-full px-5 py-2.5 text-sm font-semibold ring-1 ring-line hover:ring-ink">{t("showMoreRows", { n: shown.length - limit })}</button>}
     </div>
   );
 }

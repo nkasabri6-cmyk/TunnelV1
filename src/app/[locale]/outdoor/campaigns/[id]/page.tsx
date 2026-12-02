@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import { SiteHeader } from "@/components/site/header";
 import { Notice } from "@/components/ui/notice";
 import { PrintButton } from "@/components/outdoor/print-button";
+import { ProposalChooser, type PItem } from "@/components/outdoor/proposal-chooser";
 import { SitesMap } from "@/components/outdoor/static-map";
 import { requireProfile } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
@@ -24,15 +25,19 @@ export default async function CampaignDetail({ params, searchParams }: { params:
   const to = await getTranslations("orders");
   const format = await getFormatter();
   const supabase = await createClient();
-  const { data: c } = await supabase.from("outdoor_campaigns").select("id, name, budget, note, starts, ends, created_at").eq("id", id).maybeSingle();
+  const { data: c } = await supabase.from("outdoor_campaigns").select("id, name, budget, note, starts, ends, created_at, mode").eq("id", id).maybeSingle();
   if (!c) notFound();
   const { data: ords } = await supabase.from("orders").select("id, number, status, subtotal, vat, total, vendor_org_id, order_items(id, title, price, selection)").eq("campaign_id", id).order("created_at");
   const orders = (ords ?? []) as unknown as Order[];
-  const siteIds = orders.flatMap((o) => o.order_items.map((i) => i.selection.site_id));
+  type Prop = { id: string; vendor_org_id: string; status: string; valid_until: string | null; vendor_note: string | null; order_id: string | null;
+    outdoor_proposal_items: { id: string; site_id: string; starts: string; ends: string; list_price: number; price: number; alternative: boolean; replaces_site_id: string | null; note: string | null }[] };
+  const { data: propsData } = await supabase.from("outdoor_proposals").select("id, vendor_org_id, status, valid_until, vendor_note, order_id, outdoor_proposal_items(id, site_id, starts, ends, list_price, price, alternative, replaces_site_id, note)").eq("campaign_id", id).order("created_at");
+  const proposals = (propsData ?? []) as Prop[];
+  const siteIds = [...orders.flatMap((o) => o.order_items.map((i) => i.selection.site_id)), ...proposals.flatMap((p) => p.outdoor_proposal_items.map((i) => i.site_id))];
   const [{ data: sites }, { data: proofs }, { data: names }] = await Promise.all([
-    supabase.from("outdoor_public_sites").select("id, lat, lng, images, address").in("id", siteIds.length ? siteIds : ["00000000-0000-0000-0000-000000000000"]),
+    supabase.from("outdoor_public_sites").select("id, lat, lng, images, address, code, city").in("id", siteIds.length ? siteIds : ["00000000-0000-0000-0000-000000000000"]),
     supabase.from("file_assets").select("entity_id").eq("entity_type", "order").eq("purpose", "evidence").is("deleted_at", null).in("entity_id", orders.length ? orders.map((o) => o.id) : ["00000000-0000-0000-0000-000000000000"]),
-    supabase.rpc("org_display_names", { p_ids: orders.map((o) => o.vendor_org_id) }),
+    supabase.rpc("org_display_names", { p_ids: [...orders.map((o) => o.vendor_org_id), ...proposals.map((p) => p.vendor_org_id)] }),
   ]);
   const vendorName = new Map(((names ?? []) as { id: string; name: string }[]).map((n) => [n.id, n.name]));
   const siteMap = new Map((sites ?? []).map((s) => [s.id, s]));
@@ -53,9 +58,34 @@ export default async function CampaignDetail({ params, searchParams }: { params:
             <h1 className="text-[clamp(1.8rem,5vw,2.6rem)] font-extrabold leading-tight tracking-[-0.01em]">{c.name}</h1>
             <p className="text-ink-soft">{d(c.starts)} — {d(c.ends)} · {t("sitesN", { n: siteIds.length })} · {t("companiesN", { n: orders.length })}</p>
           </div>
-          <PrintButton label={t("printProposal")} />
+          <div className="flex gap-2 print:hidden"><PrintButton label={t("printProposal")} />
+            {orders.some((o) => ["in_production", "ready", "delivered", "completed"].includes(o.status)) && <Link href={`/outdoor/campaigns/${c.id}/report`} className="inline-flex h-11 items-center rounded-full bg-ink px-5 font-semibold text-paper">{t("popReport")}</Link>}</div>
         </div>
         {pins.length > 0 && <SitesMap pins={pins} className="mt-6 h-72 rounded-[20px] ring-1 ring-line print:h-64" />}
+        {proposals.length > 0 && (
+          <section className="mt-8 grid gap-5 print:hidden" aria-labelledby="props-h">
+            <h2 id="props-h" className="text-xl font-extrabold">{t("proposalsTitle")}</h2>
+            {proposals.map((p) => {
+              const expired = p.status === "sent" && !!p.valid_until && p.valid_until < new Date().toISOString().slice(0, 10);
+              const items: PItem[] = p.outdoor_proposal_items.map((i) => { const s = siteMap.get(i.site_id); return {
+                id: i.id, site_id: i.site_id, label: `${s?.code ?? ""} · ${s?.address ?? ""} ${s?.city ?? ""}`, image: s?.images?.[0] ? portfolioUrl(s.images[0]) : "/outdoor/billboard.svg",
+                dates: `${d(i.starts)} — ${d(i.ends)}`, days: Math.round((Date.parse(i.ends) - Date.parse(i.starts)) / 86400000) + 1, list: i.list_price, price: i.price,
+                alternative: i.alternative, replaces: i.replaces_site_id, note: i.note }; });
+              return (
+                <div key={p.id} className="rounded-[20px] p-5 ring-1 ring-line" data-testid="proposal">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-bold">{vendorName.get(p.vendor_org_id)}</p>
+                    <p className={`text-sm font-bold ${p.status === "accepted" ? "text-ok" : p.status === "sent" && !expired ? "text-tunnel" : "text-ink-soft"}`}>{expired ? t("ps_expired") : t(`ps_${p.status}`)}{p.valid_until && p.status === "sent" ? ` · ${t("validTill", { date: d(p.valid_until) })}` : ""}</p>
+                  </div>
+                  {p.vendor_note && <p className="mb-3 rounded-[12px] bg-mist p-3 text-[0.95rem]">{p.vendor_note}</p>}
+                  {p.status === "sent" ? <ProposalChooser proposal={p.id} items={items} expired={expired} vat />
+                    : p.status === "requested" ? <p className="text-ink-soft">{t("waitingProposal", { n: items.length })}</p>
+                    : p.order_id ? <Link href={`/orders/${p.order_id}`} className="font-semibold text-tunnel">{t("openOrder")}</Link> : null}
+                </div>
+              );
+            })}
+          </section>
+        )}
         <div className="mt-8 grid gap-5">
           {orders.map((o) => (
             <section key={o.id} className="break-inside-avoid rounded-[20px] ring-1 ring-line" data-testid="campaign-order">

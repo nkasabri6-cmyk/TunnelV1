@@ -168,6 +168,8 @@ with sync_playwright() as p:
     form.get_by_role("button", name="Record income or expense").click()
     page.wait_for_timeout(800)
     page.reload()
+    try: expect(page.get_by_text("₪800.00").first).to_be_visible(timeout=10000)
+    except AssertionError: page.screenshot(path="/tmp/e2e-fail-bos-finance.png", full_page=True); raise
     seen(page.get_by_text("₪800.00").first, "net profit 800 (VAT separated)")
     seen(page.get_by_role("cell", name="₪800.00"), "project profitability 800")
     shot(page, "finance")

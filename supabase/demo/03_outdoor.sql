@@ -4,7 +4,7 @@
 -- campaigns through the real checkout (accepted, installed with tasks, pending), faults for the field crew.
 -- =============================================================================
 create or replace function demo.seed_outdoor(p_il uuid, p_dana uuid, p_bakery uuid) returns void language plpgsql as $$
-declare v_ms uuid; r record; s uuid; camp uuid; o uuid; v_ids uuid[]; d date := current_date;
+declare v_ms uuid; r record; s uuid; camp uuid; o uuid; v_ids uuid[]; d date := current_date; v_m26 boolean := to_regclass('public.outdoor_price_rules') is not null;
 begin
   if to_regclass('public.outdoor_sites') is null then return; end if;
   v_ms := demo.vendor('screens_owner', 'מטרו מסכים', 'metro-screens-demo', '{outdoor_media}', '{billboards,digital-screens}', 'company', '515678902',
@@ -123,6 +123,80 @@ begin
       jsonb_build_object('site_id', (select id from public.outdoor_sites where org_id = v_ms and code = 'RMG-002'), 'starts', d + 14, 'ends', d + 27)));
   perform demo.act('outdoor_owner');
   perform public.transition_order((select id from public.orders where campaign_id = camp and vendor_org_id = p_il), 'accepted', null);
+
+  -- a dense street network (bus shelters and street poles) so the map shows clustering at scale
+  perform demo.act('screens_owner');
+  insert into public.outdoor_sites(org_id, code, name, type_key, city, address, lat, lng, facing, width_cm, height_cm, lit, slots, price_week, price_month, min_days,
+    print_fee, install_fee, images, status, listed, monthly_cost, created_by)
+  select v_ms, 'ST-' || lpad(g::text, 4, '0'),
+         case when g % 3 = 0 then 'עמוד רחוב ' else 'תחנת אוטובוס ' end || c.city || ' #' || g,
+         case when g % 3 = 0 then 'street_pole' else 'bus_shelter' end, c.city,
+         c.street || ' ' || (1 + abs(hashtext('n' || g)) % 180),
+         round((c.lat + ((abs(hashtext('a' || g)) % 10000) / 10000.0 - 0.5) * c.spread)::numeric, 6),
+         round((c.lng + ((abs(hashtext('b' || g)) % 10000) / 10000.0 - 0.5) * c.spread)::numeric, 6),
+         'להולכי רגל ולתחנה', case when g % 3 = 0 then 100 else 118 end, case when g % 3 = 0 then 200 else 175 end, g % 3 <> 0, 1,
+         (40000 + (abs(hashtext('p' || g)) % 12) * 5000), null, 7, 0, 30000,
+         case when g % 3 = 0 then array['/outdoor/street-pole.svg'] else array['/outdoor/bus-shelter.svg'] end, 'active', true, 15000, demo.uid('screens_owner')
+    from generate_series(1, 1200) g
+    join (values (0, 'תל אביב', 32.0809, 34.7806, 0.07, 'שדרות'), (1, 'רמת גן', 32.0823, 34.8106, 0.04, 'רחוב'), (2, 'הרצליה', 32.1663, 34.8436, 0.05, 'רחוב'),
+                 (3, 'נתניה', 32.3215, 34.8532, 0.05, 'רחוב'), (4, 'ראשון לציון', 31.9730, 34.7925, 0.06, 'רחוב'), (5, 'חולון', 32.0158, 34.7874, 0.04, 'רחוב'),
+                 (6, 'פתח תקווה', 32.0871, 34.8875, 0.05, 'רחוב'), (7, 'בת ים', 32.0171, 34.7454, 0.03, 'רחוב')) as c(i, city, lat, lng, spread, street)
+      on c.i = g % 8;
+
+  -- pricing rules: seasons, holidays, longer bookings, several sites
+  perform demo.act('outdoor_owner');
+  insert into public.outdoor_price_rules(org_id, name, kind, percent, starts, ends) values
+    (p_il, 'עונת חגים — דצמבר', 'holiday', 20, date_trunc('month', d)::date + 14, (date_trunc('month', d) + interval '1 month')::date - 1),
+    (p_il, 'קיץ', 'season', 15, make_date(extract(year from d)::int + 1, 7, 1), make_date(extract(year from d)::int + 1, 8, 31)),
+    (p_il, 'פסח', 'holiday', 25, make_date(extract(year from d)::int + 1, 4, 1), make_date(extract(year from d)::int + 1, 4, 14));
+  insert into public.outdoor_price_rules(org_id, name, kind, percent, min_days) values (p_il, 'חודש ומעלה', 'duration', -8, 28), (p_il, 'רבעון ומעלה', 'duration', -15, 84);
+  insert into public.outdoor_price_rules(org_id, name, kind, percent, min_sites) values (p_il, '3 שלטים ומעלה', 'volume', -5, 3), (p_il, '6 שלטים ומעלה', 'volume', -10, 6);
+  perform demo.act('screens_owner');
+  insert into public.outdoor_price_rules(org_id, name, kind, percent, min_sites) values (v_ms, 'רשת: 10 תחנות ומעלה', 'volume', -20, 10);
+  insert into public.outdoor_price_rules(org_id, name, kind, percent, min_days) values (v_ms, 'חודש ומעלה', 'duration', -10, 28);
+
+  -- a proposal request: the outdoor company answered with a discount and an alternative; the screens company hasn't yet
+  perform demo.act('business_customer');
+  camp := public.submit_outdoor_campaign(p_bakery, 'השקת מוצר חורף — הצעות מחיר', 6000000, 'מבקשים הצעה כוללת, אפשר להציע חלופות',
+    jsonb_build_array(
+      jsonb_build_object('site_id', (select id from public.outdoor_sites where org_id = p_il and code = 'JLM-002'), 'starts', d + 35, 'ends', d + 62, 'print', true, 'install', true),
+      jsonb_build_object('site_id', (select id from public.outdoor_sites where org_id = p_il and code = 'BSH-002'), 'starts', d + 35, 'ends', d + 62, 'print', true, 'install', true),
+      jsonb_build_object('site_id', (select id from public.outdoor_sites where org_id = v_ms and code = 'TLV-005'), 'starts', d + 35, 'ends', d + 62)), 'quote');
+  perform demo.act('outdoor_owner');
+  perform public.outdoor_send_proposal((select id from public.outdoor_proposals where campaign_id = camp and vendor_org_id = p_il),
+    (select jsonb_agg(x) from (
+      select jsonb_build_object('site_id', i.site_id, 'starts', i.starts, 'ends', i.ends, 'print', i.print, 'install', i.install, 'price', round(i.list_price * 0.88)::int) x
+        from public.outdoor_proposal_items i join public.outdoor_proposals pr on pr.id = i.proposal_id where pr.campaign_id = camp and pr.vendor_org_id = p_il
+      union all
+      select jsonb_build_object('site_id', (select id from public.outdoor_sites where org_id = p_il and code = 'JLM-004'), 'starts', d + 35, 'ends', d + 62,
+        'price', 1450000, 'alternative', true, 'replaces', (select id from public.outdoor_sites where org_id = p_il and code = 'JLM-002'), 'note', 'צומת עמוס יותר, אותו מחיר כמעט')) q),
+    d + 14, 'הנחה של 12% על שני השלטים. מצרפים חלופה בירושלים בצומת עמוס יותר.');
+
+  -- landowners, leases, permits and rent
+  perform demo.act('outdoor_owner');
+  insert into public.outdoor_landowners(org_id, name, kind, contact_name, phone, payment_note) values
+    (p_il, 'משפחת חורי — נכסים', 'private', 'ג׳ורג׳ חורי', '050-7001122', 'העברה בנקאית בתחילת כל רבעון'),
+    (p_il, 'עיריית נצרת', 'municipality', 'מחלקת שילוט', '04-6459200', 'תשלום מול מחלקת גבייה'),
+    (p_il, 'קניון הגליל בע״מ', 'company', 'מנהל נכסים', '04-9998877', 'חשבונית חודשית');
+  insert into public.outdoor_contracts(org_id, landowner_id, site_id, number, starts, ends, rent, period, share_bps, notice_days, auto_renew)
+  select p_il, (select id from public.outdoor_landowners where org_id = p_il and name = x.owner), (select id from public.outdoor_sites where org_id = p_il and code = x.code),
+         x.num, d - x.ago, d - x.ago + x.len, x.rent, x.per, x.share, 90, x.renew
+    from (values ('משפחת חורי — נכסים', 'HFA-001', 'HC-2025-01', 300, 1095, 450000, 'quarterly', 0, true),
+                 ('עיריית נצרת', 'NZR-001', 'NZ-17/24', 200, 730, 120000, 'monthly', 500, false),
+                 ('עיריית נצרת', 'NZR-002', 'NZ-18/24', 640, 730, 110000, 'monthly', 500, false),
+                 ('קניון הגליל בע״מ', 'KRM-001', 'GL-3', 30, 365, 90000, 'monthly', 0, true)) as x(owner, code, num, ago, len, rent, per, share, renew);
+  perform public.outdoor_rent_schedule(id) from public.outdoor_contracts where org_id = p_il;
+  update public.outdoor_rent_payments set status = 'paid', paid_at = due, reference = 'העברה ' || to_char(due, 'MM/YY') where org_id = p_il and due < d - 20;
+  insert into public.outdoor_permits(org_id, site_id, authority, number, issued, expires, fee, status)
+  select p_il, (select id from public.outdoor_sites where org_id = p_il and code = x.code), x.auth, x.num, d - 300, d + x.days_left, x.fee, x.st
+    from (values ('HFA-001', 'עיריית חיפה', 'H-4411', 40, 380000, 'valid'), ('NZR-001', 'עיריית נצרת', 'N-221', 400, 150000, 'valid'),
+                 ('BSH-003', 'עיריית באר שבע', 'B-907', 55, 210000, 'renewal'), ('JLM-001', 'עיריית ירושלים', 'J-5520', 200, 520000, 'valid')) as x(code, auth, num, days_left, fee, st);
+
+  -- screens: settings saved, not connected (no adapter); a manual play report
+  perform demo.act('screens_owner');
+  insert into public.outdoor_screen_integrations(org_id, provider, label, endpoint) values (v_ms, 'broadsign', 'Broadsign — רשת תל אביב', 'https://broadsign.example.invalid/api');
+  insert into public.outdoor_play_reports(org_id, site_id, day, plays, created_by)
+  select v_ms, id, d - 1, 1380, demo.uid('screens_owner') from public.outdoor_sites where org_id = v_ms and code = 'TLV-001';
 
   -- faults for the field crew
   insert into public.outdoor_issues(org_id, site_id, kind, title, note, status, assignee_id, created_by) values

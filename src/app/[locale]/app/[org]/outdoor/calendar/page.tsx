@@ -11,20 +11,23 @@ import { createClient } from "@/lib/supabase/server";
 const WEEKS = 16;
 
 /** Occupancy calendar: every site × the next 16 weeks. Full, partly booked (screens) or free. */
-export default async function OutdoorCalendar({ params, searchParams }: { params: Promise<{ locale: Locale; org: string }>; searchParams: Promise<{ city?: string }> }) {
+export default async function OutdoorCalendar({ params, searchParams }: { params: Promise<{ locale: Locale; org: string }>; searchParams: Promise<{ city?: string; page?: string }> }) {
   const { locale, org } = await params;
   setRequestLocale(locale);
   const { ws, can } = await requireWorkspace(locale, org);
   if (!(await hasOutdoor())) notFound();
   const t = await getTranslations("outdoorBiz");
   const format = await getFormatter();
-  const city = (await searchParams).city ?? "";
+  const sp = await searchParams;
+  const city = sp.city ?? "";
+  const page = Math.max(0, Number(sp.page ?? 0) || 0);
+  const PER = 150;
   const supabase = await createClient();
   const start = isoDay(new Date());
   const end = addDays(start, WEEKS * 7 - 1);
-  let q = supabase.from("outdoor_sites").select("id, code, name, city, slots").eq("org_id", ws.id).neq("status", "retired").order("city").order("code").limit(1000);
+  let q = supabase.from("outdoor_sites").select("id, code, name, city, slots", { count: "exact" }).eq("org_id", ws.id).neq("status", "retired").order("city").order("code").range(page * PER, page * PER + PER - 1);
   if (city) q = q.eq("city", city);
-  const [{ data: sites }, { data: bookings }, { data: cities }] = await Promise.all([
+  const [{ data: sites, count: total }, { data: bookings }, { data: cities }] = await Promise.all([
     q,
     supabase.from("outdoor_bookings").select("site_id, starts, ends, slots, kind").eq("org_id", ws.id).neq("status", "cancelled").lte("starts", end).gte("ends", start).limit(20000),
     supabase.from("outdoor_sites").select("city").eq("org_id", ws.id),
@@ -72,6 +75,14 @@ export default async function OutdoorCalendar({ params, searchParams }: { params
         </table>
       </div>
       <p className="mt-2 text-xs text-ink-soft">{t("gridLegend")}</p>
+      {(total ?? 0) > PER && (
+        <nav className="mt-4 flex flex-wrap items-center gap-2 text-sm" aria-label={t("pages")}>
+          {Array.from({ length: Math.ceil((total ?? 0) / PER) }, (_, i) => (
+            <Link key={i} href={`/app/${ws.slug}/outdoor/calendar?${city ? `city=${encodeURIComponent(city)}&` : ""}page=${i}`} aria-current={i === page ? "page" : undefined}
+              className={`rounded-full px-3 py-1 ring-1 ${i === page ? "bg-ink text-paper ring-ink" : "ring-line"}`}>{i * PER + 1}–{Math.min((i + 1) * PER, total ?? 0)}</Link>
+          ))}
+        </nav>
+      )}
     </div>
   );
 }

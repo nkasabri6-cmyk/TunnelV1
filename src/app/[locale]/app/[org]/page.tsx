@@ -1,3 +1,4 @@
+import { israelToday } from "@/lib/domain/dates";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -30,7 +31,7 @@ export default async function Overview({ params }: { params: Promise<{ locale: L
 
   const planned = [...new Set(ws.business_types.flatMap((b) => PLANNED_MODULES[b] ?? []))].filter((m) => !BUILT_PLANNED.includes(m));
   const tb = await getTranslations("biz");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = israelToday();
   const monthStart = today.slice(0, 8) + "01";
   const [myTasks, activeProjects, openQuotes, leads, month, waiting] = await Promise.all([
     supabase.from("tasks").select("due_date").eq("org_id", ws.id).eq("assignee_id", profile.id).neq("status", "done"),

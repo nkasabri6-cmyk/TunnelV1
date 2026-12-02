@@ -178,7 +178,7 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
           {(events ?? []).length > 0 && (
             <details className="rounded-[24px] bg-paper p-5 ring-1 ring-line" open>
               <summary className="cursor-pointer text-lg font-extrabold">{to("timeline")}</summary>
-              <div className="mt-3"><OrderTimeline events={events ?? []} tone="wine" /></div>
+              <div className="mt-3"><OrderTimeline events={events ?? []} tone="wine" hideEvidence={o.source === "outdoor"} /></div>
             </details>
           )}
 

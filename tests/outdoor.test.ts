@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { addDays, checkImport, estimate, mapHeaders, parseCsv } from "../src/lib/domain/outdoor";
+import { addDays, checkImport, estimate, mapHeaders, parseCsv, type PriceRule } from "../src/lib/domain/outdoor";
 
-const site = { price_week: 200000, price_month: 700000, min_days: 14, print_fee: 50000, install_fee: 30000 };
+const site = { org_id: "o1", city: "Haifa", type_key: "billboard", price_week: 200000, price_month: 700000, min_days: 14, print_fee: 50000, install_fee: 30000 };
 const today = "2027-01-01";
 
 describe("outdoor estimate (mirrors outdoor_quote)", () => {
@@ -16,6 +16,26 @@ describe("outdoor estimate (mirrors outdoor_quote)", () => {
   });
   it("rounds a partial week up", () => {
     expect(estimate(site, "2027-01-10", "2027-01-24", false, false, today)).toMatchObject({ ok: true, days: 15, weeks: 3, space: 600000 });
+  });
+});
+
+describe("outdoor pricing rules (same numbers as supabase/tests/outdoor_pro.sql)", () => {
+  const s1 = { org_id: "o1", city: "Haifa", type_key: "billboard", price_week: 100000, price_month: 400000, min_days: 7, print_fee: 0, install_fee: 0 };
+  const s3 = { ...s1, city: "Nazareth", type_key: "mega", price_week: 200000, price_month: 857143 };
+  const d0 = "2027-03-01";
+  const rule = (r: Partial<PriceRule>): PriceRule => ({ id: Math.random().toString(), org_id: "o1", name: "r", kind: "season", percent: 0, starts: null, ends: null, min_days: null, min_sites: null, city: null, type_key: null, ...r });
+  const rules = [rule({ name: "Holiday", kind: "holiday", percent: 50, starts: addDays(d0, 7), ends: addDays(d0, 13) }), rule({ name: "2 weeks", kind: "duration", percent: -10, min_days: 14 }),
+    rule({ name: "3+ sites", kind: "volume", percent: -5, min_sites: 3 }), rule({ name: "Nazareth only", kind: "volume", percent: -50, min_sites: 2, city: "Nazareth" }),
+    rule({ org_id: "other", name: "not ours", kind: "duration", percent: -90, min_days: 2 })];
+  it("applies duration, holiday overlap and volume like the database", () => {
+    expect(estimate(s1, d0, addDays(d0, 13), false, false, today, rules, 1)).toMatchObject({ ok: true, space: 230000 });
+    expect(estimate(s1, d0, addDays(d0, 13), false, false, today, rules, 3)).toMatchObject({ ok: true, space: 220000 });
+    expect(estimate(s3, addDays(d0, 20), addDays(d0, 26), false, false, today, rules, 2)).toMatchObject({ ok: true, space: 100000 });
+  });
+  it("never goes below zero and lists every rule", () => {
+    const e = estimate(s1, d0, addDays(d0, 13), false, false, today, [rule({ kind: "duration", percent: -90, min_days: 2 }), rule({ kind: "season", percent: -90, starts: d0, ends: addDays(d0, 30) })]);
+    expect(e).toMatchObject({ ok: true, space: 0 });
+    if (e.ok) expect(e.rules).toHaveLength(2);
   });
 });
 
@@ -34,5 +54,14 @@ describe("outdoor import", () => {
     expect(r.missing).toEqual(["city", "price_week"]);
     const r2 = checkImport([["code", "name", "city", "price_week", "type", "lat"], ["A 1", "Board", "Haifa", "abc", "zeppelin", "40"]], ["billboard"]);
     expect(r2.rows[0].errors).toEqual(expect.arrayContaining(["code", "price_week", "type", "lat"]));
+  });
+});
+
+import { israelToday } from "../src/lib/domain/dates";
+describe("business dates", () => {
+  it("uses the Israeli calendar day, not UTC", () => {
+    expect(israelToday(new Date("2026-12-02T22:30:00Z"))).toBe("2026-12-03");
+    expect(israelToday(new Date("2026-07-01T20:59:00Z"))).toBe("2026-07-01");
+    expect(israelToday(new Date("2026-07-01T21:01:00Z"))).toBe("2026-07-02");
   });
 });

@@ -2,15 +2,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { siteCalendar } from "@/lib/actions/outdoor";
-import { addDays, estimate, isoDay, typeName, type PublicSite, type SiteType } from "@/lib/domain/outdoor";
+import { addDays, estimate, isoDay, typeName, type PriceRule, type PublicSite, type SiteType } from "@/lib/domain/outdoor";
 import { shekel } from "@/lib/domain/pricing";
-import type { useCampaign } from "./use-campaign";
+import { useCompare, type useCampaign } from "./use-campaign";
 
 type Day = { day: string; free: number; total: number };
 
 /** Site details: photos, facts, a 12-week availability strip, dates, production options, price and "add to campaign". */
-export function SiteSheet({ site, type, from, to, onClose, camp }: {
-  site: PublicSite; type?: SiteType; from: string; to: string; onClose: () => void; camp: ReturnType<typeof useCampaign>;
+export function SiteSheet({ site, type, from, to, onClose, camp, rules, sites }: {
+  site: PublicSite; type?: SiteType; from: string; to: string; onClose: () => void; camp: ReturnType<typeof useCampaign>; rules: PriceRule[]; sites: PublicSite[];
 }) {
   const t = useTranslations("outdoor");
   const locale = useLocale();
@@ -21,6 +21,7 @@ export function SiteSheet({ site, type, from, to, onClose, camp }: {
   const [print, setPrint] = useState(existing?.print ?? site.print_fee > 0);
   const [install, setInstall] = useState(existing?.install ?? site.install_fee > 0);
   const [img, setImg] = useState(0);
+  const cmp = useCompare();
   const [cal, setCal] = useState<Day[] | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const calFrom = today;
@@ -32,7 +33,9 @@ export function SiteSheet({ site, type, from, to, onClose, camp }: {
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }, [onClose]);
 
-  const e = estimate(site, starts, ends, print, install, today);
+  const volume = camp.draft.items.filter((x) => x.site_id !== site.id && sites.find((y) => y.id === x.site_id)?.org_id === site.org_id).length + 1;
+  const e = estimate(site, starts, ends, print, install, today, rules, volume);
+  const nextVolume = rules.filter((r) => r.org_id === site.org_id && r.kind === "volume" && (r.min_sites ?? 0) > volume).sort((a, b) => (a.min_sites ?? 0) - (b.min_sites ?? 0))[0];
   const clash = cal ? cal.some((d) => d.day >= starts && d.day <= ends && d.free < 1) : false;
   const weeks = cal ? Array.from({ length: 12 }, (_, w) => cal.slice(w * 7, w * 7 + 7)) : [];
   const err = !e.ok ? (e.error === "min_days" ? t("minDays", { n: e.min_days ?? site.min_days }) : e.error === "past" ? t("pastDates") : t("badDates")) : clash ? t("clash") : null;
@@ -104,15 +107,23 @@ export function SiteSheet({ site, type, from, to, onClose, camp }: {
           <div className="rounded-[16px] bg-cream p-4">
             {e.ok ? (
               <>
-                <div className="flex justify-between text-[0.95rem]"><span>{t("spaceFor", { days: e.days })}</span><span>{shekel(e.space, locale)}</span></div>
+                <div className="flex justify-between text-[0.95rem]"><span>{t("spaceFor", { days: e.days })}</span><span>{shekel(e.base, locale)}</span></div>
+                {e.rules.map((r) => (
+                  <div key={r.name + r.kind} className={`flex justify-between text-[0.95rem] ${r.amount < 0 ? "text-ok" : ""}`} data-testid="rule-line">
+                    <span>{r.name} <span className="text-ink-soft">({r.percent > 0 ? "+" : ""}{r.percent}%{r.days ? ` · ${t("daysN", { n: r.days })}` : ""})</span></span><span>{shekel(r.amount, locale)}</span>
+                  </div>
+                ))}
                 {e.print > 0 && <div className="flex justify-between text-[0.95rem]"><span>{t("print")}</span><span>{shekel(e.print, locale)}</span></div>}
                 {e.install > 0 && <div className="flex justify-between text-[0.95rem]"><span>{t("install")}</span><span>{shekel(e.install, locale)}</span></div>}
                 <div className="mt-2 flex justify-between border-t border-line pt-2 text-lg font-extrabold"><span>{t("totalBeforeVat")}</span><span data-testid="site-total">{shekel(e.total, locale)}</span></div>
               </>
             ) : null}
+            {nextVolume && <p className="mt-2 text-sm text-ink-soft">{t("volumeHint", { n: nextVolume.min_sites ?? 0, pct: Math.abs(Number(nextVolume.percent)) })}</p>}
             {err && <p role="alert" className="text-[0.95rem] font-semibold text-wine">{err}</p>}
           </div>
           <div className="sticky bottom-0 -mx-5 flex gap-2 border-t border-line bg-paper px-5 py-3 sm:-mx-6 sm:px-6">
+            <button type="button" aria-pressed={cmp.has(site.id)} disabled={!cmp.has(site.id) && cmp.full} onClick={() => cmp.toggle(site.id)}
+              className={`h-12 rounded-full px-4 text-sm font-semibold ring-1 disabled:opacity-40 ${cmp.has(site.id) ? "bg-ink text-paper ring-ink" : "ring-line hover:ring-ink"}`}>{cmp.has(site.id) ? t("inCompare") : t("compare")}</button>
             {existing && <button type="button" onClick={() => { camp.remove(site.id); onClose(); }} className="h-12 rounded-full px-5 font-semibold ring-1 ring-line hover:ring-ink">{t("removeFromCampaign")}</button>}
             <button type="button" disabled={!e.ok || clash} onClick={() => { camp.upsert({ site_id: site.id, starts, ends, print, install }); onClose(); }}
               className="h-12 flex-1 rounded-full bg-tunnel px-6 font-semibold text-paper hover:bg-tunnel-deep disabled:opacity-40">{existing ? t("updateCampaign") : t("addToCampaign")}</button>

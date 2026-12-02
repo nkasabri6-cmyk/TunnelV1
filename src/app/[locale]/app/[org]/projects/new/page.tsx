@@ -1,3 +1,4 @@
+import { israelToday } from "@/lib/domain/dates";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -20,7 +21,7 @@ export default async function NewProjectPage({ params, searchParams }: { params:
       <h1 className="display mt-3 text-4xl text-tunnel">{t("newProject")}</h1>
       <div className="mt-8">
         <ProjectForm orgId={ws.id} orgSlug={ws.slug} clients={clients.map((c) => ({ id: c.id, label: contactLabel(c) }))} members={members.map((m) => ({ id: m.id, label: m.name }))}
-          value={{ title: "", description: null, client_id: clients.some((c) => c.id === client) ? client! : null, status: "active", start_date: new Date().toISOString().slice(0, 10), due_date: null, budget: null, manager_id: profile.id }} />
+          value={{ title: "", description: null, client_id: clients.some((c) => c.id === client) ? client! : null, status: "active", start_date: israelToday(), due_date: null, budget: null, manager_id: profile.id }} />
       </div>
     </div>
   );

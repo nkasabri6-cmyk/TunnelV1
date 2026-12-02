@@ -1,3 +1,4 @@
+import { israelToday } from "@/lib/domain/dates";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -24,9 +25,10 @@ export default async function FinancePage({ params, searchParams }: { params: Pr
   if (!can("finance.view")) return <Notice tone="warn">{t("noAccess")}</Notice>;
   const m = (await searchParams).months;
   const months = PERIODS[(m ?? "6") as keyof typeof PERIODS] ?? 6;
-  const now = new Date();
-  const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months + 1, 1)).toISOString().slice(0, 10);
-  const to = now.toISOString().slice(0, 10);
+  // the period ends today in Israel (entries are dated in local time)
+  const to = israelToday();
+  const [y, mo] = to.split("-").map(Number);
+  const from = new Date(Date.UTC(y, mo - 1 - months + 1, 1)).toISOString().slice(0, 10);
   const supabase = await createClient();
   const [sum, entries, prof, contacts, projects] = await Promise.all([
     supabase.rpc("finance_summary", { p_org: ws.id, p_from: from, p_to: to }),
@@ -38,7 +40,7 @@ export default async function FinancePage({ params, searchParams }: { params: Pr
   ]);
   const byMonth = new Map(((sum.data ?? []) as Month[]).map((r) => [r.month.slice(0, 7), r]));
   const series = Array.from({ length: months }, (_, i) => {
-    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months + 1 + i, 1));
+    const d = new Date(Date.UTC(y, mo - 1 - months + 1 + i, 1));
     const key = d.toISOString().slice(0, 7);
     const r = byMonth.get(key);
     return { key, label: format.dateTime(d, { month: "short", timeZone: "UTC" }), income: Number(r?.income ?? 0), expenses: Number(r?.expenses ?? 0) };
