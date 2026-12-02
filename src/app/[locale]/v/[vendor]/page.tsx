@@ -12,6 +12,7 @@ import { Stars } from "@/components/social/stars";
 import { buttonClass } from "@/components/ui/button";
 import { getMyWorkspaces, getUser } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
+import { portfolioUrl, type PortfolioItem } from "@/lib/data/portfolio";
 
 type Review = { id: string; rating: number; body: string | null; vendor_reply: string | null; created_at: string };
 
@@ -32,11 +33,14 @@ export default async function VendorPage({ params }: P) {
   const ts = await getTranslations("social");
   const format = await getFormatter();
   const supabase = await createClient();
-  const [{ data: rating }, { data: rv }, user] = await Promise.all([
+  const tp = await getTranslations("portfolio");
+  const [{ data: rating }, { data: rv }, user, { data: pf }] = await Promise.all([
     supabase.rpc("vendor_rating", { p_org: v.id }),
     supabase.from("reviews").select("id,rating,body,vendor_reply,created_at").eq("vendor_org_id", v.id).eq("hidden", false).order("created_at", { ascending: false }).limit(20),
     getUser(),
+    supabase.from("portfolio_items").select("*").eq("org_id", v.id).eq("published", true).order("sort").order("created_at", { ascending: false }).limit(24),
   ]);
+  const work = (pf ?? []) as PortfolioItem[];
   const score = ((rating ?? []) as { avg: number | null; count: number }[])[0];
   const reviews = (rv ?? []) as Review[];
   const mine = user ? (await getMyWorkspaces()).filter((w) => w.id !== v.id).map((w) => ({ id: w.id, name: w.name })) : [];
@@ -60,6 +64,34 @@ export default async function VendorPage({ params }: P) {
           <section aria-labelledby="offer">
             <h2 id="offer" className="mb-4 text-2xl font-extrabold">{t("offerings")}</h2>
             {items.length ? <OfferingList items={items} locale={locale} showVendor={false} /> : <p className="text-ink-soft">{t("noOfferings")}</p>}
+            {work.length > 0 && (
+              <section aria-labelledby="work" className="mt-14">
+                <h2 id="work" className="text-2xl font-extrabold">{tp("title")}</h2>
+                <ul className="mt-4 grid gap-6 sm:grid-cols-2">
+                  {work.map((w) => (
+                    <li key={w.id}>
+                      <figure>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={portfolioUrl(w.images[0])} alt={w.title} loading="lazy" className="aspect-[4/3] w-full rounded-[var(--radius-panel)] object-cover ring-1 ring-line" />
+                        {w.images.length > 1 && (
+                          <div className="mt-2 flex gap-2 overflow-x-auto">
+                            {w.images.slice(1, 6).map((im, i) => (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img key={im} src={portfolioUrl(im)} alt={tp("imageN", { n: i + 2 })} loading="lazy" className="size-16 shrink-0 rounded-[var(--radius-field)] object-cover ring-1 ring-line" />
+                            ))}
+                          </div>
+                        )}
+                        <figcaption className="mt-2">
+                          <span className="font-bold">{w.title}</span>
+                          {(w.client_name || w.year) && <span className="text-sm text-ink-soft"> · {[w.client_name, w.year].filter(Boolean).join(" · ")}</span>}
+                          {w.description && <p className="mt-1 text-[0.95rem] text-ink-soft">{w.description}</p>}
+                        </figcaption>
+                      </figure>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <section id="reviews" aria-labelledby="reviews-h" className="mt-14 scroll-mt-24">
               <h2 id="reviews-h" className="text-2xl font-extrabold">{ts("reviews")}</h2>
               {reviews.length === 0 ? <p className="mt-3 text-ink-soft">{ts("noReviews")}</p> : (

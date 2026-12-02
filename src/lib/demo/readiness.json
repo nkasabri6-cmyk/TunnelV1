@@ -44,10 +44,10 @@
   "counts": {
    "done": 8,
    "built": 0,
-   "partial": 10,
+   "partial": 11,
    "db": 0,
    "external": 0,
-   "missing": 5
+   "missing": 4
   },
   "total": 23
  },
@@ -133,10 +133,10 @@
   "id": "11",
   "title": "TUNNEL Social",
   "counts": {
-   "done": 0,
+   "done": 1,
    "built": 4,
    "partial": 3,
-   "db": 4,
+   "db": 3,
    "external": 0,
    "missing": 8
   },
@@ -471,10 +471,10 @@
   "id": "X4",
   "title": "חנויות ספקים",
   "counts": {
-   "done": 0,
+   "done": 1,
    "built": 4,
    "partial": 5,
-   "db": 4,
+   "db": 3,
    "external": 0,
    "missing": 7
   },
