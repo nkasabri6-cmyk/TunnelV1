@@ -66,10 +66,9 @@ jobs:
           psql -q -d tunnel_local -v ON_ERROR_STOP=1 -f supabase/demo/02_seed.sql
           psql -q -d tunnel_local -v ON_ERROR_STOP=1 -c "select demo.wipe(); select demo.seed();"
       - run: |
-          pkill -f next-server || true
           set -a && . ./.env.local.e2e && set +a
           export TUNNEL_ENV=demo DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef DEMO_USER_PASSWORD=ci-demo-password-0123456789
-          npm run build && (npm start -- -p 3001 > next-demo.log 2>&1 &) && npx wait-on -t 60000 http-get://localhost:3001/api/demo/enter
+          npm run build && (npm start -- -p 3001 > next-demo.log 2>&1 &) && npx wait-on -t 60000 tcp:3001
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/demo_center.py
       - if: failure()
         uses: actions/upload-artifact@v4
