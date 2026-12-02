@@ -19,6 +19,7 @@ def seen(loc, msg):
         pg.screenshot(path=f"/tmp/e2e-fail-flow-{checks}.png", full_page=True); raise AssertionError(msg)
     checks += 1
 
+WORKER = "Mohammad Assi"
 VENDOR = re.compile(r"Orly|אורלי")
 PDF = b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 252 144]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n"
 
@@ -77,10 +78,25 @@ with sync_playwright() as p:
     pg.get_by_role("button", name="Accept order").click(); pg.wait_for_load_state("networkidle")
     seen(pg.get_by_role("button", name="Start production"), "order accepted")
 
-    # ---- owner: assign a production task for this order
+    # ---- owner: open work on the order, assign the print step to the production worker
     be("Orly Cohen")
-    go(f"{BASE}/en/app/orly-print-demo/tasks")
-    ok(pg.get_by_role("heading", level=1).count() == 1, "owner opens tasks")
+    go(f"{BASE}/en/app/orly-print-demo/orders/{order_id}")
+    seen(pg.get_by_role("heading", name="Work on this order"), "work section on the order")
+    pg.get_by_role("button", name="Start work on this order").click(); pg.wait_for_load_state("networkidle")
+    seen(pg.get_by_text("0 of 5 steps done"), "project with 5 print steps opened")
+    sel = pg.get_by_label("Assignee: Print", exact=True)
+    val = sel.evaluate("(s) => [...s.options].find(o => /Mohammad|מוחמד|محمد/.test(o.text))?.value")
+    ok(bool(val), "production worker listed as a possible assignee"); sel.select_option(val)
+    pg.get_by_role("button", name="Save: Print", exact=True).click()
+    seen(pg.get_by_role("status").filter(has_text="Saved"), "step assigned")
+    go(f"{BASE}/en/app/orly-print-demo/clients")
+    seen(pg.get_by_text("Almond Bakery").or_(pg.get_by_text("מאפיית השקד")), "buyer added to the business's clients")
+
+    # ---- production worker finishes his step from My day
+    be(WORKER)
+    seen(pg.get_by_role("heading", level=3, name="Print", exact=True), "assigned step on the worker's My day")
+    pg.get_by_role("button", name="Done: Print", exact=True).click()
+    expect(pg.get_by_role("heading", level=3, name="Print", exact=True)).to_have_count(0, timeout=15000); ok(True, "worker finished the step")
 
     be("Shai Peretz")
     go(f"{BASE}/en/app/orly-print-demo/orders/{order_id}")
@@ -90,6 +106,7 @@ with sync_playwright() as p:
     be("Yossi Mizrahi")
     go(f"{BASE}/en/orders/{order_id}")
     seen(pg.get_by_role("heading", name="A proof is waiting for you"), "proof card on the tracking page")
+    seen(pg.get_by_text("Work progress: 1 of 5 steps"), "customer sees work progress (counts only)")
     pg.get_by_role("button", name="Approve — go ahead").click(); pg.wait_for_load_state("networkidle")
     seen(pg.get_by_text("You approved the proof"), "approval recorded")
     ok(pg.get_by_role("heading", name="A proof is waiting for you").count() == 0, "proof card gone after approval")

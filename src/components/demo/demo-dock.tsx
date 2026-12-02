@@ -15,11 +15,11 @@ export async function DemoDock() {
   const me = DEMO_ACCOUNTS.find((a) => a.email === profile?.email);
   const quick = QUICK.map((k) => DEMO_ACCOUNTS.find((a) => a.key === k)).filter(Boolean) as typeof DEMO_ACCOUNTS;
   return (
-    <details id="demo-dock" className="group fixed start-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-40 md:bottom-5">
+    <details id="demo-dock" className="group fixed end-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-40 md:bottom-5">
       <summary className="flex h-12 cursor-pointer list-none items-center gap-2 rounded-full bg-wine px-4 font-bold text-paper shadow-[var(--shadow-float)] [&::-webkit-details-marker]:hidden">
         <span aria-hidden className="size-2.5 rounded-full bg-cream" />{t("dock")}
       </summary>
-      <div className="absolute start-0 bottom-14 w-[min(22rem,calc(100vw-1.5rem))] rounded-[20px] bg-paper p-4 text-ink shadow-[var(--shadow-float)] ring-1 ring-line">
+      <div className="absolute end-0 bottom-14 w-[min(22rem,calc(100vw-1.5rem))] rounded-[20px] bg-paper p-4 text-ink shadow-[var(--shadow-float)] ring-1 ring-line">
         <p className="text-sm text-ink-soft">{me ? t("youNow", { name: me.name[locale as Locale] }) : t("nobody")}</p>
         <Link href="/demo" className="mt-2 flex h-11 items-center justify-center rounded-full bg-ink font-bold text-paper">{t("backToCenter")}</Link>
         <p className="mt-4 text-sm font-bold">{t("quickSwitch")}</p>

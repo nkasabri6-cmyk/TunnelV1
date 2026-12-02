@@ -29,8 +29,16 @@ export type Workspace = {
 /** Verified user (auth.getUser hits the Auth server; never trust getSession on the server). */
 export const getUser = cache(async () => {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  return data.user ?? null;
+  // A transient auth-server failure (5xx / network) must not look like "signed out": retry briefly.
+  // A real "no session" or invalid token (4xx) returns null immediately.
+  for (let attempt = 0; ; attempt++) {
+    const { data, error } = await supabase.auth.getUser();
+    if (data.user) return data.user;
+    const status = (error as { status?: number } | null)?.status;
+    const transient = !!error && (status === undefined || status === 0 || status >= 500);
+    if (!transient || attempt >= 2) return null;
+    await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
+  }
 });
 
 export const getProfile = cache(async (): Promise<Profile | null> => {

@@ -7,6 +7,7 @@ import { OrderActions } from "@/components/orders/order-actions";
 import { FileList } from "@/components/files/file-list";
 import { FileUploader } from "@/components/files/file-uploader";
 import { OrderTimeline } from "@/components/orders/timeline";
+import { OrderWork } from "@/components/orders/order-work";
 import { nextStatuses, STATUS_TONE, type OrderStatus } from "@/lib/domain/order-flow";
 import { shekel } from "@/lib/domain/pricing";
 import { describeBrief, describeSelection, type SpecSnapshot } from "@/lib/domain/order-item-text";
@@ -88,6 +89,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
               ))}
             </ul>
           </section>
+          {side === "vendor" && <OrderWork ws={ws} order={o} locale={locale} canManage={can("projects.manage")} />}
           <section aria-labelledby="files">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="files" className="text-xl font-extrabold">{tf("title")}</h2>

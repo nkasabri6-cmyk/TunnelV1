@@ -58,6 +58,10 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
   const buyer = ws.find((w) => w.id === o.buyer_org_id)!;
   const reason = (events ?? []).find((e) => e.to_status === o.status && e.note)?.note;
   const money = (a: number) => <span dir="ltr">{shekel(a, locale)}</span>;
+  // steps the business opened for this order (counts only; internal tasks stay private)
+  const { data: progress } = await supabase.rpc("order_progress", { p_order: o.id });
+  const prog = progress as { total: number; done: number } | null;
+  const tw = await getTranslations("work");
 
   return (
     <>
@@ -91,6 +95,9 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
                 </li>
               ))}
             </ol>
+          )}
+          {prog && prog.total > 0 && !["completed", "declined", "cancelled"].includes(o.status) && (
+            <p className="mt-4 rounded-[14px] bg-paper px-4 py-3 text-sm font-semibold">{tw("customerProgress", { done: prog.done, total: prog.total })}</p>
           )}
         </section>
 

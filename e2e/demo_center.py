@@ -14,7 +14,8 @@ def ok(c, msg):
 def seen(loc, msg):
     global checks
     try: expect(loc.first).to_be_visible(timeout=20000)
-    except AssertionError: raise AssertionError(msg)
+    except AssertionError:
+        pg.screenshot(path=f"/tmp/e2e-fail-demo-{checks}.png", full_page=True); raise AssertionError(msg)
     checks += 1
 
 with sync_playwright() as p:

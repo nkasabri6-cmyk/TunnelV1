@@ -5,7 +5,7 @@ export type OrderEvent = { id: string; to_status: string | null; note: string | 
 
 /** Order history: status changes, files and proof decisions, oldest first. Shared by the customer and business views. */
 export async function OrderTimeline({ events, tone = "blue" }: { events: OrderEvent[]; tone?: "blue" | "wine" }) {
-  const [t, tf, ta, format] = await Promise.all([getTranslations("orders"), getTranslations("files"), getTranslations("app"), getFormatter()]);
+  const [t, tf, ta, tw, format] = await Promise.all([getTranslations("orders"), getTranslations("files"), getTranslations("app"), getTranslations("work"), getFormatter()]);
   const list = [...events].sort((a, b) => a.created_at.localeCompare(b.created_at));
   const split = (note: string) => { const [, kind, ...rest] = note.split(":"); return { kind, rest: rest.join(":") }; };
   return (
@@ -15,6 +15,8 @@ export async function OrderTimeline({ events, tone = "blue" }: { events: OrderEv
         if (e.note?.startsWith("file:")) {
           const { kind, rest } = split(e.note);
           body = <p><span className="font-semibold">{tf(`event_${kind}`)}</span> <FileName name={rest} /></p>;
+        } else if (e.note === "work:started") {
+          body = <p className="font-semibold">{tw("eventStarted")}</p>;
         } else if (e.note?.startsWith("proof:")) {
           const { kind, rest } = split(e.note);
           const [file, ...note] = rest.split("\n");

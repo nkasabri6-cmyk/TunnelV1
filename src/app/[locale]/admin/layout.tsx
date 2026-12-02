@@ -18,14 +18,14 @@ export default async function AdminLayout({ children, params }: { children: Reac
   const ts = await getTranslations("social");
   const tr = await getTranslations("revenue");
   const items = [
-    { href: "", label: t("overview") },
-    { href: "/vendors", label: t("vendors") },
-    { href: "/support", label: ts("allTickets") },
-    { href: "/reviews", label: ts("moderation") },
-    ...(["super_admin", "admin", "finance"].includes(profile.platform_role) ? [{ href: "/revenue", label: tr("nav") }] : []),
-    { href: "/commissions", label: t("commissions") },
-    { href: "/flags", label: t("flags") },
-    { href: "/access", label: t("access") },
+    { href: "", label: t("overview"), icon: "overview" },
+    { href: "/vendors", label: t("vendors"), icon: "vendors" },
+    { href: "/support", label: ts("allTickets"), icon: "support" },
+    { href: "/reviews", label: ts("moderation"), icon: "reviews" },
+    ...(["super_admin", "admin", "finance"].includes(profile.platform_role) ? [{ href: "/revenue", label: tr("nav"), icon: "revenue" }] : []),
+    { href: "/commissions", label: t("commissions"), icon: "commissions" },
+    { href: "/flags", label: t("flags"), icon: "flags" },
+    { href: "/access", label: t("access"), icon: "access" },
   ];
   return (
     <WorkspaceShell tone="ink" brand={<Link href="/" aria-label="TUNNEL" className="text-paper"><Wordmark className="h-8 w-auto" /></Link>}
@@ -34,7 +34,7 @@ export default async function AdminLayout({ children, params }: { children: Reac
         <>
           <span className="hidden lg:block"><Link href="/" aria-label="TUNNEL"><Wordmark className="h-8 w-auto" /></Link></span>
           <p className="text-lg font-extrabold">{t("title")}</p>
-          <nav aria-label={t("title")}><SideNav base="/admin" items={items} /></nav>
+          <nav aria-label={t("title")}><SideNav base="/admin" items={items} tone="ink" /></nav>
           <div className="mt-auto grid gap-3 border-t border-paper/15 pt-4 text-sm">
             <span className="truncate text-paper/75" dir="ltr">{profile.email} · {profile.platform_role}</span>
             <div className="flex items-center gap-2">

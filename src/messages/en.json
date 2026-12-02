@@ -149,7 +149,7 @@
     "nextInvite": "Invite your team and set what each person can see.",
     "nextSell": "Selling services or products? Apply to become a vendor.",
     "nextPending": "Your application is under review. We'll update you by email and here.",
-    "nextApproved": "You're an approved vendor. Your catalog and store open in the next development phase.",
+    "nextApproved": "Your store is live. Add products and portfolio work so customers find you.",
     "plannedTitle": "Coming to your workspace",
     "plannedNote": "These tools are planned for the business types you picked. They'll appear in the menu when they're ready — not before.",
     "auditTitle": "Recent activity",
@@ -897,7 +897,9 @@
     "tileLeads": "Open leads",
     "tileQuotes": "Quotes awaiting reply",
     "tileQuotesCount": "{n, plural, one {# quote} other {# quotes}}",
-    "tileMonth": "Profit this month"
+    "tileMonth": "Profit this month",
+    "tileWaiting": "New orders waiting",
+    "tileWaitingNote": "Accept or decline — the customer is waiting"
   },
   "files": {
     "title": "Files",
@@ -1378,5 +1380,28 @@
     "more": "More",
     "allTasks": "All tasks",
     "messages": "Messages"
+  },
+  "work": {
+    "title": "Work on this order",
+    "intro": "Open a project for the work: the customer is added to your clients and every step becomes a task you can assign.",
+    "stepsLabel": "Work steps",
+    "stepsHint": "One step per line. Edit before saving.",
+    "start": "Start work on this order",
+    "openProject": "Open project",
+    "progress": "{done} of {total} steps done",
+    "assignee": "Assignee",
+    "unassigned": "Unassigned",
+    "due": "Due date",
+    "save": "Save",
+    "saved": "Saved",
+    "newStep": "Another step",
+    "add": "Add",
+    "err_validation": "Check the steps: up to 30, each up to 200 characters.",
+    "err_notAccepted": "Accept the order first.",
+    "err_forbidden": "You don't have permission to manage this work.",
+    "err_generic": "Something went wrong. Try again.",
+    "customerProgress": "Work progress: {done} of {total} steps",
+    "eventStarted": "The business started working on the order",
+    "orderLink": "Order {number}"
   }
 }
