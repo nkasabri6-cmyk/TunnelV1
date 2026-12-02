@@ -497,12 +497,12 @@
   "id": "X6",
   "title": "מנוע חיפוש מתקדם",
   "counts": {
-   "done": 1,
+   "done": 2,
    "built": 0,
-   "partial": 1,
+   "partial": 2,
    "db": 0,
    "external": 0,
-   "missing": 3
+   "missing": 1
   },
   "total": 5
  },
