@@ -7,19 +7,34 @@ cd "$(dirname "$0")/../.."
 ROOT=$PWD; S=$ROOT/.local-stack; mkdir -p "$S"
 PGPORT=${PGPORT:-54329}; DB=tunnel_local; export PGUSER=postgres
 SECRET=local-dev-jwt-secret-not-for-production-0123456789
-AUTH_V=v2.180.0; PGRST_V=v12.2.3
+AUTH_V=v2.180.0; PGRST_V=v12.2.3; STORAGE_V=v1.40.0
 [ -x "$S/postgrest" ] || { curl -fsSL "https://github.com/PostgREST/postgrest/releases/download/$PGRST_V/postgrest-$PGRST_V-linux-static-x64.tar.xz" | tar xJ -C "$S"; }
 [ -x "$S/auth" ] || { curl -fsSL "https://github.com/supabase/auth/releases/download/$AUTH_V/auth-$AUTH_V-x86.tar.gz" | tar xz -C "$S"; }
+# Supabase Storage (open source, Node 22 compatible release), built once
+if [ ! -f "$S/storage/dist/start/server.js" ]; then
+  rm -rf "$S/storage"; git clone -q --depth 1 --branch $STORAGE_V https://github.com/supabase/storage.git "$S/storage"
+  (cd "$S/storage" && npm ci --ignore-scripts --no-audit --no-fund --loglevel=error && npx patch-package >/dev/null && node build.js >/dev/null && ln -sfn ../dist/internal node_modules/@internal && ln -sfn ../dist/storage node_modules/@storage \
+     && NODEDIR=$(dirname "$(dirname "$(command -v node)")") && { [ -f "$NODEDIR/include/node/node.h" ] && export npm_config_nodedir="$NODEDIR"; true; } \
+     && npm rebuild fs-xattr --loglevel=error)
+fi
+mkdir -p "$S/files"
 auth_env() {
-  env GOTRUE_DB_DRIVER=postgres DATABASE_URL="postgres://supabase_auth_admin:local@127.0.0.1:$PGPORT/$DB?sslmode=disable" \
+  exec env GOTRUE_DB_DRIVER=postgres DATABASE_URL="postgres://supabase_auth_admin:local@127.0.0.1:$PGPORT/$DB?sslmode=disable" \
     GOTRUE_DB_MIGRATIONS_PATH="$S/migrations" GOTRUE_API_HOST=127.0.0.1 PORT=54332 API_EXTERNAL_URL=http://localhost:54321/auth/v1 \
     GOTRUE_SITE_URL=http://localhost:3000 GOTRUE_URI_ALLOW_LIST="http://localhost:3000/**" GOTRUE_JWT_SECRET=$SECRET GOTRUE_JWT_EXP=3600 \
     GOTRUE_JWT_AUD=authenticated GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated GOTRUE_JWT_ADMIN_ROLES=service_role \
     GOTRUE_EXTERNAL_EMAIL_ENABLED=true GOTRUE_MAILER_AUTOCONFIRM=true GOTRUE_SMTP_ADMIN_EMAIL=local@tunnel.test "$@"
 }
-pkill -f "$S/postgrest" 2>/dev/null || true; pkill -f "$S/auth serve" 2>/dev/null || true; pkill -f "local-stack/proxy.mjs" 2>/dev/null || true
+storage_env() {
+  exec env SERVER_HOST=127.0.0.1 SERVER_PORT=54333 SERVER_ADMIN_PORT=54334 AUTH_JWT_SECRET=$SECRET PGRST_JWT_SECRET=$SECRET AUTH_JWT_ALGORITHM=HS256 \
+    DATABASE_URL="postgres://postgres@127.0.0.1:$PGPORT/$DB" DB_INSTALL_ROLES=true STORAGE_BACKEND=file \
+    STORAGE_FILE_BACKEND_PATH="$S/files" STORAGE_S3_BUCKET=local TENANT_ID=local REGION=local GLOBAL_S3_BUCKET=local \
+    UPLOAD_FILE_SIZE_LIMIT=52428800 PG_QUEUE_ENABLE=false IMAGE_TRANSFORMATION_ENABLED=false LOG_LEVEL=warn "$@"
+}
+pkill -f "dist/start/server.js" 2>/dev/null || true; pkill -f "$S/postgrest" 2>/dev/null || true; pkill -f "$S/auth serve" 2>/dev/null || true; pkill -f "local-stack/proxy.mjs" 2>/dev/null || true
 
 if [[ "${1:-}" == "--reset" ]] || ! psql -d postgres -tAc "select 1 from pg_database where datname='$DB'" | grep -q 1; then
+  psql -q -d postgres -c "select pg_terminate_backend(pid) from pg_stat_activity where datname = '$DB'" >/dev/null
   psql -q -d postgres -c "drop database if exists $DB" -c "create database $DB"
   psql -q -d $DB -v ON_ERROR_STOP=1 <<SQL
 do \$\$ begin
@@ -40,7 +55,10 @@ SQL
   # Supabase Auth creates and migrates the auth schema.
   (cd "$S" && auth_env ./auth migrate >/dev/null)
   psql -q -d $DB -c "grant usage on schema auth to anon, authenticated, service_role; grant execute on all functions in schema auth to anon, authenticated, service_role;"
+  # Supabase Storage creates the storage schema (buckets, objects, policies helpers) before our migrations, as on Supabase.
+  (cd "$S/storage" && storage_env node dist/scripts/migrate-call.js >/dev/null)
   for f in supabase/migrations/*.sql; do psql -q -d $DB -v ON_ERROR_STOP=1 -f "$f" >/dev/null || { echo "MIGRATION FAILED: $f"; exit 1; }; done
+  psql -q -d $DB -c "notify pgrst, 'reload schema'" >/dev/null
   echo "database $DB ready ($(ls supabase/migrations/*.sql | wc -l) migrations)"
 fi
 
@@ -52,9 +70,10 @@ jwt-secret = "$SECRET"
 server-port = 54331
 db-pool = 10
 CONF
-setsid nohup "$S/postgrest" "$S/postgrest.conf" > "$S/postgrest.log" 2>&1 < /dev/null &
-( cd "$S" && auth_env setsid nohup ./auth serve > "$S/auth.log" 2>&1 < /dev/null & )
-setsid nohup node scripts/local-stack/proxy.mjs > "$S/proxy.log" 2>&1 < /dev/null &
+( exec setsid "$S/postgrest" "$S/postgrest.conf" > "$S/postgrest.log" 2>&1 < /dev/null ) &
+( cd "$S" && auth_env setsid ./auth serve > "$S/auth.log" 2>&1 < /dev/null ) &
+( cd "$S/storage" && storage_env setsid node dist/start/server.js > "$S/storage.log" 2>&1 < /dev/null ) &
+( exec setsid node scripts/local-stack/proxy.mjs > "$S/proxy.log" 2>&1 < /dev/null ) &
 ANON=$(node scripts/local-stack/jwt.mjs $SECRET anon); SERVICE=$(node scripts/local-stack/jwt.mjs $SECRET service_role)
 cat > .env.local.e2e <<ENV
 NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321
@@ -65,3 +84,4 @@ ENV
 sleep 2
 curl -fsS http://localhost:54321/auth/v1/health >/dev/null && echo "auth ok" || { echo "auth failed"; tail -20 "$S/auth.log"; exit 1; }
 curl -fsS -H "apikey: $ANON" "http://localhost:54321/rest/v1/categories?select=slug&limit=1" >/dev/null && echo "rest ok" || { echo "rest failed"; tail -20 "$S/postgrest.log"; exit 1; }
+sleep 2; curl -fsS -H "apikey: $SERVICE" -H "Authorization: Bearer $SERVICE" "http://localhost:54321/storage/v1/bucket" >/dev/null && echo "storage ok" || { echo "storage failed"; tail -20 "$S/storage.log"; exit 1; }

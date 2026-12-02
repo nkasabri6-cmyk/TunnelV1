@@ -79,7 +79,7 @@
     "newSub": "You can change everything later.",
     "name": "Business or brand name",
     "slug": "Handle",
-    "slugHint": "Latin letters, digits and hyphens. Appears in the address: tunnel/app/<handle>",
+    "slugHint": "Latin letters, digits and hyphens. Appears in the address: tunnel/app/your-handle",
     "typesLabel": "What does the business do?",
     "typesHint": "Pick everything that fits. It decides which tools you see.",
     "createCta": "Create workspace",
@@ -269,7 +269,8 @@
     "approvedBody": "You're an approved TUNNEL vendor. Next: a public business page and catalog — in development.",
     "rejectedBody": "The application wasn't approved. You can apply again after addressing the notes.",
     "suspendedBody": "Selling is suspended. Contact TUNNEL customer service.",
-    "noAccess": "Only an owner or manager can submit a vendor application."
+    "noAccess": "Only an owner or manager can submit a vendor application.",
+    "pendingBody": "We've received your application. We'll review it and update the status here. Meanwhile, you can attach documents."
   },
   "settings": {
     "title": "Settings",
@@ -647,7 +648,10 @@
     "err_forbidden": "You don't have permission to do that.",
     "err_login": "Please log in.",
     "err_cartFull": "Your cart is full (50 items).",
-    "err_generic": "Something went wrong. Try again."
+    "err_generic": "Something went wrong. Try again.",
+    "specQuantity": "Quantity",
+    "specSize": "Size",
+    "specYes": "Yes"
   },
   "biz": {
     "noAccess": "Your role doesn't have access to this screen. Ask the workspace owner to update it.",
@@ -885,5 +889,47 @@
     "tileQuotes": "Quotes awaiting reply",
     "tileQuotesCount": "{n, plural, one {# quote} other {# quotes}}",
     "tileMonth": "Profit this month"
+  },
+  "files": {
+    "title": "Files",
+    "empty": "No files yet.",
+    "drop": "Drop files here or choose from your device",
+    "limits": "PDF, AI, EPS, PSD, TIFF, images, video, ZIP and documents · up to 100MB each",
+    "working": "Uploading and checking…",
+    "note": "Note for the files",
+    "notePlaceholder": "Note (optional), e.g. front side, final version",
+    "purpose": "File type",
+    "purpose_general": "General",
+    "purpose_print_file": "Print file",
+    "purpose_reference": "Reference",
+    "purpose_deliverable": "Deliverable",
+    "purpose_proof": "Proof for approval",
+    "purpose_evidence": "Evidence",
+    "purpose_document": "Document",
+    "event_general": "File attached:",
+    "event_print_file": "Print file added:",
+    "event_reference": "Reference added:",
+    "event_deliverable": "Deliverable sent:",
+    "event_proof": "Proof sent for approval:",
+    "event_evidence": "Evidence added:",
+    "event_document": "Document added:",
+    "state_uploading": "Uploading…",
+    "state_checking": "Checking content…",
+    "state_done": "Saved",
+    "err_type": "File type not supported",
+    "err_size": "File is larger than 100MB",
+    "err_content": "The file's content doesn't match its type, so it was removed",
+    "err_forbidden": "You can't attach files here",
+    "err_missing": "The upload didn't complete. Try again",
+    "err_upload": "Upload failed. Check your connection and try again",
+    "err_generic": "Something went wrong. Try again",
+    "projectHint": "Project files. Only people who can see the project can see them.",
+    "download": "Download",
+    "remove": "Remove",
+    "buyerHint": "Attach print files or references. The vendor sees them right away.",
+    "vendorHint": "Send a proof for approval or the final deliverable. The customer sees them right away.",
+    "appDocsTitle": "Application documents",
+    "appDocsIntro": "Attach your business registration certificate and a bank account confirmation. Only the TUNNEL team sees them.",
+    "noAppDocs": "No documents attached."
   }
 }

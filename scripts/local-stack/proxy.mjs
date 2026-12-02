@@ -1,6 +1,6 @@
-// Minimal stand-in for Supabase's API gateway: /rest/v1 -> PostgREST, /auth/v1 -> Supabase Auth. Local dev/E2E only.
+// Minimal stand-in for Supabase's API gateway: /rest/v1 -> PostgREST, /auth/v1 -> Supabase Auth, /storage/v1 -> Supabase Storage. Local dev/E2E only.
 import http from "node:http";
-const routes = [["/rest/v1", Number(process.env.PGRST_PORT ?? 54331)], ["/auth/v1", Number(process.env.AUTH_PORT ?? 54332)]];
+const routes = [["/rest/v1", Number(process.env.PGRST_PORT ?? 54331)], ["/auth/v1", Number(process.env.AUTH_PORT ?? 54332)], ["/storage/v1", Number(process.env.STORAGE_PORT ?? 54333)]];
 const port = Number(process.env.PORT ?? 54321);
 http.createServer((req, res) => {
   const hit = routes.find(([p]) => req.url.startsWith(p));

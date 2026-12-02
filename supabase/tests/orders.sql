@@ -194,5 +194,17 @@ begin
   checks := checks + 4;
 
   execute 'reset role';
+  -- every order item keeps a snapshot of option labels and brief questions as they were when ordered
+  execute 'reset role';
+  if not exists (select 1 from public.order_items i where i.offering_id = off) then raise exception 'FAIL no product order items to check'; end if;
+  if exists (select 1 from public.order_items i where i.offering_id = off
+             and (jsonb_array_length(i.spec_snapshot -> 'options') = 0 or i.spec_snapshot -> 'brief_fields' is null)) then
+    raise exception 'FAIL order item snapshot missing';
+  end if;
+  update public.offerings set config = jsonb_set(config, '{options,0,label,he}', '"שונה"') where id = off;
+  if exists (select 1 from public.order_items where offering_id = off and spec_snapshot #>> '{options,0,label,he}' = 'שונה') then
+    raise exception 'FAIL snapshot changed with the product';
+  end if;
+  checks := checks + 2;
   raise exception 'ORDERS TESTS PASSED (% checks)', checks;
 end $$;

@@ -1,6 +1,7 @@
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { ReviewForm } from "@/components/admin/review-form";
+import { FileList } from "@/components/files/file-list";
 import { getCategoryTree } from "@/lib/data/catalog";
 import { localName } from "@/lib/domain/localized";
 import { isValidIsraeliId } from "@/lib/domain/validation";
@@ -18,6 +19,7 @@ export default async function VendorQueue({ params }: { params: Promise<{ locale
   const t = await getTranslations("admin");
   const ts = await getTranslations("sell");
   const tb = await getTranslations("businessTypes");
+  const tf = await getTranslations("files");
   const format = await getFormatter();
   const supabase = await createClient();
   const { data } = await supabase.from("vendor_applications").select("*, organizations(name,slug)").eq("status", "pending").order("created_at");
@@ -54,6 +56,10 @@ export default async function VendorQueue({ params }: { params: Promise<{ locale
                 )}
                 {a.about && (<><dt className="text-ink-soft">{ts("about")}</dt><dd className="whitespace-pre-line">{a.about}</dd></>)}
               </dl>
+              <div className="mt-5">
+                <h3 className="mb-2 font-bold">{tf("appDocsTitle")}</h3>
+                <FileList entityType="vendor_application" entityId={a.id} emptyText={tf("noAppDocs")} />
+              </div>
             </div>
             <ReviewForm appId={a.id} />
           </li>

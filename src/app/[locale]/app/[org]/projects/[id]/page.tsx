@@ -4,6 +4,8 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { ProjectForm, TaskForm, TimeForm, type ProjectValues } from "@/components/biz/forms";
 import { TaskCard, type TaskRow } from "@/components/biz/task-card";
+import { FileList } from "@/components/files/file-list";
+import { FileUploader } from "@/components/files/file-uploader";
 import { buttonClass } from "@/components/ui/button";
 import { Notice, StatusPill } from "@/components/ui/notice";
 import { setProjectMember } from "@/lib/actions/biz";
@@ -17,6 +19,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
   const { profile, ws, can } = await requireWorkspace(locale, org);
   const t = await getTranslations("biz");
+  const tf = await getTranslations("files");
   const format = await getFormatter();
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const supabase = await createClient();
@@ -90,6 +93,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ locale
             <div className="mt-4"><TaskForm orgId={ws.id} projectId={p.id} members={members.map((m) => ({ id: m.id, label: m.name }))} compact /></div>
           </details>
         )}
+      </section>
+
+      <section aria-labelledby="project-files" className="mt-12">
+        <h2 id="project-files" className="text-2xl font-extrabold">{tf("title")}</h2>
+        <p className="mt-1 text-sm text-ink-soft">{tf("projectHint")}</p>
+        <div className="mt-4 grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+          <FileList entityType="project" entityId={p.id} />
+          <FileUploader target={{ orgId: ws.id, entityType: "project", entityId: p.id }} purposes={["general", "reference", "deliverable"]} />
+        </div>
       </section>
 
       <div className="mt-12 grid gap-10 lg:grid-cols-2">

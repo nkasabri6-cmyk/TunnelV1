@@ -2,6 +2,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { Notice, StatusPill } from "@/components/ui/notice";
 import { VendorForm, type VendorDefaults } from "@/components/workspace/vendor-form";
+import { FileList } from "@/components/files/file-list";
+import { FileUploader } from "@/components/files/file-uploader";
 import { getCategoryTree } from "@/lib/data/catalog";
 import { localName } from "@/lib/domain/localized";
 import { requireWorkspace } from "@/lib/session";
@@ -13,6 +15,7 @@ export default async function SellPage({ params }: { params: Promise<{ locale: L
   const { profile, ws, can } = await requireWorkspace(locale, org);
   const t = await getTranslations("sell");
   const tv = await getTranslations("vendorStatus");
+  const tf = await getTranslations("files");
   if (!can("vendor.manage")) return <Notice tone="warn">{t("noAccess")}</Notice>;
 
   const supabase = await createClient();
@@ -37,12 +40,24 @@ export default async function SellPage({ params }: { params: Promise<{ locale: L
             <h2 className="font-semibold">{t("statusTitle")}</h2>
             <StatusPill status={status}>{tv(status)}</StatusPill>
           </div>
+          {status === "pending" && <p>{t("pendingBody")}</p>}
           {status === "approved" && <p>{t("approvedBody")}</p>}
           {status === "rejected" && <p>{t("rejectedBody")}</p>}
           {status === "suspended" && <p>{t("suspendedBody")}</p>}
           {app?.review_note && (status === "needs_info" || status === "rejected") && (
             <Notice tone="warn"><strong>{t("reviewNote")}:</strong> {app.review_note}<br />{t("fix")}</Notice>
           )}
+        </section>
+      )}
+
+      {app && (app.status === "pending" || app.status === "needs_info") && can("vendor.manage") && (
+        <section aria-labelledby="docs" className="mt-8 grid gap-4">
+          <div>
+            <h2 id="docs" className="text-2xl font-extrabold">{tf("appDocsTitle")}</h2>
+            <p className="mt-1 max-w-[64ch] text-ink-soft">{tf("appDocsIntro")}</p>
+          </div>
+          <FileList entityType="vendor_application" entityId={app.id} />
+          <FileUploader target={{ orgId: ws.id, entityType: "vendor_application", entityId: app.id }} purposes={["document"]} accept=".pdf,.jpg,.jpeg,.png" />
         </section>
       )}
 

@@ -4,8 +4,12 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { StatusPill } from "@/components/ui/notice";
 import { OrderActions } from "@/components/orders/order-actions";
+import { FileList } from "@/components/files/file-list";
+import { FileUploader } from "@/components/files/file-uploader";
+import { FileName } from "@/components/files/file-name";
 import { nextStatuses, STATUS_TONE, type OrderStatus } from "@/lib/domain/order-flow";
 import { shekel } from "@/lib/domain/pricing";
+import { describeBrief, describeSelection, type SpecSnapshot } from "@/lib/domain/order-item-text";
 import { requireWorkspace } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,7 +26,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
   const { data: o } = await supabase.from("orders").select("*").eq("id", id).maybeSingle<Order>();
   if (!o || (o.buyer_org_id !== ws.id && o.vendor_org_id !== ws.id)) notFound();
   const [{ data: items }, { data: events }, { data: names }] = await Promise.all([
-    supabase.from("order_items").select("id,title,selection,brief,price,lead_days").eq("order_id", id),
+    supabase.from("order_items").select("id,title,selection,brief,price,lead_days,spec_snapshot").eq("order_id", id),
     supabase.from("order_events").select("id,from_status,to_status,note,created_at,actor_id").eq("order_id", id).order("created_at"),
     supabase.rpc("org_display_names", { p_ids: [o.buyer_org_id, o.vendor_org_id] }),
   ]);
@@ -31,7 +35,10 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
   const canAct = side === "vendor" ? can("orders.manage") : can("orders.purchase") || o.buyer_user_id === profile.id;
   const moves = canAct ? nextStatuses(o.status, side) : [];
   const t = await getTranslations("orders");
+  const tf = await getTranslations("files");
   const format = await getFormatter();
+  const canAttach = canAct && !["declined", "cancelled"].includes(o.status);
+  const fileEvent = (note: string) => { const [, purpose, ...rest] = note.split(":"); return { purpose, name: rest.join(":") }; };
   const money = (a: number) => <span dir="ltr">{shekel(a, locale)}</span>;
 
   return (
@@ -41,7 +48,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
         <div>
           <h1 className="display text-5xl" dir="ltr">{o.number}</h1>
           <p className="mt-2 text-ink-soft">{side === "vendor" ? t("from") : t("vendor")}: <strong className="text-ink">{name.get(side === "vendor" ? o.buyer_org_id : o.vendor_org_id)}</strong>
-            · {format.dateTime(new Date(o.created_at), { dateStyle: "medium", timeStyle: "short" })}</p>
+            {" · "}{format.dateTime(new Date(o.created_at), { dateStyle: "medium", timeStyle: "short" })}</p>
         </div>
         <StatusPill status={STATUS_TONE[o.status]}>{t(`status_${o.status}`)}</StatusPill>
       </div>
@@ -54,19 +61,36 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
               {(items ?? []).map((i) => (
                 <li key={i.id} className="py-4">
                   <div className="flex justify-between gap-3"><span className="font-bold">{i.title}</span>{money(i.price)}</div>
-                  <p className="mt-1 text-sm text-ink-soft" dir="ltr">{Object.entries({ qty: (i.selection as Record<string, unknown>).quantity, ...((i.selection as { options?: object }).options ?? {}) })
-                    .filter(([, v]) => v !== undefined).map(([k, v]) => `${k}: ${String(v)}`).join(" · ")}</p>
+                  <ul className="mt-2 flex flex-wrap gap-1.5 text-sm">
+                    {describeSelection(i.selection as Parameters<typeof describeSelection>[0], (i.spec_snapshot ?? {}) as SpecSnapshot, locale,
+                      { quantity: t("specQuantity"), size: t("specSize"), yes: t("specYes") }).map((s) => (
+                      <li key={s.label} className="rounded-full bg-sheet px-2.5 py-1 ring-1 ring-line"><span className="text-ink-soft">{s.label}:</span> {s.value}</li>
+                    ))}
+                  </ul>
                   {Object.keys(i.brief ?? {}).length > 0 && (
-                    <details className="mt-2 text-sm"><summary className="cursor-pointer font-semibold text-tunnel">{t("brief")}</summary>
-                      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-                        {Object.entries(i.brief as Record<string, unknown>).map(([k, v]) => (
-                          <div key={k} className="contents"><dt className="text-ink-soft" dir="ltr">{k}</dt><dd className="whitespace-pre-line">{Array.isArray(v) ? v.join(", ") : String(v)}</dd></div>
+                    <details className="mt-3 text-sm"><summary className="cursor-pointer font-semibold text-tunnel">{t("brief")}</summary>
+                      <dl className="mt-2 grid gap-2">
+                        {describeBrief(i.brief as Record<string, unknown>, (i.spec_snapshot ?? {}) as SpecSnapshot, locale).map((b) => (
+                          <div key={b.label}><dt className="text-ink-soft">{b.label}</dt><dd className="whitespace-pre-line font-medium" dir="auto">{b.value}</dd></div>
                         ))}
                       </dl></details>
                   )}
                 </li>
               ))}
             </ul>
+          </section>
+          <section aria-labelledby="files">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="files" className="text-xl font-extrabold">{tf("title")}</h2>
+              <p className="text-sm text-ink-soft">{side === "vendor" ? tf("vendorHint") : tf("buyerHint")}</p>
+            </div>
+            <div className="mt-3"><FileList entityType="order" entityId={o.id} orgNames={Object.fromEntries(name)} /></div>
+            {canAttach && (
+              <div className="mt-4">
+                <FileUploader target={{ orgId: ws.id, entityType: "order", entityId: o.id }}
+                  purposes={side === "vendor" ? ["proof", "deliverable", "general"] : ["print_file", "reference", "general"]} />
+              </div>
+            )}
           </section>
           <section>
             <h2 className="text-xl font-extrabold">{t("timeline")}</h2>
@@ -75,7 +99,9 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
                 <li key={e.id}>
                   <p className="text-sm text-ink-soft">{format.dateTime(new Date(e.created_at), { dateStyle: "medium", timeStyle: "short" })}</p>
                   {e.to_status && <p className="font-semibold">{t(`status_${e.to_status}`)}</p>}
-                  {e.note && <p className="whitespace-pre-line">{e.note}</p>}
+                  {e.note?.startsWith("file:") ? (
+                    <p><span className="font-semibold">{tf(`event_${fileEvent(e.note).purpose}`)}</span> <FileName name={fileEvent(e.note).name} /></p>
+                  ) : e.note && <p className="whitespace-pre-line">{e.note}</p>}
                 </li>
               ))}
             </ol>

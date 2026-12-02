@@ -114,6 +114,14 @@ with sync_playwright() as p:
     page.reload()
     seen(page.get_by_role("region", name="In progress").get_by_text("Design menu cover"), "task moved to In progress")
 
+    # project files: owner uploads; later the designer sees them only after joining the project
+    pdf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "design", "font-specimen.png")
+    page.wait_for_load_state("networkidle")
+    page.locator("input[type=file]").set_input_files(pdf)
+    seen(page.get_by_text("Saved"), "project file uploaded")
+    page.reload()
+    seen(page.get_by_role("link", name="font-specimen.png"), "project file listed")
+
     page.get_by_label("Hours", exact=True).fill("2.5")
     page.get_by_role("button", name="Log time").click()
     expect(page.get_by_text("Time logged.")).to_be_visible()
@@ -213,6 +221,7 @@ with sync_playwright() as p:
     seen(d.get_by_role("region", name="In progress").get_by_text("Prepare print files"), "designer moved own task")
     d.goto(project_url)
     seen(d.get_by_role("heading", name="Spring campaign"), "project visible once on team")
+    seen(d.get_by_role("link", name="font-specimen.png"), "project member sees project files")
     ok(d.get_by_text("Edit project details").count() == 0, "designer cannot edit project")
     shot(d, "designer-tasks")
 
