@@ -33,7 +33,7 @@ export async function openCustomerChat(form: FormData) {
 }
 
 /** A shopper without any workspace gets a personal one in one tap (named after them, customer type). */
-export async function createPersonalWorkspace() {
+export async function createPersonalWorkspace(form?: FormData) {
   const user = await getUser();
   if (!user) return;
   const supabase = await createClient();
@@ -41,6 +41,7 @@ export async function createPersonalWorkspace() {
   const name = (prof?.full_name || prof?.email?.split("@")[0] || "החשבון שלי").slice(0, 120);
   const slug = `me-${crypto.randomUUID().slice(0, 8)}`;
   await supabase.rpc("create_organization", { p_name: name.length >= 2 ? name : `${name}..`, p_slug: slug, p_business_types: ["customer"] });
-  revalidatePath("/[locale]/cart", "page");
-  redirect({ href: "/cart", locale: (await getLocale()) as Locale });
+  revalidatePath("/", "layout");
+  const next = String(form?.get("next") ?? "");
+  redirect({ href: /^\/(cart|request)(\?[A-Za-z0-9=&_-]{0,200})?$/.test(next) ? next : "/cart", locale: (await getLocale()) as Locale });
 }

@@ -9,8 +9,8 @@ import { Notice } from "@/components/ui/notice";
 
 const control = "w-full rounded-[var(--radius-field)] border border-line bg-sheet px-3.5 py-2.5 focus:border-tunnel focus:outline-none";
 
-export function RfqForm({ orgId, orgSlug, categories, categoryId, offeringId, vendor, fields }: {
-  orgId: string; orgSlug: string; categories: { id: string; label: string }[]; categoryId: string;
+export function RfqForm({ orgId, orgSlug, categories, categoryId, offeringId, vendor, fields, customer = false }: {
+  customer?: boolean; orgId: string; orgSlug: string; categories: { id: string; label: string }[]; categoryId: string;
   offeringId: string | null; vendor: { id: string; name: string } | null; fields: BriefField[];
 }) {
   const t = useTranslations("orders");
@@ -45,7 +45,7 @@ export function RfqForm({ orgId, orgSlug, categories, categoryId, offeringId, ve
         if (errs.length || title.trim().length < 3) return;
         start(async () => {
           const r = await createQuoteRequest({ orgId, orgSlug, categoryId, offeringId, vendorId: vendor?.id ?? null, title, brief,
-            budgetMin: bmin ? Math.round(Number(bmin) * 100) : null, budgetMax: bmax ? Math.round(Number(bmax) * 100) : null, neededBy: date || null });
+            budgetMin: bmin ? Math.round(Number(bmin) * 100) : null, budgetMax: bmax ? Math.round(Number(bmax) * 100) : null, neededBy: date || null, customer });
           if (r?.error) setErr(r.error);
         });
       }}>{t("sendRfq")}</Button>

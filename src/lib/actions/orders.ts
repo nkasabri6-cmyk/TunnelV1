@@ -102,7 +102,7 @@ export async function addOrderNote(_: OrderState, form: FormData): Promise<Order
 
 export async function createQuoteRequest(input: {
   orgId: string; orgSlug: string; categoryId: string; offeringId?: string | null; vendorId?: string | null; title: string;
-  brief: unknown; budgetMin?: number | null; budgetMax?: number | null; neededBy?: string | null;
+  brief: unknown; budgetMin?: number | null; budgetMax?: number | null; neededBy?: string | null; customer?: boolean;
 }): Promise<OrderState> {
   const locale = (await getLocale()) as Locale;
   const p = z.object({
@@ -118,7 +118,7 @@ export async function createQuoteRequest(input: {
     p_needed_by: p.data.neededBy ?? null,
   });
   if (error) return { error: orderError(error.message) };
-  redirect({ href: `/app/${p.data.orgSlug}/requests/${data}`, locale });
+  redirect({ href: input.customer ? `/quotes/${data}` : `/app/${p.data.orgSlug}/requests/${data}`, locale });
   return null;
 }
 

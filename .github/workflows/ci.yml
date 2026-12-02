@@ -80,7 +80,7 @@ jobs:
       # the full print order: customer → print house → proof approval → production → completion
       - run: psql -q -d tunnel_local -v ON_ERROR_STOP=1 -c "select demo.wipe(); select demo.seed();"
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/order_flow.py
-      - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef DEMO_AS="יוסי מזרחי" AUDIT_WIDTHS=320,390,768 python3 e2e/mobile_audit.py --pages /,/demo,/demo/s/print,/demo/status,/orders,/favorites,/account,/cart,/messages,/c/print,/v/orly-print-demo,/v/orly-print-demo/business-cards,/app/almond-bakery-demo/support,/app/almond-bakery-demo/orders
+      - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef DEMO_AS="יוסי מזרחי" AUDIT_WIDTHS=320,390,768 python3 e2e/mobile_audit.py --pages /,/demo,/demo/s/print,/demo/status,/orders,/quotes,/request,/search,/favorites,/account,/cart,/messages,/c/print,/v/orly-print-demo,/v/orly-print-demo/business-cards,/app/almond-bakery-demo/support,/app/almond-bakery-demo/orders
       - if: failure()
         uses: actions/upload-artifact@v4
         with: { name: e2e-screens, path: "/tmp/e2e-fail-*.png" }

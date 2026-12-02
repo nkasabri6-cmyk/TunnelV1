@@ -42,18 +42,18 @@ export default async function MyQuotes({ params }: { params: Promise<{ locale: L
         {list.length === 0 ? (
           <div className="mt-8 rounded-[24px] bg-cream p-6"><p className="font-semibold">{t("empty")}</p></div>
         ) : (
-          <ul className="mt-6 grid gap-3">
+          <ul className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3">
             {list.map((r) => {
               const n = r.quotes?.[0]?.count ?? 0;
               const c = cat.get(r.category_id);
               return (
-                <li key={r.id}>
+                <li key={r.id} className="min-w-0">
                   <Link href={`/quotes/${r.id}`} className="flex items-center gap-4 rounded-[20px] bg-paper p-4 shadow-[var(--shadow-card)] ring-1 ring-line hover:ring-tunnel">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={categoryArt(c?.top.slug)} alt="" className="size-16 shrink-0 rounded-[14px] bg-cream object-contain p-1" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-bold">{r.title}</span>
-                      <span className="block text-sm text-ink-soft">{c ? localName(c.c, locale) : ""} · {format.dateTime(new Date(r.created_at), { dateStyle: "medium" })}</span>
+                      <span className="block truncate text-sm text-ink-soft">{c ? localName(c.c, locale) : ""} · {format.dateTime(new Date(r.created_at), { dateStyle: "medium" })}</span>
                       <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${r.status === "open" ? (n ? "bg-wine text-paper" : "bg-cream text-ink") : "bg-canvas text-ink-soft"}`}>
                         {r.status === "open" ? t("offers", { count: n }) : t(`st_${r.status}`)}
                       </span>
