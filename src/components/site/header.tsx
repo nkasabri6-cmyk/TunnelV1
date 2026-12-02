@@ -24,9 +24,9 @@ export async function SiteHeader({ search = true }: { search?: boolean }) {
     cart = count ?? 0;
   }
   const cartLink = (
-    <Link href="/cart" aria-label={t("cartCount", { count: cart })} className="relative grid size-11 place-items-center rounded-full text-ink hover:bg-cream">
+    <Link href="/cart" aria-label={t("cartCount", { count: cart })} className="relative grid size-11 place-items-center rounded-full text-ink hover:bg-mist">
       <IconBag className="size-6" />
-      {cart > 0 && <span className="absolute -top-0.5 -end-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-wine px-1 text-[0.7rem] font-bold text-paper">{cart}</span>}
+      {cart > 0 && <span className="absolute -top-0.5 -end-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-tunnel px-1 text-[0.7rem] font-bold text-paper">{cart}</span>}
     </Link>
   );
   return (
@@ -38,7 +38,7 @@ export async function SiteHeader({ search = true }: { search?: boolean }) {
 
           {search && (
             <form action="/search" role="search" className="hidden flex-1 md:block">
-              <label className="flex h-11 max-w-md items-center gap-2 rounded-full bg-cream px-4 text-ink-soft focus-within:ring-2 focus-within:ring-tunnel">
+              <label className="flex h-11 max-w-md items-center gap-2 rounded-full bg-mist px-4 text-ink-soft focus-within:ring-2 focus-within:ring-tunnel">
                 <IconSearch className="size-5 shrink-0" />
                 <span className="sr-only">{t("tabSearch")}</span>
                 <input name="q" type="search" placeholder={t("searchShort")} className="h-full w-0 min-w-0 flex-1 bg-transparent text-ink placeholder:text-ink-soft focus:outline-none" />
@@ -54,7 +54,7 @@ export async function SiteHeader({ search = true }: { search?: boolean }) {
           </nav>
           {cartLink}
           {profile ? (
-            <Link href="/account" className="hidden size-11 place-items-center rounded-full bg-tunnel-tint text-tunnel md:grid" aria-label={t("accountTitle")}><IconUser className="size-6" /></Link>
+            <Link href="/account" className="hidden size-11 place-items-center rounded-full bg-mist text-ink hover:bg-cream-deep md:grid" aria-label={t("accountTitle")}><IconUser className="size-6" /></Link>
           ) : (
             <Link href="/login" className={buttonClass("primary", "sm", "hidden md:inline-flex")}>{n("login")}</Link>
           )}

@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 BASE = os.environ.get("BASE", "http://localhost:3000")
 WIDTHS = [320, 375, 390, 430, 768, 1280]
 LOCALES = {"he": "", "ar": "/ar", "en": "/en"}
-PAGES = ["/", "/c/print", "/search?q=cards", "/sell", "/login", "/signup", "/cart", "/legal/customer_terms"]
+PAGES = ["/", "/c/print", "/search?q=cards", "/sell", "/login", "/signup", "/signup?as=customer", "/forgot", "/cart", "/legal/customer_terms"]
 if "--pages" in sys.argv:
     PAGES = sys.argv[sys.argv.index("--pages") + 1].split(",")
 # optional signed-in audit: AUDIT_EMAIL / AUDIT_PASSWORD (local test accounts only)

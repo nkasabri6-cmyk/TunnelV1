@@ -5,18 +5,18 @@ import { CometArc } from "@/components/brand/comet-arc";
 export function SearchBar({ action, label, placeholder, cta, defaultValue, size = "lg" }: {
   action: string; label: string; placeholder: string; cta: string; defaultValue?: string; size?: "lg" | "md";
 }) {
-  const h = size === "lg" ? "h-[3.25rem] sm:h-[3.75rem]" : "h-12";
+  const h = size === "lg" ? "h-12 sm:h-14" : "h-11";
   return (
     <form action={action} role="search" className="relative w-full">
       <label htmlFor="q" className="sr-only">{label}</label>
-      <div className="flex w-full items-center gap-2 rounded-[22px] bg-paper p-2 shadow-[0_22px_50px_-28px_rgb(47_58_181/0.65)] ring-[3px] ring-tunnel transition-shadow focus-within:shadow-[0_0_0_6px_rgb(47_58_181/0.15),0_22px_50px_-28px_rgb(47_58_181/0.65)]">
-        <svg aria-hidden viewBox="0 0 24 24" className="ms-2 size-6 shrink-0 text-tunnel sm:ms-3">
-          <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.4" />
-          <path d="m15.5 15.5 5 5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      <div className="flex w-full items-center gap-2 rounded-full bg-paper p-1.5 shadow-[0_1px_2px_rgb(34_34_34/0.06),0_12px_32px_-18px_rgb(34_34_34/0.35)] ring-1 ring-line transition-shadow focus-within:ring-2 focus-within:ring-tunnel">
+        <svg aria-hidden viewBox="0 0 24 24" className="ms-3 size-5 shrink-0 text-ink sm:ms-4">
+          <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
+          <path d="m15.5 15.5 5 5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
         </svg>
         <input id="q" name="q" type="search" required minLength={2} defaultValue={defaultValue} placeholder={placeholder} enterKeyHint="search" autoComplete="off"
-          className={`${h} w-0 min-w-0 flex-1 bg-transparent px-1 text-[1.125rem] text-ink placeholder:text-ink-soft/70 focus:outline-none ${size === "lg" ? "sm:text-xl" : ""} [&::-webkit-search-cancel-button]:hidden`} />
-        <button className={`${h} shrink-0 rounded-[16px] bg-tunnel px-4 text-base font-bold text-paper transition-colors hover:bg-tunnel-deep focus-visible:outline-offset-[3px] ${size === "lg" ? "sm:px-8 sm:text-lg" : "sm:px-6"}`}>
+          className={`${h} w-0 min-w-0 flex-1 bg-transparent px-1 text-[1.0625rem] text-ink placeholder:text-ink-soft/80 focus:outline-none ${size === "lg" ? "sm:text-lg" : ""} [&::-webkit-search-cancel-button]:hidden`} />
+        <button className={`${h} shrink-0 rounded-full bg-tunnel px-5 text-base font-bold text-paper transition-colors hover:bg-tunnel-deep focus-visible:outline-offset-[3px] ${size === "lg" ? "sm:px-7" : "sm:px-6"}`}>
           {cta}
         </button>
       </div>

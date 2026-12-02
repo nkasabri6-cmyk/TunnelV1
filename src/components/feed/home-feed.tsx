@@ -7,6 +7,8 @@ import { orderAgain } from "@/lib/actions/home";
 import { getMyWorkspaces, getUser } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { categoryArt, mediaUrl } from "@/lib/media";
+import { dealOfferings } from "@/lib/data/deals";
+import { shekel } from "@/lib/domain/pricing";
 import { AreaPicker, OfferingCard, Rail, VendorCard, WorkCard, type OfferingCardData, type VendorCardData, type WorkCardData } from "./feed";
 
 type Feed = { near: VendorCardData[]; nationwide: VendorCardData[]; top_rated: VendorCardData[]; new_vendors: VendorCardData[];
@@ -31,9 +33,13 @@ export async function HomeFeed({ locale }: { locale: Locale }) {
   const t = await getTranslations("feed");
   const tr = (k: string) => t(`region_${k}`);
   const format = await getFormatter();
+  const tp = await getTranslations("promo");
+  const deals = await dealOfferings(12);
+  const { data: dealCards } = deals.length ? await supabase.rpc("offering_cards", { p_ids: deals.map((d) => d.id) }) : { data: [] };
+  const dealOf = new Map(deals.map((d) => [d.id, d.deal]));
 
   return (
-    <div className="mt-14">
+    <div className="mt-12 sm:mt-16">
       <AreaPicker current={region} />
       {region && (
         <Rail id="near" title={t("near", { area: tr(region) })} count={feed.near?.length ?? 0}>
@@ -47,18 +53,24 @@ export async function HomeFeed({ locale }: { locale: Locale }) {
       <Rail id="again" title={t("again")} count={again.length}>
         {again.map((o) => (
           <li key={o.id} className="w-[15.5rem] shrink-0 snap-start sm:w-[17rem]">
-            <form action={orderAgain} className="grid h-full grid-cols-[4rem_minmax(0,1fr)] content-between gap-x-3 gap-y-4 rounded-[20px] bg-cream p-4">
+            <form action={orderAgain} className="grid h-full grid-cols-[4rem_minmax(0,1fr)] content-between gap-x-3 gap-y-4 rounded-[18px] p-4 ring-1 ring-line">
               <input type="hidden" name="order" value={o.id} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={o.cover ?? categoryArt("print")} alt="" className="size-16 rounded-[12px] bg-paper object-cover" />
+              <img src={o.cover ?? categoryArt("print")} alt="" className="size-16 rounded-[12px] bg-cream object-cover" />
               <span className="min-w-0">
-                <span className="line-clamp-2 text-lg font-extrabold leading-snug">{o.items}</span>
+                <span className="line-clamp-2 font-bold leading-snug">{o.items}</span>
                 <span className="mt-1 block truncate text-sm text-ink-soft">{o.vendor} · {format.dateTime(new Date(o.created_at), { dateStyle: "medium" })}</span>
               </span>
-              <button className={buttonClass("primary", "sm", "col-span-2 justify-self-start")}>{t("againCta")}</button>
+              <button className={buttonClass("quiet", "sm", "col-span-2 justify-self-start")}>{t("againCta")}</button>
             </form>
           </li>
         ))}
+      </Rail>
+      <Rail id="deals" title={tp("dealsRail")} count={(dealCards as OfferingCardData[] | null)?.length ?? 0}>
+        {((dealCards ?? []) as OfferingCardData[]).map((o) => {
+          const d = dealOf.get(o.id)!;
+          return <OfferingCard key={o.id} o={o} locale={locale} badge={d.kind === "percent" ? tp("off", { n: d.value }) : tp("offAmount", { amount: shekel(d.value, locale) })} />;
+        })}
       </Rail>
       <Rail id="top" title={t("topRated")} note={t("topRatedNote")} count={feed.top_rated?.length ?? 0}>
         {feed.top_rated?.map((v) => <VendorCard key={v.id} v={v} fav={fav.has(v.id)} back={back} />)}

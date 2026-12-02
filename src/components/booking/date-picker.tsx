@@ -27,14 +27,14 @@ export function DatePicker({ offeringId, value, onChange }: { offeringId: string
             <button key={d.day} type="button" role="radio" aria-checked={on} disabled={!d.available} onClick={() => onChange(d.day)}
               aria-label={`${fmt(d.day, { weekday: "long", day: "numeric", month: "long" })}${d.available ? "" : ` — ${t("unavailable")}`}`}
               className={`grid h-14 place-items-center rounded-[12px] text-center leading-tight transition-colors
-                ${on ? "bg-tunnel text-paper" : d.available ? "bg-paper ring-1 ring-line hover:ring-tunnel" : "bg-canvas text-ink-soft/50 line-through"}`}>
+                ${on ? "bg-ink text-paper" : d.available ? "bg-paper ring-1 ring-line hover:ring-ink" : "bg-canvas text-ink-soft/50 line-through"}`}>
               <span className="text-[0.65rem] font-semibold">{fmt(d.day, { weekday: "short" })}</span>
               <span className="text-base font-bold">{fmt(d.day, { day: "numeric" })}</span>
             </button>
           );
         })}
       </div>
-      {value && <p className="text-sm font-semibold text-tunnel">{t("chosen", { date: fmt(value, { weekday: "long", day: "numeric", month: "long" }) })}</p>}
+      {value && <p className="text-sm font-semibold">{t("chosen", { date: fmt(value, { weekday: "long", day: "numeric", month: "long" }) })}</p>}
     </fieldset>
   );
 }

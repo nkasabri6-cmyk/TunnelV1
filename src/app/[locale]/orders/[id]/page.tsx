@@ -71,25 +71,25 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
         <Link href="/orders" className="inline-flex items-center gap-1 text-sm font-semibold text-tunnel hover:underline"><IconArrowBack className="size-4" />{t("backToOrders")}</Link>
 
         {/* Status */}
-        <section className={`mt-4 rounded-[28px] p-5 sm:p-7 ${step < 0 ? "bg-wine-tint" : "bg-cream"}`}>
+        <section className={`mt-4 rounded-[20px] p-5 ring-1 sm:p-7 ${step < 0 ? "bg-wine-tint/60 ring-wine/20" : "bg-paper ring-line"}`}>
           <div className="flex items-center gap-3">
             {logo
               // eslint-disable-next-line @next/next/no-img-element
               ? <img src={logo} alt="" className="size-12 rounded-[14px]" />
-              : <span aria-hidden className="grid size-12 place-items-center rounded-[14px] bg-tunnel text-lg font-bold text-paper">{vendorName[0]}</span>}
+              : <span aria-hidden className="grid size-12 place-items-center rounded-[14px] bg-mist text-lg font-bold">{vendorName[0]}</span>}
             <div className="min-w-0">
               <p className="truncate font-bold">{vendorName}</p>
               <p className="text-sm text-ink-soft">{t("orderNo", { number: o.number })} · {format.dateTime(new Date(o.created_at), { dateStyle: "medium" })}</p>
             </div>
           </div>
-          <h1 className={`mt-5 text-[clamp(1.8rem,6vw,2.6rem)] font-black leading-tight ${step < 0 ? "text-wine" : "text-tunnel"}`}>{t(`st_${o.status}`)}</h1>
+          <h1 className={`mt-5 text-[clamp(1.8rem,6vw,2.6rem)] font-extrabold leading-tight ${step < 0 ? "text-wine" : "text-ink"}`}>{t(`st_${o.status}`)}</h1>
           <p className="mt-1 text-ink-soft">{t(`sd_${o.status}`)}</p>
           {reason && <p className="mt-3 rounded-[14px] bg-paper p-3 whitespace-pre-line">{reason}</p>}
           {step >= 0 && (
             <ol className="mt-6 grid grid-cols-5 gap-1.5" aria-label={t("track")}>
               {STEPS.map((s, i) => (
                 <li key={s} className="grid gap-1.5" aria-current={i === step ? "step" : undefined}>
-                  <span className={`h-2 rounded-full ${i <= step ? "bg-tunnel" : "bg-paper"}`} />
+                  <span className={`h-1.5 rounded-full ${i <= step ? "bg-tunnel" : "bg-line"}`} />
                   <span className={`flex items-center gap-0.5 text-[0.72rem] font-semibold sm:text-xs ${i <= step ? "text-ink" : "text-ink-soft"}`}>
                     {i < step && <IconCheck className="size-3.5 text-tunnel" />}{t(`step_${s}`)}
                   </span>
@@ -98,7 +98,7 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
             </ol>
           )}
           {prog && prog.total > 0 && !["completed", "declined", "cancelled"].includes(o.status) && (
-            <p className="mt-4 rounded-[14px] bg-paper px-4 py-3 text-sm font-semibold">{tw("customerProgress", { done: prog.done, total: prog.total })}</p>
+            <p className="mt-4 rounded-[14px] bg-cream px-4 py-3 text-sm font-semibold">{tw("customerProgress", { done: prog.done, total: prog.total })}</p>
           )}
         </section>
 
@@ -163,7 +163,7 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
 
           {/* Review */}
           {o.status === "completed" && (
-            <section aria-labelledby="review" className="rounded-[24px] bg-cream p-5">
+            <section aria-labelledby="review" className="rounded-[20px] p-5 ring-1 ring-line">
               <h2 id="review" className="text-lg font-extrabold">{review ? ts("yourReview") : ts("rateTitle")}</h2>
               {review ? (
                 <div className="mt-2 grid gap-2">

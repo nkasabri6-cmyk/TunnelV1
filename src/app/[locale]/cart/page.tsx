@@ -50,7 +50,7 @@ export default async function CartPage({ params, searchParams }: { params: Promi
     <>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-[1100px] px-5 pb-24 pt-8 sm:px-8">
-        <h1 className="display text-[clamp(2rem,6vw,3rem)]">{t("cart")}</h1>
+        <h1 className="text-[clamp(1.8rem,5vw,2.4rem)] font-extrabold leading-tight tracking-[-0.01em]">{t("cart")}</h1>
         {again && <div className="mt-6"><Notice tone={again === "1" ? "ok" : "warn"}>{again === "1" ? tfe("againAdded") : tfe("againNone")}</Notice></div>}
         {items.length === 0 ? (
           <div className="mt-8 grid gap-4"><p className="text-lg text-ink-soft">{t("cartEmpty")}</p>

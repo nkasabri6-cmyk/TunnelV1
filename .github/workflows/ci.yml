@@ -50,6 +50,7 @@ jobs:
       # local test database only: open sign-up so the test can create users
       - run: psql -d tunnel_local -c "update feature_flags set enabled = true where key in ('auth.signup_open', 'marketplace.orders')"
       - run: set -a && . ./.env.local.e2e && set +a && npm run build && (npm start -- -p 3000 > next.log 2>&1 &) && npx wait-on -t 60000 http://localhost:3000
+      - run: python3 e2e/auth.py
       - run: python3 e2e/business_os.py
       - run: python3 e2e/marketplace_files.py
       - run: python3 e2e/mobile_nav.py

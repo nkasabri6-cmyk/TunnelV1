@@ -20,9 +20,9 @@ export type WorkCardData = { id: string; title: string; image: string; vendor_sl
 export function Rail({ id, title, note, children, count }: { id: string; title: string; note?: string; children: React.ReactNode; count: number }) {
   if (count === 0) return null;
   return (
-    <section aria-labelledby={id} className="mt-12">
+    <section aria-labelledby={id} className="mt-12 sm:mt-16">
       <div className="mx-auto flex max-w-[1240px] flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 sm:px-8">
-        <h2 id={id} className="text-2xl font-extrabold sm:text-[1.7rem]">{title}</h2>
+        <h2 id={id} className="text-[1.35rem] font-bold sm:text-2xl">{title}</h2>
         {note && <p className="text-sm text-ink-soft">{note}</p>}
       </div>
       <ul className="mx-auto mt-4 flex max-w-[1240px] snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-3 [scrollbar-width:thin] sm:scroll-px-8 sm:px-8">
@@ -35,8 +35,8 @@ export function Rail({ id, title, note, children, count }: { id: string; title: 
 function Monogram({ name }: { name: string }) {
   const letter = name.trim()[0] ?? "·";
   return (
-    <div aria-hidden className="grid aspect-[16/9] w-full place-items-center rounded-[18px] bg-cream">
-      <span className="text-5xl font-black text-tunnel">{letter}</span>
+    <div aria-hidden className="grid aspect-[16/10] w-full place-items-center bg-cream">
+      <span className="text-5xl font-bold text-ink-soft/60">{letter}</span>
     </div>
   );
 }
@@ -48,27 +48,28 @@ export async function VendorCard({ v, fav, back }: { v: VendorCardData; fav?: bo
   const cover = mediaUrl(v.cover);
   const logo = mediaUrl(v.logo);
   return (
-    <li className="relative w-[16.5rem] shrink-0 snap-start sm:w-[18rem]">
+    <li className="relative w-[17rem] shrink-0 snap-start sm:w-[19rem]">
       <Link href={`/v/${v.slug}`} className="group block">
         <div className="relative">
-          {cover
-            // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={cover} alt="" loading="lazy" className="aspect-[16/9] w-full rounded-[18px] object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
-            : <Monogram name={v.name} />}
+          <span className="block overflow-hidden rounded-[16px] bg-cream">
+            {cover
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={cover} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+              : <Monogram name={v.name} />}
+          </span>
           {logo && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logo} alt="" loading="lazy" className="absolute -bottom-5 start-3 size-12 rounded-[14px] ring-[3px] ring-paper" />
+            <img src={logo} alt="" loading="lazy" className="absolute -bottom-4 start-3 size-11 rounded-[12px] shadow-[0_2px_8px_rgb(34_34_34/0.18)] ring-2 ring-paper" />
           )}
         </div>
-        <div className={`grid gap-0.5 px-1 ${logo ? "pt-6" : "pt-3"}`}>
-          <span className="truncate text-[1.05rem] font-extrabold group-hover:text-tunnel">{v.name}</span>
-          <span className="truncate text-sm text-ink-soft">{types}</span>
-          <span className="mt-1 flex items-center gap-2 text-sm">
+        <div className={`grid gap-0.5 px-0.5 ${logo ? "pt-6" : "pt-3"}`}>
+          <span className="flex items-baseline justify-between gap-2">
+            <span className="truncate text-[1.02rem] font-bold group-hover:text-tunnel">{v.name}</span>
             {v.reviews > 0
-              ? <span className="inline-flex items-center gap-1 rounded-full bg-cream px-2 py-0.5 font-bold"><IconStar className="size-3.5 text-wine" />{Number(v.rating).toFixed(1)}<span className="font-normal text-ink-soft">({v.reviews})</span></span>
-              : <span className="rounded-full bg-wine-tint px-2 py-0.5 text-xs font-bold text-wine">{t("noReviewsYet")}</span>}
-            {v.offerings > 0 && <span className="text-ink-soft">{t("offeringsCount", { count: v.offerings })}</span>}
+              ? <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold"><IconStar className="size-3.5" />{Number(v.rating).toFixed(1)}<span className="font-normal text-ink-soft">({v.reviews})</span></span>
+              : <span className="shrink-0 text-xs font-semibold text-ink-soft">{t("noReviewsYet")}</span>}
           </span>
+          <span className="truncate text-sm text-ink-soft">{types}{v.offerings > 0 ? ` · ${t("offeringsCount", { count: v.offerings })}` : ""}</span>
         </div>
       </Link>
       {back !== undefined && <FavoriteButton org={v.id} on={!!fav} back={back} floating />}
@@ -76,16 +77,19 @@ export async function VendorCard({ v, fav, back }: { v: VendorCardData; fav?: bo
   );
 }
 
-export async function OfferingCard({ o, locale }: { o: OfferingCardData; locale: Locale }) {
+export async function OfferingCard({ o, locale, badge }: { o: OfferingCardData; locale: Locale; badge?: string }) {
   const t = await getTranslations("store");
   const txt = offeringText(o, locale);
   const img = mediaUrl(o.cover) ?? categoryArt(o.top_slug);
   const logo = mediaUrl(o.vendor_logo);
   return (
     <li className="w-[13.5rem] shrink-0 snap-start sm:w-[15rem]">
-      <Link href={`/v/${o.vendor_slug}/${o.slug}`} className="group block">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={img} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-[18px] bg-cream object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+      <Link href={`/v/${o.vendor_slug}/${o.slug}`} className="group relative block">
+        {badge && <span className="absolute start-2.5 top-2.5 z-10 rounded-full bg-wine px-2.5 py-1 text-xs font-bold text-paper">{badge}</span>}
+        <span className="block overflow-hidden rounded-[16px] bg-cream">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={img} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+        </span>
         <div className="px-1 pt-2.5">
           <span lang={txt.lang} className="line-clamp-2 font-bold leading-snug group-hover:text-tunnel">{txt.title}</span>
           <span className="mt-1 flex items-center gap-1.5 text-sm text-ink-soft">
@@ -97,8 +101,8 @@ export async function OfferingCard({ o, locale }: { o: OfferingCardData; locale:
           </span>
           <span className="mt-1.5 flex items-baseline justify-between gap-2">
             {o.mode === "quote" || o.price_from === null
-              ? <span className="text-[0.95rem] font-bold text-wine">{t("byQuote")}</span>
-              : <span className="font-extrabold">{t("from")} <span dir="ltr">{shekel(o.price_from, locale)}</span></span>}
+              ? <span className="text-[0.95rem] font-semibold text-ink-soft">{t("byQuote")}</span>
+              : <span className="font-bold">{t("from")} <span dir="ltr">{shekel(o.price_from, locale)}</span></span>}
             <span className="text-xs text-ink-soft">{t("leadDays", { count: o.lead })}</span>
           </span>
         </div>
@@ -126,7 +130,7 @@ export async function FavoriteButton({ org, on, back, floating = false }: { org:
     <form action={toggleFavorite} className={floating ? "absolute end-2.5 top-2.5" : ""}>
       <input type="hidden" name="org" value={org} /><input type="hidden" name="on" value={on ? "false" : "true"} /><input type="hidden" name="back" value={back} />
       <button aria-pressed={on} aria-label={on ? t("saved") : t("save")} title={on ? t("saved") : t("save")}
-        className={`grid size-10 place-items-center rounded-full shadow-[var(--shadow-card)] transition-colors ${on ? "bg-wine text-paper" : "bg-paper/95 text-wine hover:bg-wine-tint"}`}>
+        className={`grid size-9 place-items-center rounded-full bg-paper/95 shadow-[0_1px_6px_rgb(34_34_34/0.2)] transition-transform hover:scale-105 ${on ? "text-wine" : "text-ink"}`}>
         <IconHeart className="size-5" filled={on} />
       </button>
     </form>
@@ -135,7 +139,7 @@ export async function FavoriteButton({ org, on, back, floating = false }: { org:
 
 export async function AreaPicker({ current }: { current?: string }) {
   const t = await getTranslations("feed");
-  const chip = (onChip: boolean) => `h-10 shrink-0 rounded-full px-4 text-[0.95rem] font-semibold transition-colors ${onChip ? "bg-tunnel text-paper" : "bg-cream hover:bg-cream-deep"}`;
+  const chip = (onChip: boolean) => `h-10 shrink-0 rounded-full px-4 text-[0.95rem] font-semibold transition-colors ${onChip ? "bg-ink text-paper" : "bg-paper ring-1 ring-line hover:ring-ink"}`;
   return (
     <form action={setArea} className="mx-auto max-w-[1240px] px-5 sm:px-8">
       {/* min-w-0: a fieldset is min-content wide by default, which would push the whole page sideways */}

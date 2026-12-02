@@ -60,7 +60,7 @@ export default async function QuoteRequest({ params }: { params: Promise<{ local
       <SiteHeader />
       <main id="main" className="mx-auto max-w-4xl px-5 pt-5 pb-24 sm:px-8">
         <Link href="/quotes" className="inline-flex items-center gap-1 text-sm font-semibold text-tunnel hover:underline"><IconArrowBack className="size-4" />{t("title")}</Link>
-        <h1 className="mt-3 text-[clamp(1.7rem,5vw,2.4rem)] font-black leading-tight">{r.title}</h1>
+        <h1 className="mt-3 text-[clamp(1.7rem,5vw,2.4rem)] font-extrabold leading-tight tracking-[-0.01em]">{r.title}</h1>
         <p className="mt-1 text-ink-soft">{cat ? localName(cat, locale) : ""}{r.needed_by ? ` · ${to("by", { date: format.dateTime(new Date(r.needed_by), { dateStyle: "medium" }) })}` : ""}</p>
 
         <section aria-labelledby="offers" className="mt-6">
@@ -78,7 +78,7 @@ export default async function QuoteRequest({ params }: { params: Promise<{ local
                     {logo
                       // eslint-disable-next-line @next/next/no-img-element
                       ? <img src={logo} alt="" className="size-12 rounded-[14px]" />
-                      : <span aria-hidden className="grid size-12 place-items-center rounded-[14px] bg-tunnel text-lg font-bold text-paper">{v?.name?.[0]}</span>}
+                      : <span aria-hidden className="grid size-12 place-items-center rounded-[14px] bg-mist text-lg font-bold text-ink">{v?.name?.[0]}</span>}
                     <div className="min-w-0 flex-1">
                       <Link href={`/v/${v?.slug}`} className="block truncate font-bold hover:text-tunnel">{v?.name}</Link>
                       {v?.rating ? <span className="inline-flex items-center gap-1 text-sm"><IconStar className="size-4 text-wine" />{Number(v.rating).toFixed(1)} <span className="text-ink-soft">({v.reviews})</span></span>

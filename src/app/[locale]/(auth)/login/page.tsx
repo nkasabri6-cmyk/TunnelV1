@@ -16,12 +16,12 @@ export default async function Page({ params, searchParams }: P) {
   const { locale } = await params;
   setRequestLocale(locale);
   const { next, error } = await searchParams;
-  if (await getUser()) redirect({ href: next?.startsWith("/") && !next.startsWith("//") ? next : "/app", locale });
+  if (await getUser()) redirect({ href: next?.startsWith("/") && !next.startsWith("//") ? next : "/", locale });
   const t = await getTranslations("auth");
   return (
     <>
-      <h1 className="display text-5xl text-tunnel">{t("loginTitle")}</h1>
-      <p className="mb-8 mt-3 text-ink-soft">{t("loginSub")}</p>
+      <h1 className="text-[2.2rem] font-extrabold leading-tight tracking-[-0.01em]">{t("loginTitle")}</h1>
+      <p className="mb-7 mt-2 text-ink-soft">{t("loginSub")}</p>
       <AuthForm mode="login" next={next} initialError={error === "confirmFailed" ? "confirmFailed" : undefined} />
     </>
   );

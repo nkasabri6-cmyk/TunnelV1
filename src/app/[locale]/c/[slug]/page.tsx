@@ -38,8 +38,8 @@ export default async function CategoryPage({ params }: P) {
     <>
       <SiteHeader />
       <main id="main" className="pb-24">
-        <section className="bg-cream">
-          <div className="mx-auto grid max-w-[1240px] items-center gap-4 px-5 pt-5 pb-6 sm:px-8 sm:pt-8 md:grid-cols-[1fr_20rem]">
+        <section>
+          <div className="mx-auto grid max-w-[1240px] items-center gap-4 px-5 pt-5 pb-4 sm:px-8 sm:pt-8 md:grid-cols-[1fr_16rem]">
             <div className="min-w-0">
               <nav aria-label="breadcrumb" className="text-sm text-ink-soft">
                 <ol className="flex flex-wrap gap-2">
@@ -47,11 +47,11 @@ export default async function CategoryPage({ params }: P) {
                   {parent && (<><li aria-hidden>/</li><li><Link href={`/c/${parent.slug}`} className="hover:text-tunnel">{localName(parent, locale)}</Link></li></>)}
                 </ol>
               </nav>
-              <h1 className="display mt-3 text-[clamp(2.2rem,7vw,4.2rem)] text-tunnel">{localName(category, locale)}</h1>
+              <h1 className="mt-3 text-[clamp(2rem,6vw,3.2rem)] font-extrabold leading-tight tracking-[-0.01em]">{localName(category, locale)}</h1>
               <p className="mt-2 text-ink-soft">{t(`kind_${category.offering_kind}`)}</p>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={art} alt="" className="hidden w-full md:block" />
+            <img src={art} alt="" className="hidden w-full rounded-[20px] bg-cream p-3 md:block" />
           </div>
           {siblings.length > 0 && (
             <nav aria-label={t("subcategories")} className="mx-auto max-w-[1240px] pb-4">
@@ -59,7 +59,7 @@ export default async function CategoryPage({ params }: P) {
                 {siblings.map((c) => (
                   <li key={c.id}>
                     <Link href={`/c/${c.slug}`} aria-current={c.id === category.id ? "page" : undefined}
-                      className={`inline-flex h-10 items-center whitespace-nowrap rounded-full px-4 text-[0.95rem] font-semibold transition-colors ${c.id === category.id ? "bg-tunnel text-paper" : "bg-paper hover:bg-cream-deep"}`}>
+                      className={`inline-flex h-10 items-center whitespace-nowrap rounded-full px-4 text-[0.95rem] font-semibold transition-colors ${c.id === category.id ? "bg-ink text-paper" : "bg-paper ring-1 ring-line hover:ring-ink"}`}>
                       {localName(c, locale)}
                     </Link>
                   </li>
@@ -80,12 +80,12 @@ export default async function CategoryPage({ params }: P) {
             </section>
           )}
 
-          <section className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-[24px] bg-wine p-6 text-paper sm:p-8">
+          <section className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-[20px] bg-cream p-6 sm:p-8">
             <div>
-              <h2 className="text-xl font-extrabold">{tq("requestQuote")}</h2>
-              <p className="mt-1 text-paper/85">{tq("requestsIntro")}</p>
+              <h2 className="text-xl font-bold">{tq("requestQuote")}</h2>
+              <p className="mt-1 text-ink-soft">{tq("requestsIntro")}</p>
             </div>
-            <Link href={`/request?category=${category.id}`} className="inline-flex h-11 items-center rounded-full bg-paper px-5 font-bold text-wine">{tq("newRfq")}</Link>
+            <Link href={`/request?category=${category.id}`} className={buttonClass("primary")}>{tq("newRfq")}</Link>
           </section>
         </div>
       </main>

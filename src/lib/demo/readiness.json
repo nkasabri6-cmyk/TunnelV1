@@ -667,8 +667,8 @@
   "title": "עיצוב ומיתוג",
   "counts": {
    "done": 2,
-   "built": 1,
-   "partial": 12,
+   "built": 3,
+   "partial": 10,
    "db": 0,
    "external": 0,
    "missing": 1
@@ -926,12 +926,12 @@
   "id": "Z1",
   "title": "עמוד התחברות",
   "counts": {
-   "done": 0,
-   "built": 0,
-   "partial": 1,
+   "done": 1,
+   "built": 3,
+   "partial": 0,
    "db": 0,
    "external": 0,
-   "missing": 3
+   "missing": 0
   },
   "total": 4
  },
@@ -940,11 +940,11 @@
   "title": "שתי אפשרויות הרשמה: לקוח / בעל עסק",
   "counts": {
    "done": 0,
-   "built": 0,
+   "built": 1,
    "partial": 0,
    "db": 0,
    "external": 0,
-   "missing": 1
+   "missing": 0
   },
   "total": 1
  },
@@ -953,8 +953,8 @@
   "title": "הרשמת לקוח",
   "counts": {
    "done": 0,
-   "built": 0,
-   "partial": 1,
+   "built": 1,
+   "partial": 0,
    "db": 0,
    "external": 0,
    "missing": 0
@@ -1096,11 +1096,11 @@
   "title": "עיצוב מחדש — אפליקציית הלקוחות והמרקטפלייס",
   "counts": {
    "done": 0,
-   "built": 0,
-   "partial": 2,
+   "built": 4,
+   "partial": 1,
    "db": 0,
    "external": 0,
-   "missing": 3
+   "missing": 0
   },
   "total": 5
  }

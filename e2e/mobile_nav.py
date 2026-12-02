@@ -48,7 +48,7 @@ with sync_playwright() as p:
         pg.goto(f"{BASE}/en/login"); pg.get_by_label("Email", exact=True).fill(EMAIL); pg.get_by_label("Password", exact=True).fill(PASSWORD)
         pg.get_by_role("button", name="Log in").click(); pg.wait_for_load_state("networkidle")
     else:  # fresh account + workspace (local test database only)
-        pg.goto(f"{BASE}/en/signup"); pg.get_by_label("Full name", exact=True).fill("Mobile Tester")
+        pg.goto(f"{BASE}/en/signup?as=customer"); pg.get_by_label("Full name", exact=True).fill("Mobile Tester"); pg.get_by_label("Phone", exact=True).fill("050-123-4567"); pg.locator("input[name=terms]").check()
         pg.get_by_label("Email", exact=True).fill(f"mobile-{RUN}@e2e.test"); pg.get_by_label("Password", exact=True).fill(PASSWORD)
         pg.get_by_role("button", name="Create account").click(); pg.wait_for_load_state("networkidle")
         pg.goto(f"{BASE}/en/app/new"); pg.locator("input[name=name]").fill(f"Mobile {RUN}"); pg.locator("input[name=slug]").fill(f"mobile-{RUN}")

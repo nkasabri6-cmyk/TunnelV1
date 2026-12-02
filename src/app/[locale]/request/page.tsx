@@ -30,7 +30,7 @@ export default async function RequestQuote({ params, searchParams }: { params: P
       <>
         <SiteHeader />
         <main id="main" className="mx-auto max-w-xl px-5 pt-8 pb-24 sm:px-8">
-          <h1 className="text-[clamp(1.8rem,5vw,2.4rem)] font-black">{t("newRfq")}</h1>
+          <h1 className="text-[clamp(1.8rem,5vw,2.4rem)] font-extrabold leading-tight tracking-[-0.01em]">{t("newRfq")}</h1>
           <form action={createPersonalWorkspace} className="mt-6 grid gap-3 rounded-[20px] bg-cream p-5">
             <input type="hidden" name="next" value={`/request${qs ? `?${qs}` : ""}`} />
             <p className="text-ink-soft">{ta("personalNote")}</p>
@@ -61,7 +61,7 @@ export default async function RequestQuote({ params, searchParams }: { params: P
     <>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-2xl px-5 pt-6 pb-24 sm:px-8">
-        <h1 className="text-[clamp(1.8rem,5vw,2.4rem)] font-black leading-tight">{t("newRfq")}</h1>
+        <h1 className="text-[clamp(1.8rem,5vw,2.4rem)] font-extrabold leading-tight tracking-[-0.01em]">{t("newRfq")}</h1>
         <p className="mt-2 mb-6 text-ink-soft">{tq("intro")}</p>
         <div className="rounded-[24px] bg-paper p-5 shadow-[var(--shadow-card)] ring-1 ring-line sm:p-6">
           <RfqForm key={categoryId} customer orgId={ws.id} orgSlug={ws.slug} categories={categories} categoryId={categoryId} offeringId={offeringId} vendor={vendor} fields={fields} />

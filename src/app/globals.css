@@ -13,14 +13,16 @@
   --color-wine: #76243d;          /* burgundy — offers, highlights, secondary buttons (10:1 on white) */
   --color-wine-deep: #5c1b30;
   --color-wine-tint: #f5e7ea;
-  --color-cream: #f4ede5;         /* warm surface for the customer app: banners, tiles, sections */
-  --color-cream-deep: #eae0d4;
+  --color-cream: #f8f4ee;         /* very light cream — secondary areas only (tiles, image backdrops, quiet sections). Brand cream #f4ede5 → cream-brand */
+  --color-cream-deep: #f0e9df;
+  --color-cream-brand: #f4ede5;
   --color-paper: #ffffff;         /* page + text on dark */
   --color-sheet: #ffffff;         /* raised surfaces */
   --color-canvas: #f6f6f8;        /* business systems: cool, quiet background */
   --color-ink: #222222;           /* soft black text (15.9:1 on white, 13.7:1 on cream) */
-  --color-ink-soft: #5f5751;      /* secondary text, warm grey (6.6:1 white, 6.1:1 cream) */
-  --color-line: #e6dfd6;          /* hairlines, input borders */
+  --color-ink-soft: #625c57;      /* secondary text, warm grey (6.4:1 on white) */
+  --color-line: #ebe7e2;          /* hairlines, input borders */
+  --color-mist: #f6f5f3;          /* neutral fill for fields and quiet chips */
   --color-ok: #17724a;
   --color-warn: #8a5a00;
   --color-bad: #b3261e;
@@ -31,7 +33,7 @@
   --radius-field: 12px;
   --radius-panel: 20px;
 
-  --shadow-card: 0 1px 2px rgb(34 34 34 / 0.05), 0 10px 28px -14px rgb(34 34 34 / 0.22);
+  --shadow-card: 0 1px 2px rgb(34 34 34 / 0.04), 0 8px 24px -16px rgb(34 34 34 / 0.16);
   --shadow-float: 0 2px 6px rgb(34 34 34 / 0.08), 0 18px 40px -16px rgb(34 34 34 / 0.35);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -73,7 +75,7 @@
 
 /* Display type: the heavy, tight setting used only for page-defining headlines */
 @utility display {
-  font-weight: 900;
+  font-weight: 800;
   line-height: 0.98;
   letter-spacing: -0.025em;
 }

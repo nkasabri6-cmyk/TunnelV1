@@ -34,7 +34,7 @@ export default async function MyQuotes({ params }: { params: Promise<{ locale: L
       <main id="main" className="mx-auto max-w-3xl px-5 pt-6 pb-24 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-[clamp(1.8rem,5vw,2.4rem)] font-black leading-tight">{t("title")}</h1>
+            <h1 className="text-[clamp(1.8rem,5vw,2.4rem)] font-extrabold leading-tight tracking-[-0.01em]">{t("title")}</h1>
             <p className="mt-1 text-ink-soft">{t("intro")}</p>
           </div>
           <Link href="/request" className={buttonClass("primary")}>{t("new")}</Link>
@@ -54,7 +54,7 @@ export default async function MyQuotes({ params }: { params: Promise<{ locale: L
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-bold">{r.title}</span>
                       <span className="block truncate text-sm text-ink-soft">{c ? localName(c.c, locale) : ""} · {format.dateTime(new Date(r.created_at), { dateStyle: "medium" })}</span>
-                      <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${r.status === "open" ? (n ? "bg-wine text-paper" : "bg-cream text-ink") : "bg-canvas text-ink-soft"}`}>
+                      <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${r.status === "open" ? (n ? "bg-tunnel-tint text-tunnel" : "bg-cream text-ink") : "bg-canvas text-ink-soft"}`}>
                         {r.status === "open" ? t("offers", { count: n }) : t(`st_${r.status}`)}
                       </span>
                     </span>

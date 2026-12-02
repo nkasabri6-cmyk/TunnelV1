@@ -43,7 +43,7 @@ export function Configurator({
   const err = (k: string) => errs.includes(k);
   const chip = (active: boolean) =>
     `inline-flex min-h-10 items-center rounded-[var(--radius-chip)] border px-4 text-[0.95rem] transition-colors ${
-      active ? "border-tunnel bg-tunnel text-paper" : "border-line bg-sheet hover:border-tunnel/60"}`;
+      active ? "border-ink bg-ink text-paper" : "border-line bg-paper hover:border-ink"}`;
 
   if (p.mode === "quote") {
     return <div className="grid gap-3">{children?.(sel, false)}</div>;
@@ -138,24 +138,24 @@ export function Configurator({
       })}
 
       {/* price */}
-      <div className="grid gap-1 rounded-[var(--radius-panel)] bg-tunnel p-5 text-paper" aria-live="polite">
+      <div className="grid gap-1 rounded-[16px] bg-cream p-4 text-ink" aria-live="polite">
         {result.ok ? (
           <>
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-sm text-paper/80">{vatExempt ? t("totalExempt") : t("totalBeforeVat")}</span>
-              <span className="text-3xl font-black" dir="ltr">{shekel(result.total, locale)}</span>
+              <span className="text-sm text-ink-soft">{vatExempt ? t("totalExempt") : t("totalBeforeVat")}</span>
+              <span className="text-3xl font-extrabold" dir="ltr">{shekel(result.total, locale)}</span>
             </div>
             {!vatExempt && (
-              <div className="flex justify-between text-sm text-paper/80">
+              <div className="flex justify-between text-sm text-ink-soft">
                 <span>{t("withVat")}</span><span dir="ltr">{shekel(withVat(result.total, false), locale)}</span>
               </div>
             )}
-            <div className="flex justify-between text-sm text-paper/80">
+            <div className="flex justify-between text-sm text-ink-soft">
               <span>{t("leadTime")}</span><span>{t("days", { count: result.lead_days })}</span>
             </div>
           </>
         ) : (
-          <p className="text-paper/90">{t("fixToPrice")}</p>
+          <p className="text-ink-soft">{t("fixToPrice")}</p>
         )}
       </div>
       {children?.(sel, result.ok)}

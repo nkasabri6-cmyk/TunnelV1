@@ -36,13 +36,13 @@ export default async function MyOrders({ params, searchParams }: { params: Promi
   const logo = new Map(((pages ?? []) as { org_id: string; logo_path: string | null }[]).map((p) => [p.org_id, mediaUrl(p.logo_path)]));
   const tab = (await searchParams).tab === "past" ? "past" : "active";
   const shown = rows.filter((r) => (tab === "active") === ACTIVE.includes(r.status));
-  const tabCls = (on: boolean) => `inline-flex h-10 items-center rounded-full px-5 font-bold ${on ? "bg-ink text-paper" : "bg-cream hover:bg-cream-deep"}`;
+  const tabCls = (on: boolean) => `inline-flex h-10 items-center rounded-full px-5 font-bold ${on ? "bg-ink text-paper" : "bg-paper ring-1 ring-line hover:ring-ink"}`;
 
   return (
     <>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-3xl px-5 pt-6 pb-24 sm:px-8 sm:pt-10">
-        <h1 className="display text-[clamp(2rem,6vw,3rem)]">{t("myOrders")}</h1>
+        <h1 className="text-[clamp(1.8rem,5vw,2.4rem)] font-extrabold leading-tight tracking-[-0.01em]">{t("myOrders")}</h1>
         <nav className="mt-5 flex gap-2" aria-label={t("myOrders")}>
           <Link href="/orders" className={tabCls(tab === "active")} aria-current={tab === "active" ? "page" : undefined}>{t("active")}</Link>
           <Link href="/orders?tab=past" className={tabCls(tab === "past")} aria-current={tab === "past" ? "page" : undefined}>{t("past")}</Link>

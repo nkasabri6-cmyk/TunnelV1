@@ -43,7 +43,7 @@ export function BriefForm({ fields, value, onChange, errors = [] }: {
                       if (f.type === "select") set(f.key, isOn(c.value) && !f.required ? undefined : c.value);
                       else { const arr = Array.isArray(cur) ? cur : []; set(f.key, isOn(c.value) ? arr.filter((x) => x !== c.value) : [...arr, c.value]); }
                     }}
-                    className={`inline-flex min-h-10 items-center rounded-[var(--radius-chip)] border px-4 transition-colors ${isOn(c.value) ? "border-tunnel bg-tunnel text-paper" : "border-line bg-sheet hover:border-tunnel/60"}`}>
+                    className={`inline-flex min-h-10 items-center rounded-[var(--radius-chip)] border px-4 transition-colors ${isOn(c.value) ? "border-ink bg-ink text-paper" : "border-line bg-paper hover:border-ink"}`}>
                     {pick(c.label, locale)}
                   </button>
                 ))}

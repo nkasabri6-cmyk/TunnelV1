@@ -88,12 +88,12 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
 
         <div className="mt-6 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
           <aside className="hidden lg:block">
-            <div className="sticky top-24 rounded-[20px] bg-cream p-5">{filters}</div>
+            <div className="sticky top-24 rounded-[20px] p-5 ring-1 ring-line">{filters}</div>
           </aside>
           <div className="min-w-0">
-            <details className="mb-5 rounded-[18px] bg-cream lg:hidden" open={false}>
+            <details className="mb-5 rounded-[18px] ring-1 ring-line lg:hidden" open={false}>
               <summary className="flex h-12 cursor-pointer list-none items-center justify-between px-4 font-bold">
-                {t("filters")}{nFilters > 0 && <span className="rounded-full bg-tunnel px-2.5 py-0.5 text-sm text-paper">{nFilters}</span>}
+                {t("filters")}{nFilters > 0 && <span className="rounded-full bg-ink px-2.5 py-0.5 text-sm text-paper">{nFilters}</span>}
               </summary>
               <div className="px-4 pb-4">{filters}</div>
             </details>
@@ -142,12 +142,12 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
             )}
 
             {res && res.total === 0 && res.vendors.length === 0 && res.works.length === 0 && (
-              <section className="mt-8 rounded-[24px] bg-wine p-6 text-paper sm:p-8">
-                <h2 className="text-2xl font-black">{t("nothingTitle")}</h2>
-                <p className="mt-2 max-w-[56ch] text-paper/85">{t("nothingBody")}</p>
+              <section className="mt-8 rounded-[20px] bg-cream p-6 sm:p-8">
+                <h2 className="text-2xl font-bold">{t("nothingTitle")}</h2>
+                <p className="mt-2 max-w-[56ch] text-ink-soft">{t("nothingBody")}</p>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  <Link href="/request" className={buttonClass("inverse")}>{t("requestQuote")}</Link>
-                  {nFilters > 0 && <Link href={f.q ? `/search?q=${encodeURIComponent(f.q)}` : "/search"} className="inline-flex h-12 items-center rounded-full px-5 font-semibold text-paper ring-1 ring-paper/40 hover:bg-paper/10">{t("clear")}</Link>}
+                  <Link href="/request" className={buttonClass("primary")}>{t("requestQuote")}</Link>
+                  {nFilters > 0 && <Link href={f.q ? `/search?q=${encodeURIComponent(f.q)}` : "/search"} className={buttonClass("quiet")}>{t("clear")}</Link>}
                 </div>
               </section>
             )}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { ShareButton } from "@/components/store/share-button";
 import type { Locale } from "@/i18n/routing";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
@@ -72,34 +73,37 @@ export default async function VendorPage({ params }: P) {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logo} alt="" className="-mt-10 size-20 rounded-[22px] shadow-[var(--shadow-card)] ring-4 ring-paper sm:-mt-12 sm:size-24" />
             )}
-            <h1 className={`display text-[clamp(2rem,6vw,3.4rem)] text-ink ${logo ? "mt-3" : "mt-6"}`}>{v.name}</h1>
+            <h1 className={`text-[clamp(1.9rem,5vw,2.8rem)] font-extrabold leading-tight tracking-[-0.01em] ${logo ? "mt-3" : "mt-6"}`}>{v.name}</h1>
             {v.page?.tagline && <p className="mt-1.5 text-lg text-ink-soft">{v.page.tagline}</p>}
-            <ul className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+            <ul className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.95rem]">
               {score && Number(score.count) > 0 && (
-                <li><a href="#reviews" className="inline-flex h-8 items-center gap-1 rounded-full bg-cream px-3 font-bold"><IconStar className="size-4 text-wine" />{Number(score.avg).toFixed(1)}
+                <li><a href="#reviews" className="inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline"><IconStar className="size-4" />{Number(score.avg).toFixed(1)}
                   <span className="font-normal text-ink-soft">({ts("reviewsCount", { count: Number(score.count) })})</span></a></li>
               )}
-              <li className="inline-flex h-8 items-center rounded-full bg-cream px-3 font-semibold">{types}</li>
-              {(v.page?.service_areas?.length ?? 0) > 0 && <li className="inline-flex h-8 items-center gap-1 rounded-full bg-cream px-3"><IconPin className="size-4" />{v.page!.service_areas.join(" · ")}</li>}
-              <li><a href="#contact" className="inline-flex h-8 items-center gap-1 rounded-full bg-tunnel-tint px-3 font-bold text-tunnel"><IconChat className="size-4" />{ta("message")}</a></li>
+              <li className="text-ink-soft">{types}</li>
+              {(v.page?.service_areas?.length ?? 0) > 0 && <li className="inline-flex items-center gap-1 text-ink-soft"><IconPin className="size-4" />{v.page!.service_areas.join(" · ")}</li>}
             </ul>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <a href="#contact" className="inline-flex h-9 items-center gap-1.5 rounded-full bg-paper px-3.5 text-sm font-semibold ring-1 ring-line hover:ring-ink"><IconChat className="size-4" />{ta("message")}</a>
+              <ShareButton title={v.name} />
+            </div>
           </div>
           <nav aria-label={v.name} className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-30 mt-5 border-b border-line bg-paper/95 px-5 backdrop-blur sm:top-[72px] sm:px-2">
             <ul className="flex gap-1 overflow-x-auto">
-              {sections.map(([id, label]) => <li key={id}><a href={`#${id}`} className="inline-flex h-12 items-center whitespace-nowrap border-b-[3px] border-transparent px-3 font-semibold text-ink-soft hover:border-tunnel hover:text-ink">{label}</a></li>)}
+              {sections.map(([id, label]) => <li key={id}><a href={`#${id}`} className="inline-flex h-12 items-center whitespace-nowrap border-b-[3px] border-transparent px-3 font-semibold text-ink-soft hover:border-ink hover:text-ink">{label}</a></li>)}
             </ul>
           </nav>
         </header>
 
         <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
           <section id="products" aria-labelledby="products-h" className="scroll-mt-36 pt-8">
-            <h2 id="products-h" className="mb-5 text-2xl font-extrabold">{ta("products")}</h2>
+            <h2 id="products-h" className="mb-5 text-[1.35rem] font-bold sm:text-2xl">{ta("products")}</h2>
             {items.length ? <ProductGrid items={items} locale={locale} showVendor={false} /> : <p className="text-ink-soft">{t("noOfferings")}</p>}
           </section>
 
           {work.length > 0 && (
             <section id="work" aria-labelledby="work" className="scroll-mt-36 pt-14">
-              <h2 className="text-2xl font-extrabold">{tp("title")}</h2>
+              <h2 className="text-[1.35rem] font-bold sm:text-2xl">{tp("title")}</h2>
               <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
                 {work.map((w) => (
                   <li key={w.id}>
@@ -118,11 +122,11 @@ export default async function VendorPage({ params }: P) {
           )}
 
           <section id="reviews" aria-labelledby="reviews-h" className="scroll-mt-36 pt-14">
-            <h2 id="reviews-h" className="text-2xl font-extrabold">{ts("reviews")}</h2>
+            <h2 id="reviews-h" className="text-[1.35rem] font-bold sm:text-2xl">{ts("reviews")}</h2>
             {reviews.length === 0 ? <p className="mt-3 text-ink-soft">{ts("noReviews")}</p> : (
               <ul className="mt-5 grid gap-4 md:grid-cols-2">
                 {reviews.map((r) => (
-                  <li key={r.id} className="rounded-[20px] bg-cream p-5">
+                  <li key={r.id} className="border-t border-line pt-4">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <Stars value={r.rating} label={ts("stars", { n: r.rating })} size="text-lg" />
                       <span className="text-sm text-ink-soft">{format.dateTime(new Date(r.created_at), { dateStyle: "medium" })} · {ts("verified")}</span>
@@ -137,12 +141,12 @@ export default async function VendorPage({ params }: P) {
 
           <div className="grid gap-10 pt-14 lg:grid-cols-[1fr_26rem]">
             <section id="about" aria-labelledby="about-h" className="scroll-mt-36">
-              <h2 id="about-h" className="text-2xl font-extrabold">{ta("about")}</h2>
+              <h2 id="about-h" className="text-[1.35rem] font-bold sm:text-2xl">{ta("about")}</h2>
               {v.page?.about && <p className="mt-3 max-w-[62ch] whitespace-pre-line text-ink-soft">{v.page.about}</p>}
               {v.page?.website && (<a href={v.page.website} rel="noopener noreferrer nofollow" target="_blank" className="mt-3 inline-block font-semibold text-tunnel underline underline-offset-4" dir="ltr">{v.page.website.replace(/^https?:\/\//, "")}</a>)}
               <p className="mt-4 text-sm text-ink-soft">{v.vat_exempt ? t("exemptNote") : t("vatNote")}</p>
             </section>
-            <section id="contact" aria-labelledby="contact-h" className="scroll-mt-36 rounded-[24px] bg-cream p-5 sm:p-6">
+            <section id="contact" aria-labelledby="contact-h" className="scroll-mt-36 rounded-[20px] p-5 ring-1 ring-line sm:p-6">
               <h2 id="contact-h" className="text-lg font-bold">{ts("contactTitle", { name: v.name })}</h2>
               <div className="mt-3">
                 {!user ? <Link href={`/login?next=${encodeURIComponent(`/v/${v.slug}`)}`} className={buttonClass("primary")}>{ts("contactLogin")}</Link>

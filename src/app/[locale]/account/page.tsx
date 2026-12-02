@@ -11,7 +11,7 @@ import { categoryArt } from "@/lib/media";
 import { getMyWorkspaces, getProfile, isStaff } from "@/lib/session";
 
 export const metadata: Metadata = { robots: { index: false } };
-const row = "flex min-h-14 items-center gap-3 px-4 font-semibold hover:bg-cream";
+const row = "flex min-h-14 items-center gap-3 px-4 font-semibold hover:bg-mist";
 
 export default async function Account({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
@@ -41,7 +41,7 @@ export default async function Account({ params }: { params: Promise<{ locale: Lo
       <SiteHeader />
       <main id="main" className="mx-auto max-w-xl px-5 pt-6 pb-24 sm:pt-10">
         <div className="flex items-center gap-4">
-          <span aria-hidden className="grid size-16 place-items-center rounded-full bg-tunnel text-2xl font-black text-paper">{(profile.full_name ?? profile.email)[0]}</span>
+          <span aria-hidden className="grid size-16 place-items-center rounded-full bg-mist text-2xl font-bold">{(profile.full_name ?? profile.email)[0]}</span>
           <div className="min-w-0">
             <h1 className="truncate text-2xl font-extrabold">{profile.full_name ?? t("accountTitle")}</h1>
             <p className="truncate text-sm text-ink-soft" dir="ltr">{profile.email}</p>
@@ -49,25 +49,25 @@ export default async function Account({ params }: { params: Promise<{ locale: Lo
         </div>
 
         <ul className="mt-6 divide-y divide-line overflow-hidden rounded-[20px] bg-paper ring-1 ring-line">
-          <li><Link href="/orders" className={row}><IconReceipt className="size-5 text-tunnel" />{t("myOrders")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
-          <li><Link href="/quotes" className={row}><IconReceipt className="size-5 text-tunnel" />{tq("title")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
-          <li><Link href="/messages" className={row}><IconChat className="size-5 text-tunnel" />{t("myMessages")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
-          <li><Link href="/favorites" className={row}><IconHeart className="size-5 text-tunnel" />{t("favoritesTitle")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
-          {support && <li><Link href={`/app/${support.slug}/support`} className={row}><IconUser className="size-5 text-tunnel" />{t("mySupport")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>}
+          <li><Link href="/orders" className={row}><IconReceipt className="size-5" />{t("myOrders")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
+          <li><Link href="/quotes" className={row}><IconReceipt className="size-5" />{tq("title")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
+          <li><Link href="/messages" className={row}><IconChat className="size-5" />{t("myMessages")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
+          <li><Link href="/favorites" className={row}><IconHeart className="size-5" />{t("favoritesTitle")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
+          {support && <li><Link href={`/app/${support.slug}/support`} className={row}><IconUser className="size-5" />{t("mySupport")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>}
         </ul>
 
         {(business.length > 0 || isStaff(profile)) && (
           <ul className="mt-5 grid gap-3">
             {business.map((w) => (
               <li key={w.id}>
-                <Link href={`/app/${w.slug}`} className="flex items-center gap-3 rounded-[20px] bg-ink p-4 text-paper hover:bg-ink/90">
+                <Link href={`/app/${w.slug}`} className="flex items-center gap-3 rounded-[20px] p-4 ring-1 ring-line hover:ring-ink">
                   <IconGrid className="size-6 shrink-0" />
-                  <span className="min-w-0"><span className="block font-bold">{t("businessCenter")} · {w.name}</span><span className="block text-sm text-paper/75">{t("businessCenterHint")}</span></span>
+                  <span className="min-w-0"><span className="block font-bold">{t("businessCenter")} · {w.name}</span><span className="block text-sm text-ink-soft">{t("businessCenterHint")}</span></span>
                   <IconChevron className="ms-auto size-4 shrink-0" />
                 </Link>
               </li>
             ))}
-            {isStaff(profile) && <li><Link href="/admin" className="flex items-center gap-3 rounded-[20px] bg-wine p-4 font-bold text-paper">{t("adminLink")}<IconChevron className="ms-auto size-4" /></Link></li>}
+            {isStaff(profile) && <li><Link href="/admin" className="flex items-center gap-3 rounded-[20px] p-4 font-bold ring-1 ring-line hover:ring-ink">{t("adminLink")}<IconChevron className="ms-auto size-4" /></Link></li>}
           </ul>
         )}
 

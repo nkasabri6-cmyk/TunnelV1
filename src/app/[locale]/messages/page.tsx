@@ -18,7 +18,7 @@ export default async function CustomerMessages({ params }: { params: Promise<{ l
     <>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-3xl px-5 pt-6 pb-24 sm:px-8 sm:pt-10">
-        <h1 className="display text-[clamp(2rem,6vw,3rem)]">{t("myMessages")}</h1>
+        <h1 className="text-[clamp(1.8rem,5vw,2.4rem)] font-extrabold leading-tight tracking-[-0.01em]">{t("myMessages")}</h1>
         {ws.map((w) => (
           <section key={w.id} className="mt-6">
             {ws.length > 1 && <h2 className="mb-2 text-sm font-semibold text-ink-soft">{w.name}</h2>}

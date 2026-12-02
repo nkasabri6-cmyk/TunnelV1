@@ -33,8 +33,8 @@ def shot(page, name):
 
 
 def signup(page, name, email):
-    page.goto(f"{BASE}/en/signup")
-    page.get_by_label("Full name", exact=True).fill(name)
+    page.goto(f"{BASE}/en/signup?as=customer")
+    page.get_by_label("Full name", exact=True).fill(name); page.get_by_label("Phone", exact=True).fill("050-123-4567"); page.locator("input[name=terms]").check()
     page.get_by_label("Email", exact=True).fill(email)
     page.get_by_label("Password", exact=True).fill("Tunnel-e2e-pass-1")
     page.get_by_role("button", name="Create account").click()

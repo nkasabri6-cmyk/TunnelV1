@@ -26,7 +26,7 @@ export default async function Favorites({ params }: { params: Promise<{ locale: 
     <>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-[1240px] px-5 pt-6 pb-24 sm:px-8 sm:pt-10">
-        <h1 className="display text-[clamp(2rem,6vw,3rem)]">{t("favoritesTitle")}</h1>
+        <h1 className="text-[clamp(1.8rem,5vw,2.4rem)] font-extrabold leading-tight tracking-[-0.01em]">{t("favoritesTitle")}</h1>
         {cards.length === 0 ? (
           <div className="mt-8 grid max-w-xl justify-items-center gap-4 rounded-[24px] bg-cream p-8 text-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}

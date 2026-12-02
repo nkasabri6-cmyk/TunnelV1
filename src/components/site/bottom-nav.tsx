@@ -23,7 +23,7 @@ export function BottomNav({ badge }: { badge?: number }) {
               className={`relative flex h-full flex-col items-center justify-center gap-0.5 text-[0.72rem] font-semibold ${on ? "text-tunnel" : "text-ink-soft"}`}>
               <Icon className="size-6" filled={on} />
               {label}
-              {!!b && <span className="absolute top-1.5 start-1/2 ms-2 grid h-5 min-w-5 place-items-center rounded-full bg-wine px-1 text-[0.68rem] font-bold text-paper">{b}</span>}
+              {!!b && <span className="absolute top-1.5 start-1/2 ms-2 grid h-5 min-w-5 place-items-center rounded-full bg-tunnel px-1 text-[0.68rem] font-bold text-paper">{b}</span>}
             </Link>
           </li>
         ))}
