@@ -627,12 +627,12 @@
   "id": "X25",
   "title": "TUNNEL Demo Center",
   "counts": {
-   "done": 0,
+   "done": 4,
    "built": 0,
-   "partial": 0,
+   "partial": 1,
    "db": 0,
    "external": 0,
-   "missing": 5
+   "missing": 0
   },
   "total": 5
  },
@@ -640,12 +640,12 @@
   "id": "X26",
   "title": "נתוני דמו",
   "counts": {
-   "done": 0,
+   "done": 2,
    "built": 0,
-   "partial": 0,
+   "partial": 3,
    "db": 0,
    "external": 0,
-   "missing": 5
+   "missing": 0
   },
   "total": 5
  },
@@ -653,12 +653,12 @@
   "id": "X27",
   "title": "הפרדה בין DEMO ל-Production",
   "counts": {
-   "done": 0,
-   "built": 0,
+   "done": 16,
+   "built": 1,
    "partial": 0,
    "db": 0,
    "external": 0,
-   "missing": 17
+   "missing": 0
   },
   "total": 17
  },
@@ -731,12 +731,12 @@
   "id": "X33",
   "title": "סדר עבודה",
   "counts": {
-   "done": 4,
+   "done": 5,
    "built": 0,
-   "partial": 0,
+   "partial": 1,
    "db": 0,
    "external": 0,
-   "missing": 2
+   "missing": 0
   },
   "total": 6
  },

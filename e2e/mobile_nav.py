@@ -21,7 +21,9 @@ with sync_playwright() as p:
     b = p.webkit.launch() if os.environ.get("ENGINE") == "webkit" else p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
     pg = (b.new_context(**{**p.devices["iPhone 13"], "viewport": {"width": 375, "height": 812}}) if os.environ.get("ENGINE") == "webkit"
           else b.new_context(viewport={"width": 375, "height": 812}, device_scale_factor=3, is_mobile=True, has_touch=True)).new_page()
-    errors = []; pg.on("pageerror", lambda e: errors.append(str(e)))
+    # WebKit reports same-origin RSC prefetches cancelled by a navigation as "access control" errors; that's not an app error
+    noise = re.compile(r"\?_rsc=\S* due to access control checks")
+    errors = []; pg.on("pageerror", lambda e: None if noise.search(str(e)) else errors.append(str(e)))
 
     pg.goto(f"{BASE}/en", wait_until="networkidle"); no_hscroll(pg, "home")
     ok(pg.get_by_role("link", name="Sell on TUNNEL").count() == 0 or not pg.get_by_role("link", name="Sell on TUNNEL").first.is_visible(), "desktop links hidden on phone")
