@@ -8,3 +8,9 @@ export const hasPromotions = cache(async () => {
   const { error } = await supabase.from("promotions").select("id").limit(1);
   return !error;
 });
+
+export const hasBooking = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("booking_blocks").select("id").limit(1);
+  return !error;
+});

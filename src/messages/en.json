@@ -686,7 +686,10 @@
     "err_generic": "Something went wrong. Try again.",
     "specQuantity": "Quantity",
     "specSize": "Size",
-    "specYes": "Yes"
+    "specYes": "Yes",
+    "specDate": "Date",
+    "err_dateTaken": "That date was just taken. Choose another day.",
+    "err_chooseDate": "Choose a date."
   },
   "biz": {
     "noAccess": "Your role doesn't have access to this screen. Ask the workspace owner to update it.",
@@ -1505,5 +1508,30 @@
     "onProduct": "Deal: {title}",
     "discount": "Discount",
     "dealsRail": "Deals right now"
+  },
+  "booking": {
+    "title": "Booking by date",
+    "intro": "Customers pick a free day. Full days close, and checkout checks again so there are no double bookings.",
+    "enable": "Customers choose a date",
+    "capacity": "Bookings per day",
+    "notice": "Notice (days)",
+    "horizon": "Bookable up to (days ahead)",
+    "workdays": "Working days",
+    "save": "Save",
+    "saved": "Saved",
+    "err_validation": "Check the details.",
+    "blocked": "Blocked days",
+    "noBlocks": "No blocked days.",
+    "day": "Day",
+    "reason": "Reason (optional)",
+    "onlyThis": "This product only",
+    "block": "Block",
+    "unblock": "Unblock",
+    "chooseDate": "Choose a date",
+    "loading": "Loading availability",
+    "freeDays": "{count, plural, one {1 free day} other {# free days}} in the coming weeks",
+    "noneFree": "No free days soon — request a quote for another date.",
+    "unavailable": "unavailable",
+    "chosen": "Chosen: {date}"
   }
 }

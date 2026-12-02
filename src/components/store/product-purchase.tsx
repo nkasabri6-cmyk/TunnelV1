@@ -7,6 +7,7 @@ import { BriefForm, briefErrors, type BriefAnswers, type BriefField } from "@/co
 import { Button, buttonClass } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { addToCart } from "@/lib/actions/orders";
+import { DatePicker } from "@/components/booking/date-picker";
 import type { OfferingConfig } from "@/lib/domain/pricing";
 
 export function ProductPurchase({
@@ -21,6 +22,8 @@ export function ProductPurchase({
   const [showErrors, setShowErrors] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const booking = !!config.booking?.enabled;
+  const [day, setDay] = useState<string | null>(null);
   const errs = briefErrors(briefFields, brief);
   const rfqHref = `/request?offering=${offeringId}&vendor=${vendorId}&category=${categoryId}`;
 
@@ -37,6 +40,7 @@ export function ProductPurchase({
     <Configurator config={config} leadDays={leadDays} vatExempt={vatExempt}>
       {(sel, ok) => (
         <div className="grid gap-5">
+          {booking && <DatePicker offeringId={offeringId} value={day} onChange={setDay} />}
           {ordersOpen && briefFields.length > 0 && (
             <details className="group rounded-[var(--radius-field)] border border-line bg-paper/60 p-4" open={showErrors && errs.length > 0}>
               <summary className="cursor-pointer font-bold">{to("briefTitle")} {errs.length > 0 && <span className="ms-2 text-sm font-normal text-ink-soft">{to("briefRequired", { count: errs.length })}</span>}</summary>
@@ -46,10 +50,10 @@ export function ProductPurchase({
           {msg && <Notice tone={msg.tone}>{msg.text} {msg.tone === "ok" && <Link href="/cart" className="font-semibold underline">{to("goToCart")}</Link>}</Notice>}
           {ordersOpen ? (
             loggedIn ? (
-              <Button disabled={!ok || pending} onClick={() => {
+              <Button disabled={!ok || pending || (booking && !day)} onClick={() => {
                 if (errs.length) { setShowErrors(true); return; }
                 start(async () => {
-                  const r = await addToCart({ offeringId, selection: sel, brief });
+                  const r = await addToCart({ offeringId, selection: booking && day ? { ...sel, date: day } : sel, brief });
                   setMsg(r?.ok ? { tone: "ok", text: to("added") } : { tone: "bad", text: to(`err_${r?.error ?? "generic"}`) });
                 });
               }}>{to("addToCart")}</Button>

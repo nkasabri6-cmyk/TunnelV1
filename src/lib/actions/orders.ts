@@ -17,7 +17,7 @@ function orderError(message: string | undefined): string {
     ["address required", "addressRequired"], ["own workspace", "ownWorkspace"], ["fulfillment not offered", "fulfillmentNotOffered"],
     ["no longer available", "unavailable"], ["vendor unavailable", "unavailable"], ["quote expired", "expired"],
     ["note is required", "noteRequired"], ["transition not allowed", "notAllowed"], ["cannot quote", "cannotQuote"],
-    ["date in the past", "pastDate"], ["cart is empty", "emptyCart"], ["forbidden", "forbidden"],
+    ["date in the past", "pastDate"], ["date unavailable", "dateTaken"], ["choose a date", "chooseDate"], ["cart is empty", "emptyCart"], ["forbidden", "forbidden"],
   ] as const) if (m.includes(needle)) return key;
   return "generic";
 }
@@ -29,6 +29,7 @@ async function db() {
 
 const selection = z.object({
   quantity: z.number().int().positive().optional(), width: z.number().positive().optional(), height: z.number().positive().optional(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   options: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
 });
 const brief = z.record(z.string(), z.union([z.string().max(4000), z.number(), z.array(z.string().max(80)).max(20)]));

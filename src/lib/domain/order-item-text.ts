@@ -10,11 +10,14 @@ const pick = (l: L10n | undefined, locale: Locale) => (l ? l[locale] || l.he || 
 
 /** Turns a stored selection into readable "label: value" pairs using the snapshot taken when the order was placed. */
 export function describeSelection(
-  selection: { quantity?: number; width?: number; height?: number; options?: Record<string, unknown> },
-  spec: SpecSnapshot, locale: Locale, words: { quantity: string; size: string; yes: string },
+  selection: { quantity?: number; width?: number; height?: number; date?: string; options?: Record<string, unknown> },
+  spec: SpecSnapshot, locale: Locale, words: { quantity: string; size: string; yes: string; date?: string },
 ): { label: string; value: string }[] {
   const out: { label: string; value: string }[] = [];
   const nf = new Intl.NumberFormat(locale === "ar" ? "ar-IL-u-nu-latn" : locale);
+  if (selection.date && /^\d{4}-\d{2}-\d{2}$/.test(selection.date)) {
+    out.push({ label: words.date ?? "📅", value: new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${selection.date}T00:00:00Z`)) });
+  }
   if (selection.quantity !== undefined) out.push({ label: words.quantity, value: nf.format(selection.quantity) });
   if (selection.width !== undefined) out.push({ label: words.size, value: `${nf.format(selection.width)}${selection.height !== undefined ? ` × ${nf.format(selection.height)}` : ""} cm` });
   for (const [key, raw] of Object.entries(selection.options ?? {})) {

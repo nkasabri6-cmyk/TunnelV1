@@ -58,6 +58,12 @@ export const offeringConfigSchema = z.object({
     min_total: z.number().int().min(0).default(0),
   }),
   options: z.array(option).max(30).default([]),
+  /** Booking by date (photo shoots, events, outdoor sites): how many bookings per day, notice, horizon and working weekdays (0 = Sunday). */
+  booking: z.object({
+    enabled: z.boolean().default(false), capacity: z.number().int().min(1).max(50).default(1),
+    min_notice_days: z.number().int().min(0).max(60).default(1), horizon_days: z.number().int().min(7).max(365).default(90),
+    weekdays: z.array(z.number().int().min(0).max(6)).max(7).default([0, 1, 2, 3, 4, 5]),
+  }).optional(),
   rules: z.array(z.object({
     when: z.record(z.string(), z.union([z.string(), z.boolean(), z.number()])),
     forbid: z.record(z.string(), z.array(z.union([z.string(), z.boolean(), z.number()]))),
@@ -65,7 +71,7 @@ export const offeringConfigSchema = z.object({
 });
 
 export type OfferingConfig = z.infer<typeof offeringConfigSchema>;
-export type Selections = { quantity?: number; width?: number; height?: number; options?: Record<string, string | boolean | number> };
+export type Selections = { quantity?: number; width?: number; height?: number; date?: string; options?: Record<string, string | boolean | number> };
 
 export type PriceLine = { key: string; amount: number };
 export type PriceResult =

@@ -102,6 +102,15 @@ begin
   return new;
 end; $$;
 
+-- a brief that satisfies a category's required fields (demo orders through the real checkout)
+create or replace function demo.auto_brief(p_cat text, p_note text default null) returns jsonb language sql stable as $$
+  select coalesce(jsonb_object_agg(fl->>'key', case fl->>'type'
+      when 'number' then '2'::jsonb when 'date' then to_jsonb((current_date + 14)::text)
+      when 'multiselect' then jsonb_build_array(fl->'choices'->0->>'value') when 'select' then to_jsonb(fl->'choices'->0->>'value')
+      else to_jsonb(coalesce(p_note, 'פרטים בשיחה עם העסק')) end), '{}'::jsonb)
+  from jsonb_array_elements(public.brief_for_category(demo.cat(p_cat))->'fields') fl where (fl->>'required')::boolean;
+$$;
+
 create or replace function demo.portfolio(owner text, p_slug text, titles text[], clients text[]) returns void language plpgsql as $$
 declare i int;
 begin
@@ -138,7 +147,7 @@ declare
   bakery uuid; dana uuid; dana_studio uuid;
   pixel uuid; gala uuid; webloom uuid; brandit uuid; words uuid;
   o_ads uuid; o_gads uuid; o_eventd uuid; o_booth uuid; o_lp uuid; o_site uuid; o_mugs uuid; o_bags uuid; o_copy uuid; o_trans uuid;
-  ord10 uuid; ord11 uuid; ord12 uuid; rfq4 uuid; rfq5 uuid; q5 uuid; o_lpord uuid; wp uuid;
+  ord10 uuid; ord11 uuid; ord12 uuid; ord13 uuid; bday date; rfq4 uuid; rfq5 uuid; q5 uuid; o_lpord uuid; wp uuid;
   o_cards uuid; o_flyers uuid; o_stickers uuid; o_posters uuid; o_logo uuid; o_brand uuid; o_meta uuid; o_campaign uuid; o_signs uuid; o_install uuid;
   o_bill uuid; o_prod uuid; o_event uuid; o_comm uuid; o_edit uuid; o_pages uuid; o_collab uuid; o_review uuid; o_ugc uuid;
   ord1 uuid; ord2 uuid; ord3 uuid; ord4 uuid; ord5 uuid; ord6 uuid; ord7 uuid; ord8 uuid; ord9 uuid;
@@ -470,6 +479,15 @@ begin
     '{"measured":"yes","notes":"קמפיין חנוכה לחנות האונליין","budget":20000}', 1500000, 2500000, needed);
   perform demo.act('outdoor_owner');
   perform public.submit_quote(rfq3, outdoor, 2160000, 7, 'כביש 22 — 4 שבועות, כולל הדפסת ויניל והתקנה', 0, false, 'תקופת הקמפיין', current_date + 14);
+
+  -- ======================= booking by date (M23): photo shoot, exhibition booth, billboard site
+  update public.offerings set config = config || '{"booking":{"enabled":true,"capacity":1,"min_notice_days":2,"horizon_days":90,"weekdays":[0,1,2,3,4,5]}}' where id = o_event;
+  update public.offerings set config = config || '{"booking":{"enabled":true,"capacity":2,"min_notice_days":10,"horizon_days":180,"weekdays":[0,1,2,3,4]}}' where id = o_booth;
+  update public.offerings set config = config || '{"booking":{"enabled":true,"capacity":1,"min_notice_days":7,"horizon_days":180,"weekdays":[0,1,2,3,4,5,6]}}' where id = o_bill;
+  bday := current_date + 12; while extract(dow from bday) = 6 loop bday := bday + 1; end loop;
+  ord13 := demo.buy('customer', dana, o_event, jsonb_build_object('quantity', 1, 'date', bday::text), demo.auto_brief('event-photography', 'השקת קולקציה בחנות'), 'digital', null, null);
+  perform demo.move('photographer', ord13, '{accepted}');
+  insert into public.booking_blocks(org_id, day, note, created_by) values (photo, current_date + 5 + (case when extract(dow from current_date + 5) = 6 then 1 else 0 end), 'חופשה', demo.uid('photographer'));
 
   -- ======================= deals and coupons (M22)
   insert into public.promotions(org_id, title, kind, value, offering_ids, ends_at, created_by)

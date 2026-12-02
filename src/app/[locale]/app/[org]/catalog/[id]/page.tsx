@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { OfferingEditor } from "@/components/catalog/offering-editor";
+import { BlockDayForm, BookingSettings } from "@/components/booking/settings";
+import { unblockDay } from "@/lib/actions/booking";
+import { hasBooking } from "@/lib/data/features";
 import { buttonClass } from "@/components/ui/button";
 import { deleteOffering } from "@/lib/actions/catalog";
 import { getCategoryTree } from "@/lib/data/catalog";
@@ -24,6 +27,10 @@ export default async function EditOffering({ params }: { params: Promise<{ local
   const tree = await getCategoryTree();
   const categories = tree.flatMap((top) => top.children.map((c) => ({ id: c.id, label: `${localName(top, locale)} / ${localName(c, locale)}` })));
   const cfg = offeringConfigSchema.parse(f.config);
+  const booking = await hasBooking();
+  const { data: blocks } = booking ? await supabase.from("booking_blocks").select("id,day,note,offering_id").eq("org_id", ws.id).or(`offering_id.is.null,offering_id.eq.${f.id}`).gte("day", new Date().toISOString().slice(0, 10)).order("day") : { data: [] };
+  const tb = await getTranslations("booking");
+  const format = await getFormatter();
 
   return (
     <div className="mx-auto max-w-[1400px]">
@@ -51,6 +58,30 @@ export default async function EditOffering({ params }: { params: Promise<{ local
           shipping_fee: f.shipping_fee, translations: f.translations ?? {}, config: cfg,
         }}
       />
+      {booking && cfg.pricing.mode !== "quote" && (
+        <section aria-labelledby="booking" className="mt-10 grid gap-6 rounded-[20px] bg-paper p-5 ring-1 ring-line lg:grid-cols-2">
+          <div>
+            <h2 id="booking" className="text-xl font-extrabold">{tb("title")}</h2>
+            <p className="mt-1 text-ink-soft">{tb("intro")}</p>
+            <div className="mt-4"><BookingSettings id={f.id} initial={{ enabled: !!cfg.booking?.enabled, capacity: cfg.booking?.capacity ?? 1, min_notice_days: cfg.booking?.min_notice_days ?? 1, horizon_days: cfg.booking?.horizon_days ?? 90, weekdays: cfg.booking?.weekdays ?? [0, 1, 2, 3, 4, 5] }} /></div>
+          </div>
+          <div>
+            <h3 className="text-lg font-extrabold">{tb("blocked")}</h3>
+            {(blocks ?? []).length === 0 ? <p className="mt-2 text-ink-soft">{tb("noBlocks")}</p> : (
+              <ul className="mt-2 divide-y divide-line">
+                {(blocks ?? []).map((b) => (
+                  <li key={b.id} className="flex items-center justify-between gap-3 py-2">
+                    <span><span className="font-semibold">{format.dateTime(new Date(`${b.day}T00:00:00Z`), { dateStyle: "full", timeZone: "UTC" })}</span>
+                      {b.note && <span className="text-sm text-ink-soft"> · {b.note}</span>}{b.offering_id && <span className="text-sm text-ink-soft"> · {tb("onlyThis")}</span>}</span>
+                    <form action={unblockDay}><input type="hidden" name="id" value={b.id} /><button className={buttonClass("ghost", "sm")}>{tb("unblock")}</button></form>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-4"><BlockDayForm org={ws.id} offering={f.id} /></div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

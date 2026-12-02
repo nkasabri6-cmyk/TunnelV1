@@ -74,7 +74,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
                   <div className="flex justify-between gap-3"><span className="font-bold">{i.title}</span>{money(i.price)}</div>
                   <ul className="mt-2 flex flex-wrap gap-1.5 text-sm">
                     {describeSelection(i.selection as Parameters<typeof describeSelection>[0], (i.spec_snapshot ?? {}) as SpecSnapshot, locale,
-                      { quantity: t("specQuantity"), size: t("specSize"), yes: t("specYes") }).map((s) => (
+                      { quantity: t("specQuantity"), size: t("specSize"), yes: t("specYes"), date: t("specDate") }).map((s) => (
                       <li key={s.label} className="rounded-full bg-sheet px-2.5 py-1 ring-1 ring-line"><span className="text-ink-soft">{s.label}:</span> {s.value}</li>
                     ))}
                   </ul>

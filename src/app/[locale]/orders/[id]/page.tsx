@@ -135,7 +135,7 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
                       <p className="font-bold">{i.title}</p>
                       <p className="text-sm text-ink-soft">
                         {describeSelection(i.selection as Parameters<typeof describeSelection>[0], (i.spec_snapshot ?? {}) as SpecSnapshot, locale,
-                          { quantity: to("specQuantity"), size: to("specSize"), yes: to("specYes") }).map((s) => `${s.label}: ${s.value}`).join(" · ")}
+                          { quantity: to("specQuantity"), size: to("specSize"), yes: to("specYes"), date: to("specDate") }).map((s) => `${s.label}: ${s.value}`).join(" · ")}
                       </p>
                     </div>
                     <span className="font-bold">{money(i.price)}</span>
