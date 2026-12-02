@@ -7,3 +7,5 @@ out
 *.tsbuildinfo
 next-env.d.ts
 coverage
+.local-stack/
+.env.local.e2e

@@ -4,7 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { Wordmark } from "@/components/brand/logo";
 import { LocaleSwitcher } from "@/components/site/locale-switcher";
 import { SideNav } from "@/components/workspace/side-nav";
-import { WORKSPACE_MODULES } from "@/lib/domain/modules";
+import { WORKSPACE_MODULES, canOpen, type ModuleGroup } from "@/lib/domain/modules";
 import { getMyWorkspaces, isStaff, requireWorkspace } from "@/lib/session";
 import { signOut } from "@/lib/actions/auth";
 
@@ -18,13 +18,16 @@ export default async function WorkspaceLayout({ children, params }: { children: 
   const tm = await getTranslations("modules");
   const tr = await getTranslations("roles");
   const tn = await getTranslations("nav");
-  const items = WORKSPACE_MODULES.filter((m) => !m.requires || can(m.requires)).map((m) => ({ href: m.href, label: tm(m.key) }));
+  const open = WORKSPACE_MODULES.filter((m) => canOpen(m, can));
+  const groups = (["work", "business", "market", "admin"] as ModuleGroup[])
+    .map((g) => ({ label: tm(`group_${g}`), items: open.filter((m) => m.group === g).map((m) => ({ href: m.href, label: tm(m.key) })) }))
+    .filter((g) => g.items.length);
   const roleLabel = tr.has(ws.role_key) ? tr(ws.role_key) : ws.role_key;
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[272px_1fr]">
-      <aside className="bg-tunnel text-paper lg:sticky lg:top-0 lg:h-dvh">
-        <div className="flex h-full flex-col gap-6 p-5">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[272px_1fr] print:block">
+      <aside className="bg-tunnel text-paper print:hidden">
+        <div className="flex flex-col gap-6 p-5 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto">
           <Link href="/" aria-label="TUNNEL" className="text-paper"><Wordmark className="h-8 w-auto" /></Link>
 
           <details className="group rounded-[14px] bg-paper/10">
@@ -44,7 +47,7 @@ export default async function WorkspaceLayout({ children, params }: { children: 
             </ul>
           </details>
 
-          <nav aria-label={ws.name}><SideNav base={`/app/${ws.slug}`} items={items} /></nav>
+          <nav aria-label={ws.name}><SideNav base={`/app/${ws.slug}`} groups={groups} /></nav>
 
           <div className="mt-auto grid gap-3 border-t border-paper/15 pt-4 text-sm">
             <span className="truncate text-paper/75" dir="ltr">{profile.email}</span>
@@ -56,7 +59,7 @@ export default async function WorkspaceLayout({ children, params }: { children: 
           </div>
         </div>
       </aside>
-      <main id="main" className="min-w-0 px-5 py-8 sm:px-10 sm:py-12">{children}</main>
+      <main id="main" className="min-w-0 px-5 py-8 sm:px-10 sm:py-12 print:p-0">{children}</main>
     </div>
   );
 }

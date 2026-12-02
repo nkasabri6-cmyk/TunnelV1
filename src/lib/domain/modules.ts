@@ -4,18 +4,29 @@ import type { BusinessType } from "./validation";
  * Workspace navigation. Only modules that are actually built are listed here.
  * `requires` is a permission key enforced again by RLS on the server.
  */
-export type ModuleKey = "overview" | "orders" | "requests" | "catalog" | "team" | "sell" | "settings";
-export type WorkspaceModule = { key: ModuleKey; href: string; requires?: string; vendorOnly?: boolean };
+export type ModuleKey =
+  | "overview" | "clients" | "projects" | "tasks" | "documents" | "finance"
+  | "orders" | "requests" | "catalog" | "team" | "sell" | "settings";
+export type ModuleGroup = "work" | "business" | "market" | "admin";
+/** `requires`: any one of these permissions grants the module (RLS still decides what rows are visible). */
+export type WorkspaceModule = { key: ModuleKey; href: string; group: ModuleGroup; requires?: string[] };
 
 export const WORKSPACE_MODULES: WorkspaceModule[] = [
-  { key: "overview", href: "" },
-  { key: "orders", href: "/orders", requires: "orders.view" },
-  { key: "requests", href: "/requests", requires: "orders.view" },
-  { key: "catalog", href: "/catalog", requires: "catalog.manage" },
-  { key: "team", href: "/team", requires: "members.view" },
-  { key: "sell", href: "/sell", requires: "vendor.manage" },
-  { key: "settings", href: "/settings", requires: "org.manage" },
+  { key: "overview", href: "", group: "work" },
+  { key: "tasks", href: "/tasks", group: "work" },
+  { key: "projects", href: "/projects", group: "work", requires: ["projects.view", "projects.view_all", "projects.manage"] },
+  { key: "clients", href: "/clients", group: "business", requires: ["clients.view"] },
+  { key: "documents", href: "/documents", group: "business", requires: ["orders.view", "finance.view"] },
+  { key: "finance", href: "/finance", group: "business", requires: ["finance.view"] },
+  { key: "orders", href: "/orders", group: "market", requires: ["orders.view", "orders.purchase"] },
+  { key: "requests", href: "/requests", group: "market", requires: ["orders.view", "orders.purchase"] },
+  { key: "catalog", href: "/catalog", group: "market", requires: ["catalog.manage"] },
+  { key: "sell", href: "/sell", group: "market", requires: ["vendor.manage"] },
+  { key: "team", href: "/team", group: "admin", requires: ["members.view"] },
+  { key: "settings", href: "/settings", group: "admin", requires: ["org.manage"] },
 ];
+
+export const canOpen = (m: WorkspaceModule, can: (p: string) => boolean) => !m.requires || m.requires.some(can);
 
 /** Roadmap modules per business type (section 13 of the brief) — shown on the dashboard as planned, never as live. */
 export const PLANNED_MODULES: Record<BusinessType, string[]> = {
@@ -35,3 +46,6 @@ export const PLANNED_MODULES: Record<BusinessType, string[]> = {
   copywriting: ["briefs", "projects", "crm"],
   other: ["crm", "projects", "orders"],
 };
+
+/** Planned items that now exist as real modules (hidden from the "coming" list). */
+export const BUILT_PLANNED = ["crm", "projects", "finance", "leads", "orders", "catalog", "briefs"];

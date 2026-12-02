@@ -3,7 +3,8 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { buttonClass } from "@/components/ui/button";
 import { StatusPill } from "@/components/ui/notice";
-import { PLANNED_MODULES } from "@/lib/domain/modules";
+import { BUILT_PLANNED, PLANNED_MODULES } from "@/lib/domain/modules";
+import { shekelFmt } from "@/lib/domain/documents";
 import { requireWorkspace } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -24,7 +25,28 @@ export default async function Overview({ params }: { params: Promise<{ locale: L
       : Promise.resolve({ data: null }),
   ]);
 
-  const planned = [...new Set(ws.business_types.flatMap((b) => PLANNED_MODULES[b] ?? []))];
+  const planned = [...new Set(ws.business_types.flatMap((b) => PLANNED_MODULES[b] ?? []))].filter((m) => !BUILT_PLANNED.includes(m));
+  const tb = await getTranslations("biz");
+  const today = new Date().toISOString().slice(0, 10);
+  const monthStart = today.slice(0, 8) + "01";
+  const [myTasks, activeProjects, openQuotes, leads, month] = await Promise.all([
+    supabase.from("tasks").select("due_date").eq("org_id", ws.id).eq("assignee_id", profile.id).neq("status", "done"),
+    can("projects.view") || can("projects.view_all") || can("projects.manage")
+      ? supabase.from("projects").select("*", { count: "exact", head: true }).eq("org_id", ws.id).eq("status", "active") : Promise.resolve({ count: null }),
+    can("orders.view") ? supabase.from("biz_documents").select("total").eq("org_id", ws.id).eq("kind", "quote").eq("status", "sent") : Promise.resolve({ data: null }),
+    can("clients.view") ? supabase.from("contacts").select("*", { count: "exact", head: true }).eq("org_id", ws.id).eq("kind", "lead").eq("archived", false).in("lead_stage", ["new", "contacted", "proposal"]) : Promise.resolve({ count: null }),
+    can("finance.view") ? supabase.rpc("finance_summary", { p_org: ws.id, p_from: monthStart, p_to: today }) : Promise.resolve({ data: null }),
+  ]);
+  const overdue = (myTasks.data ?? []).filter((x) => x.due_date && x.due_date < today).length;
+  const monthRow = (month.data as { profit: number }[] | null)?.[0];
+  const base = `/app/${ws.slug}`;
+  const tiles = [
+    { href: `${base}/tasks`, label: tb("tileTasks"), value: String(myTasks.data?.length ?? 0), note: overdue ? tb("tileOverdue", { n: overdue }) : null, bad: overdue > 0 },
+    activeProjects.count != null && { href: `${base}/projects`, label: tb("tileProjects"), value: String(activeProjects.count) },
+    leads.count != null && { href: `${base}/clients?kind=lead`, label: tb("tileLeads"), value: String(leads.count) },
+    openQuotes.data && { href: `${base}/documents?kind=quote`, label: tb("tileQuotes"), value: shekelFmt(openQuotes.data.reduce((s, r) => s + r.total, 0), locale), note: tb("tileQuotesCount", { n: openQuotes.data.length }) },
+    month.data && { href: `${base}/finance`, label: tb("tileMonth"), value: shekelFmt(Number(monthRow?.profit ?? 0), locale), bad: Number(monthRow?.profit ?? 0) < 0 },
+  ].filter(Boolean) as { href: string; label: string; value: string; note?: string | null; bad?: boolean }[];
   const next =
     ws.vendor_status === "pending" ? { text: t("nextPending") } :
     ws.vendor_status === "approved" ? { text: t("nextApproved") } :
@@ -47,6 +69,20 @@ export default async function Overview({ params }: { params: Promise<{ locale: L
           <dd className="mt-2"><StatusPill status={ws.vendor_status}>{tv(ws.vendor_status)}</StatusPill></dd>
         </div>
       </dl>
+
+      <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {tiles.map((x, i) => (
+          <li key={x.href} className={i === 0 ? "sm:col-span-2 lg:col-span-1" : ""}>
+            <Link href={x.href} className={`group flex h-full flex-col justify-between gap-6 rounded-[var(--radius-panel)] p-5 transition-colors ${i === 0 ? "bg-tunnel text-paper hover:bg-tunnel-deep" : "bg-sheet ring-1 ring-line hover:ring-tunnel"}`}>
+              <span className={`font-semibold ${i === 0 ? "text-paper/75" : "text-ink-soft"}`}>{x.label}</span>
+              <span>
+                <span className={`block text-4xl font-extrabold tabular-nums ${x.bad && i !== 0 ? "text-bad" : ""}`}>{x.value}</span>
+                {x.note && <span className={`mt-1 block text-sm ${x.bad ? (i === 0 ? "font-bold text-[#ffd2cc]" : "font-bold text-bad") : i === 0 ? "text-paper/75" : "text-ink-soft"}`}>{x.note}</span>}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
 
       {next && (
         <section className="mt-10 grid gap-4 rounded-[var(--radius-panel)] bg-sheet p-7 ring-1 ring-line sm:flex sm:items-center sm:justify-between">
