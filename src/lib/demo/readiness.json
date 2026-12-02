@@ -458,12 +458,12 @@
   "id": "X3",
   "title": "TUNNEL Customer App — חוויית לקוח בסגנון Wolt",
   "counts": {
-   "done": 3,
+   "done": 12,
    "built": 0,
-   "partial": 4,
+   "partial": 5,
    "db": 0,
    "external": 0,
-   "missing": 15
+   "missing": 5
   },
   "total": 22
  },

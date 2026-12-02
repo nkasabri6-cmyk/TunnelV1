@@ -43,6 +43,10 @@
     font-size: 1rem;
     line-height: 1.6;
   }
+  /* a fieldset is min-content wide by default: a scrolling row inside one would push the page sideways */
+  fieldset {
+    min-width: 0;
+  }
   img, svg, video, canvas { max-width: 100%; }
   ::selection { background: var(--color-tunnel); color: var(--color-paper); }
   :focus-visible {

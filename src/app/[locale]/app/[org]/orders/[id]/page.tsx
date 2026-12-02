@@ -15,6 +15,7 @@ import { buttonClass } from "@/components/ui/button";
 import { ReviewForm, ReviewReplyForm } from "@/components/social/forms";
 import { Stars } from "@/components/social/stars";
 import { openOrderChat } from "@/lib/actions/social";
+import { orderAgain } from "@/lib/actions/home";
 import { createClient } from "@/lib/supabase/server";
 
 type Order = { id: string; number: string; status: OrderStatus; buyer_org_id: string; vendor_org_id: string; buyer_user_id: string; fulfillment: string;
@@ -30,7 +31,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
   const { data: o } = await supabase.from("orders").select("*").eq("id", id).maybeSingle<Order>();
   if (!o || (o.buyer_org_id !== ws.id && o.vendor_org_id !== ws.id)) notFound();
   const [{ data: items }, { data: events }, { data: names }] = await Promise.all([
-    supabase.from("order_items").select("id,title,selection,brief,price,lead_days,spec_snapshot").eq("order_id", id),
+    supabase.from("order_items").select("id,title,selection,brief,price,lead_days,spec_snapshot,offering_id").eq("order_id", id),
     supabase.from("order_events").select("id,from_status,to_status,note,created_at,actor_id").eq("order_id", id).order("created_at"),
     supabase.rpc("org_display_names", { p_ids: [o.buyer_org_id, o.vendor_org_id] }),
   ]);
@@ -45,6 +46,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
   const fileEvent = (note: string) => { const [, purpose, ...rest] = note.split(":"); return { purpose, name: rest.join(":") }; };
   const money = (a: number) => <span dir="ltr">{shekel(a, locale)}</span>;
   const ts = await getTranslations("social");
+  const tfe = await getTranslations("feed");
   const { data: review } = await supabase.from("reviews").select("id,rating,body,vendor_reply,hidden,created_at").eq("order_id", o.id).maybeSingle();
   const canReview = side === "buyer" && o.status === "completed" && !review && (can("orders.purchase") || o.buyer_user_id === profile.id);
   const back = `/app/${ws.slug}/orders/${o.id}`;
@@ -148,6 +150,10 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
           </dl>
           <OrderActions orderId={o.id} moves={moves} />
           <div className="grid gap-2 border-t border-line pt-5">
+            {side === "buyer" && ["completed", "delivered"].includes(o.status) && (items ?? []).some((i) => i.offering_id) && (
+              <form action={orderAgain}><input type="hidden" name="order" value={o.id} />
+                <button className={buttonClass("primary", "md", "w-full")}>{tfe("againCta")}</button></form>
+            )}
             <form action={openOrderChat}>
               <input type="hidden" name="order" value={o.id} /><input type="hidden" name="slug" value={ws.slug} />
               <button className={buttonClass("quiet", "md", "w-full")}>{ts("orderChat")}</button>

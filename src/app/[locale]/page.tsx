@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { getCategoryTree } from "@/lib/data/catalog";
 import { localName } from "@/lib/domain/localized";
+import { HomeFeed } from "@/components/feed/home-feed";
 
 export default async function Home({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
@@ -32,6 +33,9 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
             quick={tree.slice(0, 6).map((c) => ({ slug: c.slug, name: localName(c, locale) }))} />
           <p className="mt-4 max-w-[70ch] text-sm text-ink-soft">{t("earlyAccess")}</p>
         </section>
+
+        {/* Wolt-style rails from real data: area, favorites, order again, top rated, most ordered, digital, work, new */}
+        <HomeFeed locale={locale} />
 
         {/* Catalog index: typographic, not a card grid */}
         <section id="catalog" aria-labelledby="catalog-title" className="mx-auto mt-24 max-w-[1240px] scroll-mt-6 px-5 sm:px-8">

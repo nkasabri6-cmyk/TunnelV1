@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/site/footer";
 import { OfferingList } from "@/components/store/offering-list";
 import { listings, vendor } from "@/lib/data/store";
 import { ContactForm } from "@/components/social/forms";
+import { FavoriteButton } from "@/components/feed/feed";
 import { Stars } from "@/components/social/stars";
 import { buttonClass } from "@/components/ui/button";
 import { getMyWorkspaces, getUser } from "@/lib/session";
@@ -41,6 +42,7 @@ export default async function VendorPage({ params }: P) {
     supabase.from("portfolio_items").select("*").eq("org_id", v.id).eq("published", true).order("sort").order("created_at", { ascending: false }).limit(24),
   ]);
   const work = (pf ?? []) as PortfolioItem[];
+  const { data: favRow } = user ? await supabase.from("favorites").select("org_id").eq("user_id", user.id).eq("org_id", v.id).maybeSingle() : { data: null };
   const score = ((rating ?? []) as { avg: number | null; count: number }[])[0];
   const reviews = (rv ?? []) as Review[];
   const mine = user ? (await getMyWorkspaces()).filter((w) => w.id !== v.id).map((w) => ({ id: w.id, name: w.name })) : [];
@@ -50,7 +52,10 @@ export default async function VendorPage({ params }: P) {
       <main id="main" className="mx-auto max-w-[1240px] px-5 pb-24 sm:px-8">
         <header className="mt-8 border-b-2 border-ink pb-8">
           <p className="text-ink-soft">{v.business_types.filter((b) => b !== "customer").map((b) => tb(b)).join(" · ")}</p>
-          <h1 className="display mt-2 text-[clamp(2.8rem,7vw,5.5rem)] text-tunnel">{v.name}</h1>
+          <div className="mt-2 flex items-start justify-between gap-4">
+            <h1 className="display text-[clamp(2.8rem,7vw,5.5rem)] text-tunnel">{v.name}</h1>
+            <div className="mt-2 shrink-0"><FavoriteButton org={v.id} on={!!favRow} back={`/v/${v.slug}`} /></div>
+          </div>
           {v.page?.tagline && <p className="mt-3 text-xl">{v.page.tagline}</p>}
           {score && score.count > 0 && (
             <a href="#reviews" className="mt-4 inline-flex items-center gap-3 hover:underline">

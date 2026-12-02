@@ -72,7 +72,10 @@ jobs:
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/demo_center.py
       # messages, support, reviews (runs on the freshly reset demo data)
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/social.py
-      - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef DEMO_AS="יוסי מזרחי" AUDIT_WIDTHS=320,390,768 python3 e2e/mobile_audit.py --pages /demo,/app/almond-bakery-demo/messages,/app/almond-bakery-demo/support,/app/almond-bakery-demo/support/new,/app/almond-bakery-demo/orders,/v/omer-photo-demo
+      # customer home feed on fresh demo data
+      - run: psql -q -d tunnel_local -v ON_ERROR_STOP=1 -c "select demo.wipe(); select demo.seed();"
+      - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/feed.py
+      - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef DEMO_AS="יוסי מזרחי" AUDIT_WIDTHS=320,390,768 python3 e2e/mobile_audit.py --pages /,/demo,/app/almond-bakery-demo/messages,/app/almond-bakery-demo/support,/app/almond-bakery-demo/support/new,/app/almond-bakery-demo/orders,/v/omer-photo-demo
       - if: failure()
         uses: actions/upload-artifact@v4
         with: { name: e2e-screens, path: "/tmp/e2e-fail-*.png" }

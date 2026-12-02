@@ -14,8 +14,10 @@ import { createClient } from "@/lib/supabase/server";
 type Item = { id: string; selection: { quantity?: number }; offering_id: string;
   offerings: { title: string; slug: string; org_id: string; fulfillment: Record<string, boolean>; shipping_fee: number } | null };
 
-export default async function CartPage({ params }: { params: Promise<{ locale: Locale }> }) {
+export default async function CartPage({ params, searchParams }: { params: Promise<{ locale: Locale }>; searchParams: Promise<{ again?: string }> }) {
   const { locale } = await params;
+  const again = (await searchParams).again;
+  const tfe = await getTranslations("feed");
   setRequestLocale(locale);
   const profile = await requireProfile(locale, "/cart");
   const t = await getTranslations("orders");
@@ -38,6 +40,7 @@ export default async function CartPage({ params }: { params: Promise<{ locale: L
       <SiteHeader />
       <main id="main" className="mx-auto max-w-[1100px] px-5 pb-24 pt-8 sm:px-8">
         <h1 className="display text-5xl text-tunnel">{t("cart")}</h1>
+        {again && <div className="mt-6"><Notice tone={again === "1" ? "ok" : "warn"}>{again === "1" ? tfe("againAdded") : tfe("againNone")}</Notice></div>}
         {items.length === 0 ? (
           <div className="mt-8 grid gap-4"><p className="text-lg text-ink-soft">{t("cartEmpty")}</p>
             <Link href="/#catalog" className={buttonClass("primary", "md", "justify-self-start")}>{t("browse")}</Link></div>
