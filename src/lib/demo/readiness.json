@@ -1067,16 +1067,16 @@
  },
  {
   "id": "Z12",
-  "title": "אימיילים ממותגים",
+  "title": "אימיילים ממותגים ומרכז תקשורת",
   "counts": {
-   "done": 0,
+   "done": 12,
    "built": 0,
-   "partial": 0,
+   "partial": 4,
    "db": 0,
    "external": 0,
-   "missing": 1
+   "missing": 0
   },
-  "total": 1
+  "total": 16
  },
  {
   "id": "Z13",

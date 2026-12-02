@@ -6,7 +6,7 @@ import { LocaleSwitcher } from "@/components/site/locale-switcher";
 import { SideNav } from "@/components/workspace/side-nav";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { requireStaff } from "@/lib/session";
-import { hasApplications, hasOutdoor } from "@/lib/data/features";
+import { hasApplications, hasEmailCenter, hasOutdoor } from "@/lib/data/features";
 
 export const metadata = { robots: { index: false } };
 
@@ -20,6 +20,7 @@ export default async function AdminLayout({ children, params }: { children: Reac
   const tr = await getTranslations("revenue");
   const ta = await getTranslations("applications");
   const tor = await getTranslations("adminOutdoor");
+  const tem = await getTranslations("emailCenter");
   const items = [
     { href: "", label: t("overview"), icon: "overview" },
     ...(["super_admin", "admin", "support"].includes(profile.platform_role) && (await hasApplications()) ? [{ href: "/applications", label: ta("title"), icon: "requests" }] : []),
@@ -28,6 +29,7 @@ export default async function AdminLayout({ children, params }: { children: Reac
     { href: "/reviews", label: ts("moderation"), icon: "reviews" },
     ...(["super_admin", "admin", "finance"].includes(profile.platform_role) ? [{ href: "/revenue", label: tr("nav"), icon: "revenue" }] : []),
     ...((await hasOutdoor()) ? [{ href: "/outdoor", label: tor("nav"), icon: "outdoor" }] : []),
+    ...(["super_admin", "admin", "support"].includes(profile.platform_role) && (await hasEmailCenter()) ? [{ href: "/email", label: tem("nav"), icon: "email" }] : []),
     { href: "/commissions", label: t("commissions"), icon: "commissions" },
     { href: "/flags", label: t("flags"), icon: "flags" },
     { href: "/access", label: t("access"), icon: "access" },

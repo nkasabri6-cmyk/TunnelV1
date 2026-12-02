@@ -36,4 +36,6 @@ export const IconGear = ({ className }: P) => base(<><circle cx="12" cy="12" r="
 export const IconHelp = ({ className }: P) => base(<><circle cx="12" cy="12" r="8.5" /><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01" /></>, className);
 export const IconChart = ({ className }: P) => base(<><path d="M4 20h16" /><rect x="6" y="11" width="3" height="6" rx="1" /><rect x="11" y="6" width="3" height="11" rx="1" /><rect x="16" y="13" width="3" height="4" rx="1" /></>, className);
 export const IconShield = ({ className }: P) => base(<><path d="M12 3.5 19 6v5.5c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6z" /><path d="m9 12 2 2 4-4" /></>, className);
+export const IconBell = ({ className }: P) => base(<><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></>, className);
+export const IconMail = ({ className }: P) => base(<><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="m4.5 7 7.5 6 7.5-6" /></>, className);
 export const IconFlag = ({ className }: P) => base(<path d="M5.5 21V4.5M5.5 4.5h11l-2 4 2 4h-11" />, className);

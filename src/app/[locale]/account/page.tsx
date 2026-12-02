@@ -5,7 +5,9 @@ import type { Locale } from "@/i18n/routing";
 import { SiteHeader } from "@/components/site/header";
 import { LocaleSwitcher } from "@/components/site/locale-switcher";
 import { buttonClass } from "@/components/ui/button";
-import { IconChat, IconChevron, IconGrid, IconHeart, IconReceipt, IconUser } from "@/components/ui/icons";
+import { IconBell, IconChat, IconChevron, IconGrid, IconHeart, IconReceipt, IconUser } from "@/components/ui/icons";
+import { hasEmailCenter } from "@/lib/data/features";
+import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/lib/actions/auth";
 import { categoryArt } from "@/lib/media";
 import { getMyWorkspaces, getProfile, isStaff } from "@/lib/session";
@@ -34,6 +36,9 @@ export default async function Account({ params }: { params: Promise<{ locale: Lo
     );
   }
   const ws = await getMyWorkspaces();
+  const tn = await getTranslations("notifs");
+  const email = await hasEmailCenter();
+  const unread = email ? (await (await createClient()).from("notifications").select("id", { count: "exact", head: true }).eq("user_id", profile.id).is("read_at", null)).count ?? 0 : 0;
   const business = ws.filter((w) => w.business_types.some((b) => b !== "customer") || w.vendor_status !== "none");
   const support = ws[0];
   return (
@@ -49,6 +54,8 @@ export default async function Account({ params }: { params: Promise<{ locale: Lo
         </div>
 
         <ul className="mt-6 divide-y divide-line overflow-hidden rounded-[20px] bg-paper ring-1 ring-line">
+          {email && <li><Link href="/notifications" className={row}><IconBell className="size-5" />{tn("title")}{unread > 0 && <span className="rounded-full bg-tunnel px-2 py-0.5 text-xs font-bold text-paper" data-testid="unread">{unread}</span>}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>}
+          {email && <li><Link href="/account/notifications" className={row}><IconBell className="size-5" />{tn("settings")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>}
           <li><Link href="/orders" className={row}><IconReceipt className="size-5" />{t("myOrders")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
           <li><Link href="/quotes" className={row}><IconReceipt className="size-5" />{tq("title")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
           <li><Link href="/messages" className={row}><IconChat className="size-5" />{t("myMessages")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>

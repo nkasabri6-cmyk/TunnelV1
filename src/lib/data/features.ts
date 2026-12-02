@@ -26,3 +26,9 @@ export const hasOutdoor = cache(async () => {
   const { error } = await supabase.from("outdoor_site_types").select("key").limit(1);
   return !error;
 });
+
+export const hasEmailCenter = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("email_templates").select("key").limit(1);
+  return !error;
+});

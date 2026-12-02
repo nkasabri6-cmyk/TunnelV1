@@ -123,6 +123,12 @@ end $$;
 -- ---------------------------------------------------------------- wipe (tenant data only; users, categories, templates, global rules stay)
 create or replace function demo.wipe() returns void language plpgsql as $$
 begin
+  if to_regclass('public.email_outbox') is not null then
+    execute 'delete from public.email_events; delete from public.email_outbox; delete from public.notifications;
+             delete from public.notification_preferences; delete from public.marketing_consents; delete from public.email_suppressions;
+             delete from public.email_template_versions where source <> ''default''; update public.email_templates set enabled = true where not enabled;
+             update public.email_settings set status = ''not_configured'', last_error = null, last_test_at = null, sending_enabled = false';
+  end if;
   delete from public.reviews;
   delete from public.conversations;
   delete from public.support_tickets;
@@ -647,6 +653,12 @@ begin
   -- TUNNEL Outdoor (03_outdoor.sql, after M25)
   if to_regprocedure('demo.seed_outdoor(uuid,uuid,uuid)') is not null then perform demo.seed_outdoor(outdoor, dana, bakery); end if;
 
+  -- email center: Dana opted in to marketing; two addresses that bounced / complained (fictional .test domains)
+  if to_regclass('public.marketing_consents') is not null then
+    perform set_config('request.jwt.claims', '', true);   -- seeded as the system, not as a demo user (keeps the audit log honest)
+    execute 'insert into public.marketing_consents(user_id, consent, source) select id, true, ''signup'' from public.profiles where email = ''customer@demo.tunnel.test'' on conflict do nothing';
+    execute 'insert into public.email_suppressions(email, reason, note) values (''old-address@bounce.test'', ''bounce'', ''550 mailbox not found''), (''no-thanks@complaint.test'', ''complaint'', null) on conflict do nothing';
+  end if;
   update demo.marker set seeded_at = now(), seed_runs = seed_runs + 1;
   return jsonb_build_object('organizations', (select count(*) from public.organizations), 'offerings', (select count(*) from public.offerings),
     'orders', (select count(*) from public.orders), 'quote_requests', (select count(*) from public.quote_requests),

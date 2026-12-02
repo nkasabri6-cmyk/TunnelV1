@@ -56,7 +56,7 @@ export const SYSTEMS: DemoSystem[] = [
     desc: l("2 חברות, 50 שלטים ומסכים ב-13 ערים: מפה, זמינות לפי תאריכים, קמפיין מכמה חברות, יומן תפוסה, ייבוא מאקסל, צוות שטח ודוחות.", "شركتان و50 لوحة وشاشة في 13 مدينة: خريطة، توفر حسب التواريخ، حملة من عدة شركات، جدول إشغال، استيراد من إكسل، فريق ميداني وتقارير.", "2 companies, 50 billboards and screens in 13 cities: map, availability by date, multi-company campaigns, occupancy, Excel import, field crew and reports."),
     canTest: [l("מפה אינטראקטיבית, סינון וזמינות לפי תאריכים", "خريطة تفاعلية وفلاتر وتوفر حسب التاريخ", "Interactive map, filters and availability by date"), l("קמפיין מכמה שלטים וחברות, מחיר לתקופה", "حملة من عدة لوحات وشركات وسعر للفترة", "Campaign across sites and companies, period pricing"),
       l("מלאי, פעולות מרוכזות, יומן תפוסה, ייבוא וייצוא", "مخزون، إجراءات جماعية، إشغال، استيراد وتصدير", "Inventory, bulk actions, occupancy, import/export"), l("התקנות, צילום הוכחה, תקלות ודוחות רווחיות", "تركيب، صور إثبات، أعطال وتقارير ربحية", "Installs, proof photos, faults and profitability")],
-    notYet: [l("חיבור למערכות מסכים (Broadsign וכד׳) ושידור מאומת", "ربط أنظمة الشاشات وبث موثّق", "Screen-system integrations and verified plays"), l("דוח PoP כ-PDF ממותג, חוזים, גבייה ותשלומי בעלי שטחים", "تقرير PoP PDF وعقود وتحصيل ومدفوعات المالكين", "Branded PoP PDF, contracts, billing, landowner payments")],
+    notYet: [l("חיבור אמיתי למערכות מסכים (Broadsign וכד׳) ושידור מאומת", "ربط حقيقي بأنظمة الشاشات وبث موثّق", "A real screen-system connection and verified plays"), l("תשלום דרך TUNNEL", "الدفع عبر TUNNEL", "Payment through TUNNEL")],
     roles: [{ account: "outdoor_owner", label: l("בעלים — מירב", "المالكة — ميراف", "Owner — Merav") }, { account: "screens_owner", label: l("מסכים — רוני", "الشاشات — روني", "Screens — Roni") },
       { account: "outdoor_installer", label: l("צוות שטח — סאמר", "الميدان — سامر", "Field crew — Samer") }], sections: ["X12", "X13", "X14", "X15", "X16", "X17", "X19", "X20"], scenario: "outdoor", landing: "/app/outdoor-il-demo/outdoor" },
   { key: "signage", group: "business", art: "/art/cat/signage.svg", tone: "cream",
@@ -117,6 +117,14 @@ export const SYSTEMS: DemoSystem[] = [
     notYet: [l("דוחות הכנסות ועמלות", "تقارير الإيرادات والعمولات", "Revenue and commission reports"), l("ניהול משתמשים מלא", "إدارة مستخدمين كاملة", "Full user management")],
     roles: [{ account: "super_admin", label: l("Super Admin", "Super Admin", "Super Admin") }, { account: "platform_support", label: l("שירות לקוחות", "خدمة العملاء", "Customer service") },
       { account: "platform_finance", label: l("כספים", "المالية", "Finance") }], sections: ["24", "X24"], scenario: "admin" },
+  { key: "email", group: "more", art: "/art/cat/digital-marketing.svg", tone: "blue",
+    name: l("מרכז מיילים ותקשורת", "مركز البريد والتواصل", "Email & communication center"),
+    desc: l("107 מיילים ממותגים בעברית, ערבית ואנגלית; אוטומציות מאירועים אמיתיים; העדפות משתמש; ניהול מלא ב-Super Admin. בדמו שום מייל לא יוצא.", "107 رسائل بعلامة TUNNEL بثلاث لغات؛ أتمتة من أحداث حقيقية؛ تفضيلات المستخدم؛ إدارة كاملة. لا تخرج أي رسالة في التجربة.", "107 branded emails in Hebrew, Arabic and English; automations from real events; user preferences; full Super Admin control. Nothing is sent in the demo."),
+    canTest: [l("גלריית כל המיילים בשלוש שפות", "معرض كل الرسائل بثلاث لغات", "Gallery of every email in three languages"), l("עריכת תוכן, תצוגה במחשב ובנייד, גרסאות ושחזור", "تعديل المحتوى ومعاينة وحفظ نسخ واستعادة", "Edit content, desktop/mobile preview, versions and restore"),
+      l("היסטוריית שליחה מאירועים אמיתיים", "سجل الإرسال من أحداث حقيقية", "Send history from real events"), l("העדפות התראות והסרה מדיוור", "تفضيلات الإشعارات وإلغاء الاشتراك", "Notification preferences and unsubscribe")],
+    notYet: [l("שליחה אמיתית דרך Resend — מחכה למפתח ולאישור שלך", "إرسال حقيقي عبر Resend — بانتظار المفتاح وموافقتك", "Real sending through Resend — waiting for the key and your approval"), l("התראות פוש לנייד", "إشعارات الجوال الفورية", "Mobile push notifications")],
+    roles: [{ account: "super_admin", label: l("Super Admin", "Super Admin", "Super Admin") }, { account: "customer", label: l("לקוחה — דנה", "الزبونة — دانا", "Customer — Dana") }],
+    sections: ["Z12"], scenario: "email", landing: "/admin/email" },
 ];
 
 const s = (account: string, href: string, he: string, ar: string, en: string): DemoStep => ({ account, href, text: l(he, ar, en) });
@@ -214,6 +222,16 @@ export const SCENARIOS: DemoScenario[] = [
 ];
 
 SCENARIOS.push(
+  { key: "email", system: "email", title: l("מייל מאירוע אמיתי ועד ניהולו", "رسالة من حدث حقيقي حتى إدارتها", "An email from a real event to its management"),
+    goal: l("הזמנה אמיתית יוצרת מייל והתראה, המנהל עורך את התבנית בשלוש שפות, והלקוחה בוחרת איך לקבל עדכונים.", "طلب حقيقي ينشئ رسالة وإشعارًا، المدير يعدّل القالب، والزبونة تختار طريقة التحديث.", "A real order creates an email and a notification, the admin edits the template in three languages, and the customer chooses how to hear from us."),
+    steps: [
+      s("customer", "/demo/emails", "פתחו את גלריית המיילים, בחרו תבנית ועברו בין עברית, ערבית ואנגלית", "افتح معرض الرسائل واختر قالبًا وبدّل اللغات", "Open the email gallery, pick a template and switch languages"),
+      s("customer", "/notifications", "כדנה: ההתראות שנוצרו מההזמנות שלך", "كدانا: الإشعارات من طلباتك", "As Dana: notifications created by your orders"),
+      s("customer", "/account/notifications", "כבו מיילים על הצעות מחיר והסכימו לדיוור שיווקי", "أوقف رسائل العروض ووافق على التسويق", "Turn off quote emails and opt in to marketing"),
+      s("super_admin", "/admin/email?tab=outbox", "כמנהל: היסטוריית השליחה — כל הודעה מסומנת ״חסום בדמו״", "كمدير: سجل الإرسال — كل رسالة «محجوبة في التجربة»", "As admin: send history — every message is “blocked in demo”"),
+      s("super_admin", "/admin/email/order-accepted", "ערכו את \"ההזמנה אושרה\", ראו תצוגה בנייד, שמרו גרסה ושחזרו את המקור", "عدّل «تمت الموافقة على الطلب» واحفظ واستعد الأصل", "Edit “Order confirmed”, preview on mobile, save a version and restore the original"),
+      s("super_admin", "/admin/email?tab=settings", "ראו שהחיבור \"לא מחובר\" ושאי אפשר להפעיל שליחה בלי בדיקה אמיתית", "شاهد أن الربط غير مربوط ولا يمكن التفعيل دون فحص", "See it's “not connected” and sending can't be switched on without a real test"),
+    ] },
   { key: "web", system: "web", title: l("דף נחיתה: מהצעת מחיר לעבודה", "صفحة هبوط: من عرض سعر إلى عمل", "Landing page: from quote to work"),
     goal: l("הזמנה שנוצרה מהצעה, שלבי עבודה, מפתח שמסיים שלב והלקוחה רואה התקדמות.", "طلب من عرض سعر، مراحل عمل، مطوّر يُنهي مرحلة والزبونة ترى التقدم.", "An order from a quote, work steps, a developer finishing a step, the customer seeing progress."),
     steps: [
