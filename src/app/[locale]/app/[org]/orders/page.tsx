@@ -7,7 +7,7 @@ import { shekel } from "@/lib/domain/pricing";
 import { requireWorkspace } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
-type Row = { id: string; number: string; status: OrderStatus; total: number; created_at: string; buyer_org_id: string; vendor_org_id: string };
+type Row = { id: string; number: string; status: OrderStatus; total: number; created_at: string; buyer_org_id: string; vendor_org_id: string; order_items: { title: string }[] };
 
 export default async function OrdersPage({ params, searchParams }: { params: Promise<{ locale: Locale; org: string }>; searchParams: Promise<{ tab?: string; placed?: string }> }) {
   const { locale, org } = await params;
@@ -19,7 +19,7 @@ export default async function OrdersPage({ params, searchParams }: { params: Pro
   const sp = await searchParams;
   const tab = sp.tab === "sales" || (sp.tab !== "purchases" && ws.vendor_status === "approved") ? "sales" : "purchases";
   const supabase = await createClient();
-  const { data } = await supabase.from("orders").select("id,number,status,total,created_at,buyer_org_id,vendor_org_id")
+  const { data } = await supabase.from("orders").select("id,number,status,total,created_at,buyer_org_id,vendor_org_id,order_items(title)")
     .eq(tab === "sales" ? "vendor_org_id" : "buyer_org_id", ws.id).order("created_at", { ascending: false }).limit(200);
   const rows = (data ?? []) as Row[];
   const other = [...new Set(rows.map((r) => (tab === "sales" ? r.buyer_org_id : r.vendor_org_id)))];
@@ -41,7 +41,10 @@ export default async function OrdersPage({ params, searchParams }: { params: Pro
             <li key={r.id}>
               <Link href={`/app/${ws.slug}/orders/${r.id}`} className="grid gap-1 py-4 hover:text-tunnel sm:grid-cols-[auto_1fr_auto_auto] sm:items-center sm:gap-6">
                 <span className="font-bold" dir="ltr">{r.number}</span>
-                <span>{name.get(tab === "sales" ? r.buyer_org_id : r.vendor_org_id) ?? "—"}<span className="ms-3 text-sm text-ink-soft">{format.dateTime(new Date(r.created_at), { dateStyle: "medium" })}</span></span>
+                <span className="min-w-0">
+                  <span className="block font-semibold">{r.order_items.map((i) => i.title).join(" · ") || "—"}</span>
+                  <span className="block text-sm text-ink-soft">{name.get(tab === "sales" ? r.buyer_org_id : r.vendor_org_id) ?? "—"}<span className="ms-3">{format.dateTime(new Date(r.created_at), { dateStyle: "medium" })}</span></span>
+                </span>
                 <span className="font-semibold" dir="ltr">{shekel(r.total, locale)}</span>
                 <StatusPill status={STATUS_TONE[r.status]}>{t(`status_${r.status}`)}</StatusPill>
               </Link>

@@ -1,0 +1,756 @@
+[
+ {
+  "id": "1",
+  "title": "מחקר ותכנון לפני הפיתוח",
+  "counts": {
+   "done": 1,
+   "built": 0,
+   "partial": 4,
+   "db": 0,
+   "external": 0,
+   "missing": 16
+  },
+  "total": 21
+ },
+ {
+  "id": "2",
+  "title": "חזון המערכת",
+  "counts": {
+   "done": 2,
+   "built": 0,
+   "partial": 8,
+   "db": 1,
+   "external": 0,
+   "missing": 4
+  },
+  "total": 15
+ },
+ {
+  "id": "3",
+  "title": "מבנה הפלטפורמה",
+  "counts": {
+   "done": 3,
+   "built": 0,
+   "partial": 7,
+   "db": 0,
+   "external": 0,
+   "missing": 3
+  },
+  "total": 13
+ },
+ {
+  "id": "4",
+  "title": "עיצוב וחוויית משתמש",
+  "counts": {
+   "done": 8,
+   "built": 0,
+   "partial": 10,
+   "db": 0,
+   "external": 0,
+   "missing": 5
+  },
+  "total": 23
+ },
+ {
+  "id": "5",
+  "title": "אתר הבית ודף הנחיתה",
+  "counts": {
+   "done": 3,
+   "built": 0,
+   "partial": 8,
+   "db": 0,
+   "external": 0,
+   "missing": 8
+  },
+  "total": 19
+ },
+ {
+  "id": "6",
+  "title": "Marketplace — כל עולם השיווק",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 19,
+   "db": 0,
+   "external": 0,
+   "missing": 0
+  },
+  "total": 19
+ },
+ {
+  "id": "7",
+  "title": "מנוע מסחר ומכירת מוצרים",
+  "counts": {
+   "done": 3,
+   "built": 7,
+   "partial": 7,
+   "db": 0,
+   "external": 0,
+   "missing": 2
+  },
+  "total": 19
+ },
+ {
+  "id": "8",
+  "title": "Print Engine",
+  "counts": {
+   "done": 3,
+   "built": 27,
+   "partial": 5,
+   "db": 0,
+   "external": 0,
+   "missing": 9
+  },
+  "total": 44
+ },
+ {
+  "id": "9",
+  "title": "Creative Brief Engine",
+  "counts": {
+   "done": 1,
+   "built": 7,
+   "partial": 1,
+   "db": 0,
+   "external": 0,
+   "missing": 2
+  },
+  "total": 11
+ },
+ {
+  "id": "10",
+  "title": "מנוע הזמנות והצעות מחיר",
+  "counts": {
+   "done": 0,
+   "built": 6,
+   "partial": 4,
+   "db": 0,
+   "external": 0,
+   "missing": 7
+  },
+  "total": 17
+ },
+ {
+  "id": "11",
+  "title": "TUNNEL Social",
+  "counts": {
+   "done": 0,
+   "built": 4,
+   "partial": 3,
+   "db": 4,
+   "external": 0,
+   "missing": 8
+  },
+  "total": 19
+ },
+ {
+  "id": "12",
+  "title": "TUNNEL Business OS",
+  "counts": {
+   "done": 10,
+   "built": 2,
+   "partial": 9,
+   "db": 2,
+   "external": 0,
+   "missing": 8
+  },
+  "total": 31
+ },
+ {
+  "id": "13",
+  "title": "מערכת מותאמת לכל סוג עסק",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 4,
+   "db": 0,
+   "external": 0,
+   "missing": 7
+  },
+  "total": 11
+ },
+ {
+  "id": "14",
+  "title": "עובדים והרשאות",
+  "counts": {
+   "done": 13,
+   "built": 0,
+   "partial": 2,
+   "db": 1,
+   "external": 0,
+   "missing": 0
+  },
+  "total": 16
+ },
+ {
+  "id": "15",
+  "title": "TUNNEL Social Manager",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 34
+  },
+  "total": 34
+ },
+ {
+  "id": "16",
+  "title": "Marketing Center",
+  "counts": {
+   "done": 1,
+   "built": 0,
+   "partial": 2,
+   "db": 0,
+   "external": 0,
+   "missing": 18
+  },
+  "total": 21
+ },
+ {
+  "id": "17",
+  "title": "Brand Center",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 4
+  },
+  "total": 4
+ },
+ {
+  "id": "18",
+  "title": "ניהול פרויקטים ושיתוף פעולה",
+  "counts": {
+   "done": 5,
+   "built": 0,
+   "partial": 2,
+   "db": 0,
+   "external": 0,
+   "missing": 9
+  },
+  "total": 16
+ },
+ {
+  "id": "19",
+  "title": "צ׳אטים ותקשורת",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 1,
+   "db": 8,
+   "external": 0,
+   "missing": 6
+  },
+  "total": 15
+ },
+ {
+  "id": "20",
+  "title": "שירות לקוחות ומחלוקות",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 1,
+   "db": 9,
+   "external": 0,
+   "missing": 3
+  },
+  "total": 13
+ },
+ {
+  "id": "21",
+  "title": "ביקורות ואמינות",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 2,
+   "db": 4,
+   "external": 0,
+   "missing": 2
+  },
+  "total": 8
+ },
+ {
+  "id": "22",
+  "title": "תשלומים ומודל הכנסות",
+  "counts": {
+   "done": 4,
+   "built": 7,
+   "partial": 6,
+   "db": 0,
+   "external": 0,
+   "missing": 8
+  },
+  "total": 25
+ },
+ {
+  "id": "23",
+  "title": "הרשמה והצטרפות ספקים",
+  "counts": {
+   "done": 11,
+   "built": 1,
+   "partial": 2,
+   "db": 0,
+   "external": 0,
+   "missing": 2
+  },
+  "total": 16
+ },
+ {
+  "id": "24",
+  "title": "TUNNEL Super Admin",
+  "counts": {
+   "done": 1,
+   "built": 3,
+   "partial": 3,
+   "db": 4,
+   "external": 0,
+   "missing": 27
+  },
+  "total": 38
+ },
+ {
+  "id": "25",
+  "title": "Claude & ChatGPT — ללא עלויות AI",
+  "counts": {
+   "done": 3,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 21
+  },
+  "total": 24
+ },
+ {
+  "id": "26",
+  "title": "מרכז אינטגרציות",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 17
+  },
+  "total": 17
+ },
+ {
+  "id": "27",
+  "title": "התראות ומיילים",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 1,
+   "db": 0,
+   "external": 0,
+   "missing": 5
+  },
+  "total": 6
+ },
+ {
+  "id": "28",
+  "title": "משפטית ותנאי שימוש",
+  "counts": {
+   "done": 0,
+   "built": 1,
+   "partial": 4,
+   "db": 0,
+   "external": 1,
+   "missing": 13
+  },
+  "total": 19
+ },
+ {
+  "id": "29",
+  "title": "אבטחה ותשתיות",
+  "counts": {
+   "done": 7,
+   "built": 1,
+   "partial": 8,
+   "db": 0,
+   "external": 1,
+   "missing": 6
+  },
+  "total": 23
+ },
+ {
+  "id": "30",
+  "title": "אופן הפיתוח",
+  "counts": {
+   "done": 4,
+   "built": 2,
+   "partial": 8,
+   "db": 0,
+   "external": 0,
+   "missing": 4
+  },
+  "total": 18
+ },
+ {
+  "id": "31",
+  "title": "בדיקות ואיכות",
+  "counts": {
+   "done": 5,
+   "built": 2,
+   "partial": 6,
+   "db": 0,
+   "external": 0,
+   "missing": 7
+  },
+  "total": 20
+ },
+ {
+  "id": "32",
+  "title": "בעלות על הקוד והפרויקט",
+  "counts": {
+   "done": 4,
+   "built": 0,
+   "partial": 2,
+   "db": 0,
+   "external": 0,
+   "missing": 1
+  },
+  "total": 7
+ },
+ {
+  "id": "33",
+  "title": "דוח סופי",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 15
+  },
+  "total": 15
+ },
+ {
+  "id": "X1",
+  "title": "ניהול כלל דרישות הפרויקט",
+  "counts": {
+   "done": 3,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 0
+  },
+  "total": 3
+ },
+ {
+  "id": "X2",
+  "title": "תיקונים דחופים במובייל ובחיפוש",
+  "counts": {
+   "done": 9,
+   "built": 0,
+   "partial": 3,
+   "db": 0,
+   "external": 0,
+   "missing": 0
+  },
+  "total": 12
+ },
+ {
+  "id": "X3",
+  "title": "TUNNEL Customer App — חוויית לקוח בסגנון Wolt",
+  "counts": {
+   "done": 3,
+   "built": 0,
+   "partial": 4,
+   "db": 0,
+   "external": 0,
+   "missing": 15
+  },
+  "total": 22
+ },
+ {
+  "id": "X4",
+  "title": "חנויות ספקים",
+  "counts": {
+   "done": 0,
+   "built": 4,
+   "partial": 5,
+   "db": 4,
+   "external": 0,
+   "missing": 7
+  },
+  "total": 20
+ },
+ {
+  "id": "X5",
+  "title": "מנועי הזמנות מותאמים לכל תחום",
+  "counts": {
+   "done": 3,
+   "built": 1,
+   "partial": 9,
+   "db": 0,
+   "external": 0,
+   "missing": 9
+  },
+  "total": 22
+ },
+ {
+  "id": "X6",
+  "title": "מנוע חיפוש מתקדם",
+  "counts": {
+   "done": 1,
+   "built": 0,
+   "partial": 1,
+   "db": 0,
+   "external": 0,
+   "missing": 3
+  },
+  "total": 5
+ },
+ {
+  "id": "X7",
+  "title": "סל, הזמנות ותשלומים",
+  "counts": {
+   "done": 3,
+   "built": 2,
+   "partial": 2,
+   "db": 0,
+   "external": 0,
+   "missing": 0
+  },
+  "total": 7
+ },
+ {
+  "id": "X8",
+  "title": "מעקב הזמנות ושירות",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 3,
+   "db": 1,
+   "external": 0,
+   "missing": 3
+  },
+  "total": 7
+ },
+ {
+  "id": "X9",
+  "title": "Marketing Hub ללקוחות",
+  "counts": {
+   "done": 1,
+   "built": 1,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 15
+  },
+  "total": 17
+ },
+ {
+  "id": "X10",
+  "title": "Business OS — השלמה",
+  "counts": {
+   "done": 7,
+   "built": 1,
+   "partial": 10,
+   "db": 1,
+   "external": 0,
+   "missing": 6
+  },
+  "total": 25
+ },
+ {
+  "id": "X11",
+  "title": "התאמה לסוג העסק",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 2,
+   "db": 0,
+   "external": 0,
+   "missing": 6
+  },
+  "total": 8
+ },
+ {
+  "id": "X12",
+  "title": "TUNNEL Outdoor — שלטי חוצות",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 60
+  },
+  "total": 60
+ },
+ {
+  "id": "X22",
+  "title": "TUNNEL Social",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 3
+  },
+  "total": 3
+ },
+ {
+  "id": "X23",
+  "title": "Claude & ChatGPT — חיבור חיצוני בלבד",
+  "counts": {
+   "done": 1,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 6
+  },
+  "total": 7
+ },
+ {
+  "id": "X24",
+  "title": "Super Admin",
+  "counts": {
+   "done": 1,
+   "built": 0,
+   "partial": 1,
+   "db": 1,
+   "external": 0,
+   "missing": 1
+  },
+  "total": 4
+ },
+ {
+  "id": "X25",
+  "title": "TUNNEL Demo Center",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 5
+  },
+  "total": 5
+ },
+ {
+  "id": "X26",
+  "title": "נתוני דמו",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 5
+  },
+  "total": 5
+ },
+ {
+  "id": "X27",
+  "title": "הפרדה בין DEMO ל-Production",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 17
+  },
+  "total": 17
+ },
+ {
+  "id": "X28",
+  "title": "עיצוב ומיתוג",
+  "counts": {
+   "done": 2,
+   "built": 0,
+   "partial": 11,
+   "db": 0,
+   "external": 0,
+   "missing": 3
+  },
+  "total": 16
+ },
+ {
+  "id": "X29",
+  "title": "אתר ואפליקציות",
+  "counts": {
+   "done": 2,
+   "built": 0,
+   "partial": 3,
+   "db": 0,
+   "external": 0,
+   "missing": 1
+  },
+  "total": 6
+ },
+ {
+  "id": "X30",
+  "title": "אבטחה, הרשאות ופרטיות",
+  "counts": {
+   "done": 7,
+   "built": 1,
+   "partial": 6,
+   "db": 0,
+   "external": 0,
+   "missing": 4
+  },
+  "total": 18
+ },
+ {
+  "id": "X31",
+  "title": "מחקר ואינטגרציות",
+  "counts": {
+   "done": 3,
+   "built": 0,
+   "partial": 2,
+   "db": 0,
+   "external": 0,
+   "missing": 0
+  },
+  "total": 5
+ },
+ {
+  "id": "X32",
+  "title": "בדיקות מלאות",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 3,
+   "db": 0,
+   "external": 0,
+   "missing": 0
+  },
+  "total": 3
+ },
+ {
+  "id": "X33",
+  "title": "סדר עבודה",
+  "counts": {
+   "done": 4,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 2
+  },
+  "total": 6
+ },
+ {
+  "id": "X34",
+  "title": "דוח סופי",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 1
+  },
+  "total": 1
+ }
+]

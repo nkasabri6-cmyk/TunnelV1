@@ -58,6 +58,19 @@ jobs:
       - run: python3 -m playwright install --with-deps webkit >/dev/null
       - run: ENGINE=webkit python3 e2e/mobile_nav.py
       - run: ENGINE=webkit AUDIT_WIDTHS=320,375,390,430 python3 e2e/mobile_audit.py
+      # Demo Center: absent in a normal build…
+      - run: MODE=prod python3 e2e/demo_center.py
+      # …and complete in a demo build (test database seeded with the demo SQL; throwaway local secrets)
+      - run: |
+          (echo "begin; select set_config('demo.pw', 'ci-demo-password-0123456789', true);"; cat supabase/demo/01_users.sql; echo "commit;") | psql -q -d tunnel_local -v ON_ERROR_STOP=1
+          psql -q -d tunnel_local -v ON_ERROR_STOP=1 -f supabase/demo/02_seed.sql
+          psql -q -d tunnel_local -v ON_ERROR_STOP=1 -c "select demo.wipe(); select demo.seed();"
+      - run: |
+          pkill -f next-server || true
+          set -a && . ./.env.local.e2e && set +a
+          export TUNNEL_ENV=demo DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef DEMO_USER_PASSWORD=ci-demo-password-0123456789
+          npm run build && (npm start -- -p 3001 > next-demo.log 2>&1 &) && npx wait-on -t 60000 http-get://localhost:3001/api/demo/enter
+      - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/demo_center.py
       - if: failure()
         uses: actions/upload-artifact@v4
         with: { name: e2e-screens, path: "/tmp/e2e-fail-*.png" }

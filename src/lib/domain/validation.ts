@@ -31,7 +31,7 @@ export const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$/;
 export const BUSINESS_TYPES = [
   "customer", "ad_agency", "print_house", "graphic_designer", "social_manager", "photographer",
   "production_company", "influencer", "signage", "events", "digital_marketing", "web_studio",
-  "promo_products", "copywriting", "other",
+  "promo_products", "copywriting", "outdoor_media", "content_creator", "other",
 ] as const;
 export type BusinessType = (typeof BUSINESS_TYPES)[number];
 

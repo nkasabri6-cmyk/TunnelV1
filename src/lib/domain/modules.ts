@@ -44,6 +44,8 @@ export const PLANNED_MODULES: Record<BusinessType, string[]> = {
   web_studio: ["projects", "briefs", "crm", "finance"],
   promo_products: ["catalog", "orders", "inventory", "shipping"],
   copywriting: ["briefs", "projects", "crm"],
+  outdoor_media: ["sites", "bookings", "installations", "campaigns"],
+  content_creator: ["mediaKit", "collabs", "briefs", "finance"],
   other: ["crm", "projects", "orders"],
 };
 

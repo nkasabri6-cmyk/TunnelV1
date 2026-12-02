@@ -1,0 +1,422 @@
+{
+ "groups": [
+  {
+   "key": "platform",
+   "name": {
+    "he": "צוות TUNNEL",
+    "ar": "فريق TUNNEL",
+    "en": "TUNNEL team"
+   }
+  },
+  {
+   "key": "customers",
+   "name": {
+    "he": "לקוחות",
+    "ar": "الزبائن",
+    "en": "Customers"
+   }
+  },
+  {
+   "key": "vendors",
+   "name": {
+    "he": "בעלי עסקים",
+    "ar": "أصحاب الأعمال",
+    "en": "Business owners"
+   }
+  },
+  {
+   "key": "staff",
+   "name": {
+    "he": "עובדים",
+    "ar": "الموظفون",
+    "en": "Employees"
+   }
+  }
+ ],
+ "accounts": [
+  {
+   "key": "super_admin",
+   "group": "platform",
+   "name": {
+    "he": "מנהל/ת המערכת",
+    "ar": "مدير/ة النظام",
+    "en": "Platform owner"
+   },
+   "desc": {
+    "he": "Super Admin — אישור ספקים, דגלים, עמלות, משתמשים",
+    "ar": "Super Admin — اعتماد المزوّدين والإعدادات والعمولات",
+    "en": "Super Admin: vendors, flags, commissions, users"
+   },
+   "landing": "admin",
+   "email": "super-admin@demo.tunnel.test"
+  },
+  {
+   "key": "platform_support",
+   "group": "platform",
+   "name": {
+    "he": "שירות לקוחות TUNNEL",
+    "ar": "خدمة عملاء TUNNEL",
+    "en": "TUNNEL customer service"
+   },
+   "desc": {
+    "he": "פניות, מחלוקות, בדיקת ספקים",
+    "ar": "التذاكر والنزاعات ومراجعة المزوّدين",
+    "en": "Tickets, disputes, vendor checks"
+   },
+   "landing": "admin",
+   "email": "platform-support@demo.tunnel.test"
+  },
+  {
+   "key": "platform_finance",
+   "group": "platform",
+   "name": {
+    "he": "כספים — TUNNEL",
+    "ar": "المالية — TUNNEL",
+    "en": "TUNNEL finance"
+   },
+   "desc": {
+    "he": "הזמנות, עמלות, החזרים",
+    "ar": "الطلبات والعمولات والاستردادات",
+    "en": "Orders, commissions, refunds"
+   },
+   "landing": "admin",
+   "email": "platform-finance@demo.tunnel.test"
+  },
+  {
+   "key": "customer",
+   "group": "customers",
+   "name": {
+    "he": "דנה לוי",
+    "ar": "دانا ليفي",
+    "en": "Dana Levi"
+   },
+   "desc": {
+    "he": "לקוחה פרטית — מזמינה מדבקות ומבקשת הצעות",
+    "ar": "زبونة خاصة — تطلب ملصقات وعروض أسعار",
+    "en": "Private customer: orders stickers, requests quotes"
+   },
+   "landing": "home",
+   "email": "customer@demo.tunnel.test"
+  },
+  {
+   "key": "business_customer",
+   "group": "customers",
+   "name": {
+    "he": "יוסי מזרחי",
+    "ar": "يوسي مزراحي",
+    "en": "Yossi Mizrahi"
+   },
+   "desc": {
+    "he": "לקוח עסקי — מאפייה עם הזמנות פעילות",
+    "ar": "زبون تجاري — مخبز لديه طلبات نشطة",
+    "en": "Business customer: a bakery with live orders"
+   },
+   "landing": "almond-bakery-demo",
+   "email": "business-customer@demo.tunnel.test"
+  },
+  {
+   "key": "print_owner",
+   "group": "vendors",
+   "name": {
+    "he": "אורלי כהן",
+    "ar": "أورلي كوهين",
+    "en": "Orly Cohen"
+   },
+   "desc": {
+    "he": "בית דפוס — הזמנות, ייצור, צוות",
+    "ar": "مطبعة — طلبات وإنتاج وفريق",
+    "en": "Print house: orders, production, team"
+   },
+   "landing": "orly-print-demo",
+   "email": "print-owner@demo.tunnel.test"
+  },
+  {
+   "key": "agency_owner",
+   "group": "vendors",
+   "name": {
+    "he": "גל ברק",
+    "ar": "غال باراك",
+    "en": "Gal Barak"
+   },
+   "desc": {
+    "he": "משרד פרסום — CRM, פרויקטים, מסמכים, כספים",
+    "ar": "وكالة إعلان — CRM ومشاريع ومستندات ومالية",
+    "en": "Ad agency: CRM, projects, documents, finance"
+   },
+   "landing": "gal-agency-demo",
+   "email": "agency-owner@demo.tunnel.test"
+  },
+  {
+   "key": "designer_owner",
+   "group": "vendors",
+   "name": {
+    "he": "נור חטיב",
+    "ar": "نور خطيب",
+    "en": "Nour Khatib"
+   },
+   "desc": {
+    "he": "מעצבת גרפית עצמאית — לוגו ומיתוג",
+    "ar": "مصممة غرافيك مستقلة — شعارات وهوية",
+    "en": "Freelance graphic designer: logos, branding"
+   },
+   "landing": "nour-design-demo",
+   "email": "designer-owner@demo.tunnel.test"
+  },
+  {
+   "key": "signage_owner",
+   "group": "vendors",
+   "name": {
+    "he": "אבי שטרן",
+    "ar": "آفي شتيرن",
+    "en": "Avi Stern"
+   },
+   "desc": {
+    "he": "חברת שילוט — מדידה, ייצור, התקנה",
+    "ar": "شركة لافتات — قياس وإنتاج وتركيب",
+    "en": "Signage company: measuring, production, installation"
+   },
+   "landing": "north-signs-demo",
+   "email": "signage-owner@demo.tunnel.test"
+  },
+  {
+   "key": "outdoor_owner",
+   "group": "vendors",
+   "name": {
+    "he": "מירב אלון",
+    "ar": "ميراف ألون",
+    "en": "Merav Alon"
+   },
+   "desc": {
+    "he": "חברת שלטי חוצות — אתרי פרסום וקמפיינים",
+    "ar": "شركة لوحات طرقية — مواقع وحملات",
+    "en": "Outdoor media: billboard sites and campaigns"
+   },
+   "landing": "outdoor-il-demo",
+   "email": "outdoor-owner@demo.tunnel.test"
+  },
+  {
+   "key": "photographer",
+   "group": "vendors",
+   "name": {
+    "he": "עומר בן דוד",
+    "ar": "عومر بن دافيد",
+    "en": "Omer Ben David"
+   },
+   "desc": {
+    "he": "צלם — צילומי מוצר ואירועים",
+    "ar": "مصوّر — تصوير منتجات ومناسبات",
+    "en": "Photographer: product and event shoots"
+   },
+   "landing": "omer-photo-demo",
+   "email": "photographer@demo.tunnel.test"
+  },
+  {
+   "key": "video_owner",
+   "group": "vendors",
+   "name": {
+    "he": "שירן אבוטבול",
+    "ar": "شيرين أبوطبول",
+    "en": "Shiran Abutbul"
+   },
+   "desc": {
+    "he": "חברת הפקה — סרטוני פרסומת",
+    "ar": "شركة إنتاج — فيديوهات إعلانية",
+    "en": "Video production: commercials"
+   },
+   "landing": "frame-films-demo",
+   "email": "video-owner@demo.tunnel.test"
+  },
+  {
+   "key": "social_manager",
+   "group": "vendors",
+   "name": {
+    "he": "לינוי אשכנזי",
+    "ar": "لينوي أشكنازي",
+    "en": "Linoy Ashkenazi"
+   },
+   "desc": {
+    "he": "מנהלת סושיאל — ניהול עמודים ותוכן",
+    "ar": "مديرة سوشيال — إدارة صفحات ومحتوى",
+    "en": "Social media manager: pages and content"
+   },
+   "landing": "linoy-social-demo",
+   "email": "social-manager@demo.tunnel.test"
+  },
+  {
+   "key": "influencer",
+   "group": "vendors",
+   "name": {
+    "he": "מאיה טל",
+    "ar": "مايا طال",
+    "en": "Maya Tal"
+   },
+   "desc": {
+    "he": "משפיענית — שיתופי פעולה וביקורות מוצר",
+    "ar": "مؤثرة — تعاونات ومراجعات منتجات",
+    "en": "Influencer: collaborations, product reviews"
+   },
+   "landing": "maya-tal-demo",
+   "email": "influencer@demo.tunnel.test"
+  },
+  {
+   "key": "content_creator",
+   "group": "vendors",
+   "name": {
+    "he": "ראמי חדאד",
+    "ar": "رامي حداد",
+    "en": "Rami Haddad"
+   },
+   "desc": {
+    "he": "יוצר תוכן UGC — סרטונים קצרים למותגים",
+    "ar": "صانع محتوى UGC — فيديوهات قصيرة للعلامات",
+    "en": "UGC creator: short videos for brands"
+   },
+   "landing": "rami-ugc-demo",
+   "email": "content-creator@demo.tunnel.test"
+  },
+  {
+   "key": "print_pm",
+   "group": "staff",
+   "name": {
+    "he": "רוני אזולאי",
+    "ar": "روني أزولاي",
+    "en": "Roni Azulay"
+   },
+   "desc": {
+    "he": "מנהל פרויקטים בבית הדפוס",
+    "ar": "مدير مشاريع في المطبعة",
+    "en": "Project manager at the print house"
+   },
+   "landing": "orly-print-demo",
+   "email": "print-pm@demo.tunnel.test"
+  },
+  {
+   "key": "print_sales",
+   "group": "staff",
+   "name": {
+    "he": "שי פרץ",
+    "ar": "شاي بيرتس",
+    "en": "Shai Peretz"
+   },
+   "desc": {
+    "he": "מנהל מכירות — מאשר הזמנות",
+    "ar": "مدير مبيعات — يقبل الطلبات",
+    "en": "Sales manager: accepts orders"
+   },
+   "landing": "orly-print-demo",
+   "email": "print-sales@demo.tunnel.test"
+  },
+  {
+   "key": "print_designer",
+   "group": "staff",
+   "name": {
+    "he": "עדי גולן",
+    "ar": "عدي غولان",
+    "en": "Adi Golan"
+   },
+   "desc": {
+    "he": "גרפיקאית — הכנה לדפוס והגהות",
+    "ar": "مصممة — تجهيز للطباعة وبروفات",
+    "en": "Designer: prepress and proofs"
+   },
+   "landing": "orly-print-demo",
+   "email": "print-designer@demo.tunnel.test"
+  },
+  {
+   "key": "print_production",
+   "group": "staff",
+   "name": {
+    "he": "מוחמד עאסי",
+    "ar": "محمد عاصي",
+    "en": "Mohammad Assi"
+   },
+   "desc": {
+    "he": "עובד ייצור — רואה רק את המשימות שלו",
+    "ar": "عامل إنتاج — يرى مهامه فقط",
+    "en": "Production worker: sees only his tasks"
+   },
+   "landing": "orly-print-demo",
+   "email": "print-production@demo.tunnel.test"
+  },
+  {
+   "key": "print_finance",
+   "group": "staff",
+   "name": {
+    "he": "אילנה ברגר",
+    "ar": "إيلانا برغر",
+    "en": "Ilana Berger"
+   },
+   "desc": {
+    "he": "מנהלת כספים — הכנסות, הוצאות, רווחיות",
+    "ar": "مديرة مالية — دخل ومصاريف وربحية",
+    "en": "Finance manager: income, expenses, profitability"
+   },
+   "landing": "orly-print-demo",
+   "email": "print-finance@demo.tunnel.test"
+  },
+  {
+   "key": "print_support",
+   "group": "staff",
+   "name": {
+    "he": "טל רוזן",
+    "ar": "طال روزن",
+    "en": "Tal Rozen"
+   },
+   "desc": {
+    "he": "שירות לקוחות בבית הדפוס",
+    "ar": "خدمة العملاء في المطبعة",
+    "en": "Customer service at the print house"
+   },
+   "landing": "orly-print-demo",
+   "email": "print-support@demo.tunnel.test"
+  },
+  {
+   "key": "signage_installer",
+   "group": "staff",
+   "name": {
+    "he": "חאלד נסאר",
+    "ar": "خالد نصار",
+    "en": "Khaled Nassar"
+   },
+   "desc": {
+    "he": "מתקין שילוט בשטח",
+    "ar": "فنّي تركيب لافتات",
+    "en": "Sign installer in the field"
+   },
+   "landing": "north-signs-demo",
+   "email": "signage-installer@demo.tunnel.test"
+  },
+  {
+   "key": "agency_employee",
+   "group": "staff",
+   "name": {
+    "he": "נועה פרידמן",
+    "ar": "نوعا فريدمان",
+    "en": "Noa Friedman"
+   },
+   "desc": {
+    "he": "מעצבת במשרד הפרסום",
+    "ar": "مصممة في وكالة الإعلان",
+    "en": "Designer at the ad agency"
+   },
+   "landing": "gal-agency-demo",
+   "email": "agency-employee@demo.tunnel.test"
+  },
+  {
+   "key": "agency_social",
+   "group": "staff",
+   "name": {
+    "he": "עמית לוי",
+    "ar": "عميت ليفي",
+    "en": "Amit Levi"
+   },
+   "desc": {
+    "he": "מנהל סושיאל במשרד הפרסום",
+    "ar": "مدير سوشيال في الوكالة",
+    "en": "Social manager at the agency"
+   },
+   "landing": "gal-agency-demo",
+   "email": "agency-social@demo.tunnel.test"
+  }
+ ]
+}

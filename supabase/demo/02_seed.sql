@@ -1,0 +1,518 @@
+-- =============================================================================
+-- TUNNEL Demo Center — DEMO DATABASE ONLY. Never apply to production.
+-- Realistic, linked test data created through the same RPCs, triggers and RLS rules as production
+-- (each step runs "as" the demo user who would do it). demo.seed() rebuilds everything;
+-- public.demo_reset() wipes tenant data and reseeds (users are kept).
+-- Every organization is suffixed "-demo" and every person uses @demo.tunnel.test.
+-- =============================================================================
+create schema if not exists demo;
+revoke all on schema demo from public, anon, authenticated;
+
+create table if not exists demo.marker (id int primary key default 1 check (id = 1), seeded_at timestamptz, seed_runs int not null default 0);
+insert into demo.marker(id) values (1) on conflict do nothing;
+
+-- ---------------------------------------------------------------- helpers
+create or replace function demo.uid(k text) returns uuid language sql stable as $$
+  select id from public.profiles where email = replace(k, '_', '-') || '@demo.tunnel.test';
+$$;
+create or replace function demo.act(k text) returns uuid language plpgsql as $$
+declare v uuid := demo.uid(k);
+begin
+  if v is null then raise exception 'demo user % missing — run 01_users.sql first', k; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub', v, 'role', 'authenticated')::text, true);
+  return v;
+end $$;
+create or replace function demo.cat(s text) returns uuid language sql stable as $$ select id from public.categories where slug = s $$;
+create or replace function demo.org(s text) returns uuid language sql stable as $$ select id from public.organizations where slug = s $$;
+
+create or replace function demo.vendor(owner text, p_name text, p_slug text, p_types text[], p_cats text[], p_entity text, p_tax text,
+                                       p_tagline text, p_about text, p_areas text[]) returns uuid language plpgsql as $$
+declare v_org uuid; v_app uuid;
+begin
+  perform demo.act(owner);
+  v_org := (public.create_organization(p_name, p_slug, p_types::public.business_type[])).id;
+  v_app := (public.submit_vendor_application(v_org, jsonb_build_object(
+    'legal_entity', p_entity, 'legal_name', p_name, 'tax_id', p_tax, 'owner_name', (select full_name from public.profiles where id = demo.uid(owner)),
+    'contact_email', replace(owner, '_', '-') || '@demo.tunnel.test', 'contact_phone', '0500000000',
+    'business_types', to_jsonb(p_types), 'category_ids', (select jsonb_agg(demo.cat(c)) from unnest(p_cats) c),
+    'service_areas', to_jsonb(p_areas), 'about', p_about, 'accept_terms', true))).id;
+  perform demo.act('super_admin');
+  perform public.review_vendor_application(v_app, 'approved', null);
+  update public.vendor_pages set tagline = p_tagline where org_id = v_org;
+  return v_org;
+end $$;
+
+create or replace function demo.offer(owner text, p_org uuid, p_cat text, p_slug text, p_title text, p_summary text, p_cfg jsonb,
+                                      p_lead int, p_ful jsonb, p_ship int default 0, p_kind text default 'custom') returns uuid language plpgsql as $$
+declare v uuid;
+begin
+  insert into public.offerings(org_id, category_id, kind, slug, title, summary, config, lead_time_days, fulfillment, shipping_fee, created_by, status)
+  values (p_org, demo.cat(p_cat), p_kind::public.offering_kind, p_slug, p_title, p_summary, p_cfg, p_lead, p_ful, p_ship, demo.uid(owner), 'published')
+  returning id into v;
+  return v;
+end $$;
+
+create or replace function demo.member(p_org uuid, inviter text, who text, p_role text) returns void language plpgsql as $$
+declare tok text;
+begin
+  perform demo.act(inviter);
+  select token into tok from public.invite_member(p_org, replace(who, '_', '-') || '@demo.tunnel.test',
+                                                  (select id from public.org_roles where org_id = p_org and key = p_role));
+  perform demo.act(who);
+  perform public.accept_invitation(tok);
+end $$;
+
+create or replace function demo.buy(buyer text, p_org uuid, p_offering uuid, p_sel jsonb, p_brief jsonb, p_ful text, p_addr jsonb, p_note text)
+returns uuid language plpgsql as $$
+declare ci uuid; v_user uuid := demo.act(buyer);
+begin
+  insert into public.cart_items(user_id, offering_id, selection, brief) values (v_user, p_offering, p_sel, p_brief) returning id into ci;
+  return (public.place_order(p_org, array[ci], p_ful, p_addr, p_note))[1];
+end $$;
+
+create or replace function demo.move(who text, p_order uuid, p_steps text[], p_note text default null) returns void language plpgsql as $$
+declare s text;
+begin
+  perform demo.act(who);
+  foreach s in array p_steps loop perform public.transition_order(p_order, s::public.order_status, p_note); end loop;
+end $$;
+
+-- spreads an order's history over the last p_days days so timelines and dashboards look real
+create or replace function demo.backdate(p_order uuid, p_days numeric) returns void language plpgsql as $$
+declare v_start timestamptz := now() - make_interval(secs => p_days * 86400);
+begin
+  update public.orders set created_at = v_start where id = p_order;
+  with e as (select id, row_number() over (order by id) - 1 n, count(*) over () c from public.order_events where order_id = p_order)
+  update public.order_events oe set created_at = v_start + (now() - interval '20 minutes' - v_start) * (e.n::numeric / greatest(e.c - 1, 1))
+    from e where oe.id = e.id;
+end $$;
+
+-- ---------------------------------------------------------------- wipe (tenant data only; users, categories, templates, global rules stay)
+create or replace function demo.wipe() returns void language plpgsql as $$
+begin
+  delete from public.reviews;
+  delete from public.conversations;
+  delete from public.support_tickets;
+  delete from public.quote_requests;
+  update public.projects set order_id = null where order_id is not null;
+  update public.finance_entries set order_id = null where order_id is not null;
+  delete from public.orders;
+  delete from public.cart_items;
+  delete from public.file_assets;
+  delete from public.invitations;
+  delete from public.vendor_applications;
+  delete from public.early_access;
+  delete from public.organizations;          -- cascades: roles, members, offerings, pages, CRM, projects, tasks, docs, finance, org-specific commission rules
+  delete from public.audit_logs;
+  update public.profiles set last_org_id = null;
+end $$;
+
+-- ---------------------------------------------------------------- seed
+create or replace function demo.seed() returns jsonb language plpgsql as $$
+declare
+  print_org uuid; agency uuid; nour uuid; signs uuid; outdoor uuid; photo uuid; films uuid; social uuid; maya uuid; rami uuid;
+  bakery uuid; dana uuid; dana_studio uuid;
+  o_cards uuid; o_flyers uuid; o_stickers uuid; o_posters uuid; o_logo uuid; o_brand uuid; o_meta uuid; o_campaign uuid; o_signs uuid; o_install uuid;
+  o_bill uuid; o_prod uuid; o_event uuid; o_comm uuid; o_edit uuid; o_pages uuid; o_collab uuid; o_review uuid; o_ugc uuid;
+  ord1 uuid; ord2 uuid; ord3 uuid; ord4 uuid; ord5 uuid; ord6 uuid; ord7 uuid; ord8 uuid; ord9 uuid;
+  rfq1 uuid; rfq2 uuid; rfq3 uuid; q1 uuid; q2 uuid; rev uuid; conv uuid; tk uuid; app uuid;
+  c_bakery uuid; c_shoes uuid; c_clinic uuid; c_lead1 uuid; c_lead2 uuid; c_lead3 uuid; c_print uuid;
+  p1 uuid; p2 uuid; p3 uuid; pp uuid; ps uuid; d1 uuid; d2 uuid; d3 uuid; t uuid;
+  addr jsonb := '{"city":"חיפה","street":"דרך הים 12","zip":"3303612","phone":"0500000000"}';
+  ship jsonb := '{"pickup":true,"shipping":true,"digital":false}';
+  digital jsonb := '{"pickup":false,"shipping":false,"digital":true}';
+  onsite jsonb := '{"pickup":true,"shipping":false,"digital":false}';
+  needed date := current_date + 21;
+begin
+  update public.feature_flags set enabled = true where key = 'marketplace.orders';   -- demo only: order requests (no payment anywhere)
+  update public.feature_flags set enabled = false where key = 'auth.signup_open';    -- the demo is private; accounts come from 01_users.sql
+
+  -- ======================= businesses (each applies and is approved by the Super Admin)
+  print_org := demo.vendor('print_owner', 'דפוס אורלי', 'orly-print-demo', '{print_house}',
+    '{business-cards,flyers,stickers-labels,posters,brochures-catalogs,menus}', 'company', '594821993',
+    'דפוס דיגיטלי ואופסט, משלוח לכל הארץ', 'בית דפוס משפחתי בחיפה מאז 1998. כרטיסי ביקור, פליירים, מדבקות ותפריטים — עם הגהה לפני כל הדפסה.', '{חיפה והקריות,צפון,ארצי}');
+  agency := demo.vendor('agency_owner', 'גל — משרד פרסום', 'gal-agency-demo', '{ad_agency,digital_marketing}',
+    '{logo,branding,campaign-management,meta-ads,page-management}', 'company', '578657975',
+    'קמפיינים, מיתוג ודיגיטל לעסקים בצפון', 'משרד פרסום בוטיק: אסטרטגיה, קריאייטיב, מדיה ממומנת וניהול סושיאל.', '{צפון,מרכז}');
+  nour := demo.vendor('designer_owner', 'נור חטיב — עיצוב', 'nour-design-demo', '{graphic_designer}',
+    '{logo,branding,packaging-design,print-design}', 'exempt_dealer', '543231948',
+    'لوغو وهوية بصرية بالعربية والعبرية', 'מעצבת גרפית עצמאית מנצרת. לוגו, שפה גרפית ואריזות — בעברית, ערבית ואנגלית.', '{נצרת,צפון,ארצי}');
+  signs := demo.vendor('signage_owner', 'שלטי הצפון', 'north-signs-demo', '{signage}',
+    '{signs,illuminated-signs,window-graphics,installation,vehicle-wraps}', 'company', '529170342',
+    'שילוט חוץ ופנים כולל מדידה והתקנה', 'ייצור והתקנה של שלטי חזית, שלטים מוארים ומיתוג רכבים. צוות התקנה עם ציוד הרמה.', '{צפון,חיפה והקריות}');
+  outdoor := demo.vendor('outdoor_owner', 'מדיה חוצות ישראל', 'outdoor-il-demo', '{outdoor_media}',
+    '{billboards,digital-screens}', 'company', '521590109',
+    'שלטי חוצות ומסכים דיגיטליים בצירים מרכזיים', 'מפעילה אתרי פרסום חוצות בכבישים 2, 4 ו-22 ומסכים דיגיטליים בערים.', '{ארצי}');
+  photo := demo.vendor('photographer', 'עומר בן דוד צילום', 'omer-photo-demo', '{photographer}',
+    '{product-photography,food-photography,event-photography}', 'exempt_dealer', '538528084',
+    'צילומי מוצר ואוכל בסטודיו ובלוקיישן', 'צלם מוצר ואוכל עם סטודיו בקריות. מסירה תוך 5 ימי עבודה.', '{חיפה והקריות,צפון}');
+  films := demo.vendor('video_owner', 'פריים הפקות', 'frame-films-demo', '{production_company}',
+    '{commercials,video-editing,drone,motion-graphics}', 'company', '528807290',
+    'סרטוני פרסומת מהתסריט ועד העריכה', 'חברת הפקה: פרסומות לרשתות, סרטי תדמית, רחפן ומושן.', '{ארצי}');
+  social := demo.vendor('social_manager', 'לינוי סושיאל', 'linoy-social-demo', '{social_manager}',
+    '{page-management,content-creation,reels}', 'exempt_dealer', '501759898',
+    'ניהול עמודים לעסקים קטנים', 'ניהול אינסטגרם ופייסבוק לעסקים מקומיים: תכנון, צילום ריילס ופרסום.', '{מרכז,ארצי}');
+  maya := demo.vendor('influencer', 'מאיה טל', 'maya-tal-demo', '{influencer}',
+    '{collaborations,product-reviews}', 'exempt_dealer', '558948113',
+    'לייפסטייל ואוכל · 85K עוקבים', 'יוצרת תוכן לייפסטייל ואוכל. שיתופי פעולה עם מותגים מקומיים.', '{ארצי}');
+  rami := demo.vendor('content_creator', 'ראמי חדאד UGC', 'rami-ugc-demo', '{content_creator}',
+    '{ugc,reels}', 'exempt_dealer', '508838737',
+    'فيديوهات UGC قصيرة للعلامات التجارية', 'יוצר סרטוני UGC בעברית ובערבית למותגים ולחנויות אונליין.', '{ארצי}');
+
+  -- ======================= teams (invited and accepted, like real employees)
+  perform demo.member(print_org, 'print_owner', 'print_pm', 'project_manager');
+  perform demo.member(print_org, 'print_owner', 'print_sales', 'sales');
+  perform demo.member(print_org, 'print_owner', 'print_designer', 'designer');
+  perform demo.member(print_org, 'print_owner', 'print_production', 'production');
+  perform demo.member(print_org, 'print_owner', 'print_finance', 'finance');
+  perform demo.member(print_org, 'print_owner', 'print_support', 'support');
+  perform demo.member(signs, 'signage_owner', 'signage_installer', 'installer');
+  perform demo.member(agency, 'agency_owner', 'agency_employee', 'designer');
+  perform demo.member(agency, 'agency_owner', 'agency_social', 'social_manager');
+
+  -- ======================= catalog
+  perform demo.act('print_owner');
+  o_cards := demo.offer('print_owner', print_org, 'business-cards', 'business-cards', 'כרטיסי ביקור פרימיום', 'נייר 350–400 גרם, למינציה מט או סופט-טאץ׳, הדפסה דו-צדדית',
+    '{"pricing":{"mode":"configurable","unit":"piece","setup_fee":3000,"quantity":{"min":100,"max":5000,"step":100},
+      "tiers":[{"min_qty":100,"unit_price":45},{"min_qty":500,"unit_price":28},{"min_qty":1000,"unit_price":20}]},
+      "options":[{"key":"paper","type":"select","required":true,"label":{"he":"נייר","ar":"ورق","en":"Paper"},
+         "choices":[{"value":"350g","label":{"he":"350 גרם","ar":"350 غ","en":"350gsm"}},{"value":"400g","label":{"he":"400 גרם פרימיום","ar":"400 غ فاخر","en":"400gsm premium"},"price":{"mode":"per_unit","amount":8}}]},
+       {"key":"finish","type":"select","required":true,"label":{"he":"גימור","ar":"تشطيب","en":"Finish"},
+         "choices":[{"value":"none","label":{"he":"ללא","ar":"بدون","en":"None"}},{"value":"matte","label":{"he":"למינציה מט","ar":"تغليف مطفي","en":"Matte lamination"},"price":{"mode":"per_unit","amount":6}},
+                    {"value":"soft-touch","label":{"he":"סופט-טאץ׳","ar":"سوفت تاتش","en":"Soft-touch"},"price":{"mode":"per_unit","amount":12}}]},
+       {"key":"sides","type":"select","required":true,"label":{"he":"צדדים","ar":"الوجه","en":"Sides"},
+         "choices":[{"value":"single","label":{"he":"חד-צדדי","ar":"وجه واحد","en":"Single-sided"}},{"value":"double","label":{"he":"דו-צדדי","ar":"وجهان","en":"Double-sided"},"price":{"mode":"per_unit","amount":10}}]}]}',
+    3, ship, 3500, 'physical');
+  o_flyers := demo.offer('print_owner', print_org, 'flyers', 'flyers', 'פליירים A5 / A4', 'נייר כרומו 170 גרם, צבע מלא',
+    '{"pricing":{"mode":"configurable","unit":"piece","quantity":{"min":500,"max":20000,"step":500},
+      "tiers":[{"min_qty":500,"unit_price":18},{"min_qty":2000,"unit_price":11},{"min_qty":5000,"unit_price":7}]},
+      "options":[{"key":"size","type":"select","required":true,"label":{"he":"גודל","ar":"المقاس","en":"Size"},
+        "choices":[{"value":"a5","label":{"he":"A5","ar":"A5","en":"A5"}},{"value":"a4","label":{"he":"A4","ar":"A4","en":"A4"},"price":{"mode":"per_unit","amount":6}}]}]}',
+    4, ship, 3500, 'physical');
+  o_stickers := demo.offer('print_owner', print_org, 'stickers-labels', 'stickers', 'מדבקות בחיתוך', 'מדבקות ויניל עמידות למים, עגולות או בחיתוך צורני',
+    '{"pricing":{"mode":"configurable","unit":"piece","quantity":{"min":100,"max":5000,"step":100},
+      "tiers":[{"min_qty":100,"unit_price":60},{"min_qty":1000,"unit_price":30}]},
+      "options":[{"key":"shape","type":"select","required":true,"label":{"he":"צורה","ar":"الشكل","en":"Shape"},
+        "choices":[{"value":"round","label":{"he":"עגול","ar":"دائري","en":"Round"}},{"value":"die-cut","label":{"he":"חיתוך צורני","ar":"قص حسب الشكل","en":"Die-cut"},"price":{"mode":"fixed","amount":15000}}]}]}',
+    3, ship, 2500, 'physical');
+  o_posters := demo.offer('print_owner', print_org, 'posters', 'posters', 'פוסטרים 50×70', 'הדפסה על נייר מט 200 גרם',
+    '{"pricing":{"mode":"fixed","unit":"piece","base_price":4500,"quantity":{"min":1,"max":200,"step":1}}}', 2, ship, 3500, 'physical');
+
+  perform demo.act('designer_owner');
+  o_logo := demo.offer('designer_owner', nour, 'logo', 'logo', 'עיצוב לוגו', '3 סקיצות, 2 סבבי תיקונים, קבצים פתוחים',
+    '{"pricing":{"mode":"fixed","unit":"piece","base_price":180000,"quantity":{"min":1,"max":1}},
+      "options":[{"key":"package","type":"select","required":true,"label":{"he":"חבילה","ar":"الباقة","en":"Package"},
+        "choices":[{"value":"basic","label":{"he":"לוגו","ar":"شعار","en":"Logo"}},{"value":"identity","label":{"he":"לוגו + שפה גרפית","ar":"شعار + هوية","en":"Logo + identity"},"price":{"mode":"fixed","amount":120000}}]}]}',
+    10, digital);
+  o_brand := demo.offer('designer_owner', nour, 'packaging-design', 'packaging', 'עיצוב אריזה', 'הצעת מחיר לפי מספר המוצרים',
+    '{"pricing":{"mode":"quote","quantity":{"min":1,"max":50}}}', 14, digital);
+
+  perform demo.act('agency_owner');
+  o_meta := demo.offer('agency_owner', agency, 'meta-ads', 'meta-ads', 'ניהול קמפיין ממומן במטא — חודש', 'הקמה, קריאייטיב, אופטימיזציה ודוח חודשי (תקציב המדיה בנפרד)',
+    '{"pricing":{"mode":"fixed","unit":"piece","base_price":250000,"quantity":{"min":1,"max":12}}}', 5, digital, 0, 'service');
+  o_campaign := demo.offer('agency_owner', agency, 'campaign-management', 'campaign', 'קמפיין 360°', 'אסטרטגיה, קריאייטיב ומדיה — הצעת מחיר אישית',
+    '{"pricing":{"mode":"quote","quantity":{"min":1,"max":1}}}', 21, digital, 0, 'service');
+
+  perform demo.act('signage_owner');
+  o_signs := demo.offer('signage_owner', signs, 'signs', 'front-sign', 'שלט חזית לפי מידה', 'מחיר למ״ר, כולל עיצוב בסיסי. התקנה בנפרד',
+    '{"pricing":{"mode":"configurable","unit":"sqm","quantity":{"min":1,"max":5},"dimensions":{"min_w":30,"max_w":600,"min_h":20,"max_h":300},
+      "tiers":[{"min_qty":1,"unit_price":65000}]},
+      "options":[{"key":"material","type":"select","required":true,"label":{"he":"חומר","ar":"المادة","en":"Material"},
+        "choices":[{"value":"pvc","label":{"he":"PVC","ar":"PVC","en":"PVC"}},{"value":"aluminum","label":{"he":"אלומיניום מרוכב","ar":"ألومنيوم مركّب","en":"Aluminium composite"},"price":{"mode":"per_unit","amount":20000}}]}]}',
+    10, onsite, 0, 'physical');
+  o_install := demo.offer('signage_owner', signs, 'installation', 'installation', 'התקנת שלט', 'צוות התקנה עם סל הרמה, עד 6 מטר',
+    '{"pricing":{"mode":"fixed","unit":"piece","base_price":45000,"quantity":{"min":1,"max":10}}}', 5, onsite, 0, 'service');
+
+  perform demo.act('outdoor_owner');
+  o_bill := demo.offer('outdoor_owner', outdoor, 'billboards', 'road-22', 'שלט חוצות כביש 22 — שבועיים', 'שלט 12×4 מ׳ בכניסה לחיפה, כ-90 אלף רכבים ביום. כולל הדפסה והתקנה',
+    '{"pricing":{"mode":"fixed","unit":"piece","base_price":1200000,"quantity":{"min":1,"max":12}}}', 7, onsite, 0, 'service');
+
+  perform demo.act('photographer');
+  o_prod := demo.offer('photographer', photo, 'product-photography', 'product', 'צילומי מוצר', 'מחיר לתמונה ערוכה, רקע לבן או צבעוני',
+    '{"pricing":{"mode":"configurable","unit":"piece","quantity":{"min":10,"max":200,"step":5},"tiers":[{"min_qty":10,"unit_price":9000},{"min_qty":30,"unit_price":7000}]}}',
+    5, digital, 0, 'service');
+  o_event := demo.offer('photographer', photo, 'event-photography', 'events', 'צילום אירוע עסקי', 'עד 4 שעות, 150 תמונות ערוכות',
+    '{"pricing":{"mode":"fixed","unit":"piece","base_price":250000,"quantity":{"min":1,"max":1}}}', 7, digital, 0, 'service');
+
+  perform demo.act('video_owner');
+  o_comm := demo.offer('video_owner', films, 'commercials', 'commercial', 'סרטון פרסומת', 'הפקה מלאה — הצעת מחיר לפי תסריט',
+    '{"pricing":{"mode":"quote","quantity":{"min":1,"max":5}}}', 21, digital, 0, 'service');
+  o_edit := demo.offer('video_owner', films, 'video-editing', 'editing', 'עריכת וידאו לרשתות', 'עד 60 שניות, כתוביות ומוזיקה',
+    '{"pricing":{"mode":"fixed","unit":"piece","base_price":120000,"quantity":{"min":1,"max":20}}}', 4, digital, 0, 'service');
+
+  perform demo.act('social_manager');
+  o_pages := demo.offer('social_manager', social, 'page-management', 'monthly', 'ניהול אינסטגרם ופייסבוק — חודש', '12 פוסטים, 4 ריילס, סטוריז שבועיים',
+    '{"pricing":{"mode":"fixed","unit":"piece","base_price":350000,"quantity":{"min":1,"max":12}}}', 7, digital, 0, 'subscription');
+
+  perform demo.act('influencer');
+  o_collab := demo.offer('influencer', maya, 'collaborations', 'collab', 'שיתוף פעולה: ריל + 3 סטוריז', 'כולל אישור תוכן לפני פרסום',
+    '{"pricing":{"mode":"fixed","unit":"piece","base_price":300000,"quantity":{"min":1,"max":3}}}', 10, digital, 0, 'service');
+  o_review := demo.offer('influencer', maya, 'product-reviews', 'review', 'ביקורת מוצר בסטוריז', 'חוויית שימוש אמיתית, 3–5 סטוריז',
+    '{"pricing":{"mode":"fixed","unit":"piece","base_price":150000,"quantity":{"min":1,"max":3}}}', 7, digital, 0, 'service');
+
+  perform demo.act('content_creator');
+  o_ugc := demo.offer('content_creator', rami, 'ugc', 'ugc', 'סרטוני UGC', 'סרטון 15–30 שניות, צילום בטלפון, עברית או ערבית',
+    '{"pricing":{"mode":"configurable","unit":"piece","base_price":85000,"quantity":{"min":1,"max":20}},
+      "options":[{"key":"usage","type":"select","required":true,"label":{"he":"זכויות שימוש","ar":"حقوق الاستخدام","en":"Usage rights"},
+        "choices":[{"value":"organic","label":{"he":"אורגני","ar":"عضوي","en":"Organic"}},{"value":"ads","label":{"he":"כולל ממומן","ar":"يشمل الممول","en":"Incl. paid ads"},"price":{"mode":"fixed","amount":40000}}]}]}',
+    7, digital, 0, 'service');
+
+  -- ======================= customers
+  perform demo.act('business_customer');
+  bakery := (public.create_organization('מאפיית השקד', 'almond-bakery-demo', '{customer}')).id;
+  perform demo.act('customer');
+  dana := (public.create_organization('דנה לוי', 'dana-levi-demo', '{customer}')).id;
+  -- Dana also runs a small studio that applied to sell — waiting for the Super Admin
+  dana_studio := (public.create_organization('דנה — איור ועיצוב', 'dana-studio-demo', '{graphic_designer}')).id;
+  perform public.submit_vendor_application(dana_studio, jsonb_build_object('legal_entity', 'exempt_dealer', 'legal_name', 'דנה לוי', 'tax_id', '524704558',
+    'owner_name', 'דנה לוי', 'contact_email', 'customer@demo.tunnel.test', 'contact_phone', '0500000000',
+    'business_types', '["graphic_designer"]'::jsonb, 'category_ids', jsonb_build_array(demo.cat('illustration'), demo.cat('logo')),
+    'portfolio_urls', '["https://www.behance.net/"]'::jsonb,
+    'about', 'מאיירת ומעצבת. איורים לספרי ילדים, אריזות ולוגואים.', 'accept_terms', true));
+  update public.profiles set last_org_id = dana where id = demo.uid('customer');
+
+  -- ======================= orders through the real state machine
+  -- 1. Business cards: the whole path — customer → print house → designer proof → production → shipped → completed → review
+  ord1 := demo.buy('business_customer', bakery, o_cards, '{"quantity":500,"options":{"paper":"400g","finish":"soft-touch","sides":"double"}}',
+    '{"has_design":"yes","notes":"לוגו בצד אחד, פרטי קשר בצד השני. לשמור על הזהב בלוגו."}', 'shipping', addr, 'בבקשה לשלוח הגהה לפני הדפסה');
+  perform demo.move('print_sales', ord1, '{accepted}');
+  perform demo.act('print_designer');
+  perform public.add_order_note(ord1, 'הגהה נשלחה ללקוח — הוגדלו השוליים ב-3 מ״מ לחיתוך');
+  perform demo.act('business_customer');
+  perform public.add_order_note(ord1, 'ההגהה מאושרת, אפשר להדפיס');
+  perform demo.move('print_owner', ord1, '{in_production,ready}');
+  perform demo.move('print_sales', ord1, '{shipped,delivered}');
+  perform demo.move('business_customer', ord1, '{completed}');
+  perform demo.act('business_customer');
+  rev := public.leave_review(ord1, 5, 'איכות הדפסה מעולה, הסופט-טאץ׳ מרגיש יוקרתי. ההגהה חסכה לנו טעות.');
+  perform demo.act('print_owner');
+  perform public.reply_review(rev, 'תודה רבה! שמחים שהכרטיסים יצאו בדיוק כמו שרציתם.');
+  perform demo.backdate(ord1, 12);
+
+  -- 2. Flyers in production (linked to a print project with tasks)
+  ord2 := demo.buy('business_customer', bakery, o_flyers, '{"quantity":2000,"options":{"size":"a5"}}',
+    '{"has_design":"need","notes":"פלייר לפתיחת הסניף החדש — תמונות של חלות ועוגות"}', 'shipping', addr, null);
+  perform demo.move('print_sales', ord2, '{accepted}');
+  perform demo.move('print_owner', ord2, '{in_production}');
+  perform demo.backdate(ord2, 3);
+
+  -- 3. Stickers waiting for the print house to accept (try it as the sales manager)
+  ord3 := demo.buy('customer', dana, o_stickers, '{"quantity":300,"options":{"shape":"die-cut"}}',
+    '{"has_design":"yes","notes":"מדבקות לחנות האינטרנט — 5 ס״מ"}', 'pickup', null, null);
+  perform demo.backdate(ord3, 0.3);
+
+  -- 4. Declined order (with the reason the customer sees)
+  ord4 := demo.buy('customer', dana, o_flyers, '{"quantity":500,"options":{"size":"a4"}}', '{"has_design":"yes"}', 'pickup', null, null);
+  perform demo.move('print_sales', ord4, '{declined}', 'הקובץ שצורף ברזולוציה נמוכה מדי — נשמח לקבל PDF באיכות דפוס ולפתוח הזמנה חדשה');
+  perform demo.backdate(ord4, 9);
+
+  -- 5. Product photos delivered, waiting for the customer to confirm
+  ord5 := demo.buy('business_customer', bakery, o_prod, '{"quantity":20}',
+    '{"products_count":8,"images_count":20,"background":"white","outputs":["web","social"]}', 'digital', null, null);
+  perform demo.move('photographer', ord5, '{accepted,in_production,ready,delivered}');
+  perform demo.backdate(ord5, 6);
+
+  -- 6. Front sign accepted; a field measurement is scheduled
+  ord6 := demo.buy('business_customer', bakery, o_signs, '{"quantity":1,"width":240,"height":80,"options":{"material":"aluminum"}}',
+    '{"measured":"visit","site_address":"דרך הים 12, חיפה","permit":"unknown","notes":"שלט מעל הוויטרינה"}', 'pickup', null, null);
+  perform demo.move('signage_owner', ord6, '{accepted}');
+  perform demo.backdate(ord6, 2);
+
+  -- 7. B2B: the agency orders posters for a client campaign — ready for pickup
+  ord7 := demo.buy('agency_owner', agency, o_posters, '{"quantity":40}', '{"has_design":"yes","notes":"פוסטרים לקמפיין רשת צעד"}', 'pickup', null, null);
+  perform demo.move('print_sales', ord7, '{accepted}');
+  perform demo.move('print_owner', ord7, '{in_production,ready}');
+  perform demo.backdate(ord7, 4);
+
+  -- 8. UGC videos completed with a 4-star review
+  ord8 := demo.buy('customer', dana, o_ugc, '{"quantity":3,"options":{"usage":"organic"}}',
+    '{"goal":"השקת קולקציית מדבקות","product":"מדבקות מאוירות","platforms":["instagram","tiktok"],"deliverables_wanted":"3 סרטונים אנכיים של 20 שניות","usage":"90d"}',
+    'digital', null, null);
+  perform demo.move('content_creator', ord8, '{accepted,in_production,ready,delivered}');
+  perform demo.move('customer', ord8, '{completed}');
+  perform demo.act('customer');
+  perform public.leave_review(ord8, 4, 'סרטונים טבעיים ומצחיקים. היה עיכוב של יום אבל התוצאה שווה.');
+  perform demo.backdate(ord8, 20);
+
+  -- 9. Monthly social management, in production
+  ord9 := demo.buy('business_customer', bakery, o_pages, '{"quantity":1}',
+    '{"pages":2,"platforms":["instagram","facebook"],"posts":12,"reels":4,"goal":"יותר הזמנות לעוגות אירועים","language":["he","ar"]}', 'digital', null, null);
+  perform demo.move('social_manager', ord9, '{accepted,in_production}');
+  perform demo.backdate(ord9, 8);
+
+  -- ======================= quote requests
+  -- logo redesign: two businesses quote, the customer accepts the designer → becomes an order
+  perform demo.act('business_customer');
+  rfq1 := public.create_quote_request(bakery, demo.cat('logo'), null, null, 'מיתוג מחדש למאפייה',
+    '{"business_name":"מאפיית השקד","industry":"מאפייה ובית קפה","goal":"להיראות מודרניים בלי לאבד את החום המשפחתי","uses":["print","signage","packaging"],"style":["classic","handmade"],"language":["he","ar"]}',
+    300000, 600000, needed);
+  perform demo.act('designer_owner');
+  q1 := public.submit_quote(rfq1, nour, 420000, 14, 'לוגו, פלטת צבעים, טיפוגרפיה ותבנית לשקית ולשלט', 3, true, 'שימוש מלא ללא הגבלה', current_date + 30);
+  perform demo.act('agency_owner');
+  q2 := public.submit_quote(rfq1, agency, 580000, 21, 'מחקר, 3 כיווני עיצוב, ספר מותג מלא', 2, true, 'שימוש מלא', current_date + 30);
+  perform demo.act('business_customer');
+  o_logo := public.accept_quote(q1, 'digital', null, 'מתרגשים! נשלח תמונות של המאפייה');
+  perform demo.move('designer_owner', o_logo, '{accepted,in_production}');
+  perform demo.backdate(o_logo, 5);
+
+  -- commercial: open, one quote waiting for the customer
+  perform demo.act('business_customer');
+  rfq2 := public.create_quote_request(bakery, demo.cat('commercials'), null, null, 'סרטון לפתיחת הסניף החדש',
+    '{"goal":"להביא קהל לפתיחה","length":"30","format":["9x16","16x9"],"platforms":["instagram","facebook","tiktok"],"script":"need","services":["shoot","edit","music"],"rights":"paid"}',
+    800000, 1500000, needed);
+  perform demo.act('video_owner');
+  perform public.submit_quote(rfq2, films, 1250000, 18, 'תסריט, יום צילום, עריכה לשני פורמטים, מוזיקה מורשית', 2, false, 'אורגני וממומן לשנה', current_date + 20);
+
+  -- billboard: sent to the outdoor company, quoted
+  perform demo.act('customer');
+  rfq3 := public.create_quote_request(dana, demo.cat('billboards'), null, outdoor, 'שלט חוצות לחודש דצמבר',
+    '{"measured":"yes","notes":"קמפיין חנוכה לחנות האונליין","budget":20000}', 1500000, 2500000, needed);
+  perform demo.act('outdoor_owner');
+  perform public.submit_quote(rfq3, outdoor, 2160000, 7, 'כביש 22 — 4 שבועות, כולל הדפסת ויניל והתקנה', 0, false, 'תקופת הקמפיין', current_date + 14);
+
+  -- ======================= conversations
+  perform demo.act('business_customer');
+  conv := public.order_conversation(ord2);
+  perform public.send_message(conv, bakery, 'היי, אפשר להוסיף את כתובת הסניף החדש בתחתית הפלייר?');
+  perform demo.act('print_sales');
+  perform public.send_message(conv, print_org, 'בטח, עדי מעדכנת את הקובץ ותשלח הגהה עד הצהריים.');
+  perform demo.act('business_customer');
+  conv := public.start_conversation(bakery, nour, 'שאלה על אריזות לעוגיות');
+  perform public.send_message(conv, bakery, 'אחרי הלוגו נרצה גם קופסת עוגיות. את עושה גם אריזות?');
+  perform demo.act('designer_owner');
+  perform public.send_message(conv, nour, 'כן! נסגור קודם את הלוגו ואז אשלח הצעה לאריזה.');
+
+  -- ======================= support
+  perform demo.act('business_customer');
+  tk := public.open_ticket(bakery, 'order', 'מתי מגיעים למדידה לשלט?', 'ההזמנה אושרה לפני יומיים ועוד לא קבענו מדידה.', ord6);
+  perform demo.act('platform_support');
+  perform public.assign_ticket(tk, demo.uid('platform_support'));
+  perform public.reply_ticket(tk, 'פנינו לשלטי הצפון — המתקין יתקשר אליכם היום לתיאום.', false);
+  perform public.reply_ticket(tk, 'הספק מגיב תוך 24 שעות בדרך כלל. לבדוק שוב מחר.', true);
+  perform demo.act('customer');
+  tk := public.open_ticket(dana, 'account', 'איך מוסיפים עוד משתמש לסביבת העבודה?', 'אני רוצה לצרף את השותפה שלי.');
+  perform demo.act('platform_support');
+  perform public.reply_ticket(tk, 'בסביבת העבודה ← צוות ← הזמנת חבר. אפשר לבחור לה הרשאות.', false);
+  perform public.set_ticket_status(tk, 'resolved');
+
+  -- ======================= Business OS: agency
+  perform demo.act('agency_owner');
+  insert into public.contacts(org_id, kind, name, company, email, phone, source, linked_org_id, tags, created_by) values
+    (agency, 'client', 'יוסי מזרחי', 'מאפיית השקד', 'business-customer@demo.tunnel.test', '0500000000', 'marketplace', bakery, '{מסעדנות}', demo.uid('agency_owner')) returning id into c_bakery;
+  insert into public.contacts(org_id, kind, name, company, email, source, tags, created_by) values
+    (agency, 'client', 'רינת שגב', 'רשת צעד — נעליים', 'rinat@shoes.example', 'referral', '{קמעונאות,ריטיינר}', demo.uid('agency_owner')) returning id into c_shoes;
+  insert into public.contacts(org_id, kind, name, company, source, lead_stage, created_by) values
+    (agency, 'lead', 'ד״ר סמיר עודה', 'מרפאת שיניים נצרת', 'website', 'proposal', demo.uid('agency_owner')) returning id into c_clinic;
+  insert into public.contacts(org_id, kind, name, company, source, lead_stage, created_by) values
+    (agency, 'lead', 'מיכל דהן', 'סטודיו פילאטיס', 'social', 'new', demo.uid('agency_owner')) returning id into c_lead1;
+  insert into public.contacts(org_id, kind, name, company, source, lead_stage, created_by) values
+    (agency, 'lead', 'אחמד זועבי', 'מוסך זועבי', 'referral', 'contacted', demo.uid('agency_owner')) returning id into c_lead2;
+  insert into public.contacts(org_id, kind, name, company, source, lead_stage, created_by) values
+    (agency, 'lead', 'ליאת ברק', 'חנות פרחים', 'website', 'lost', demo.uid('agency_owner')) returning id into c_lead3;
+  insert into public.contacts(org_id, kind, name, company, linked_org_id, created_by) values
+    (agency, 'supplier', 'אורלי כהן', 'דפוס אורלי', print_org, demo.uid('agency_owner'));
+
+  insert into public.projects(org_id, client_id, title, description, status, start_date, due_date, budget, manager_id, created_by)
+  values (agency, c_shoes, 'קמפיין חורף — רשת צעד', 'קמפיין ממומן + פוסטרים בחנויות + 8 ריילס', 'active', current_date - 10, current_date + 20, 1800000, demo.uid('agency_owner'), demo.uid('agency_owner'))
+  returning id into p1;
+  insert into public.projects(org_id, client_id, title, status, start_date, due_date, budget, manager_id, created_by)
+  values (agency, c_bakery, 'דף נחיתה לסניף החדש', 'planning', current_date + 3, current_date + 30, 650000, demo.uid('agency_owner'), demo.uid('agency_owner'))
+  returning id into p2;
+  insert into public.projects(org_id, client_id, title, status, start_date, due_date, budget, created_by)
+  values (agency, c_shoes, 'סטוריז לסוף עונה', 'done', current_date - 40, current_date - 15, 300000, demo.uid('agency_owner')) returning id into p3;
+  insert into public.project_members(project_id, user_id) values (p1, demo.uid('agency_employee')), (p1, demo.uid('agency_social')), (p2, demo.uid('agency_employee'));
+  insert into public.tasks(org_id, project_id, title, status, priority, assignee_id, due_date, created_by) values
+    (agency, p1, 'קונספט קריאייטיב — 3 כיוונים', 'done', 'high', demo.uid('agency_employee'), current_date - 6, demo.uid('agency_owner')),
+    (agency, p1, 'עיצוב פוסטר לחנויות', 'review', 'high', demo.uid('agency_employee'), current_date + 1, demo.uid('agency_owner')),
+    (agency, p1, 'תסריטים ל-8 ריילס', 'in_progress', 'normal', demo.uid('agency_social'), current_date + 4, demo.uid('agency_owner')),
+    (agency, p1, 'הקמת קהלים בקמפיין מטא', 'todo', 'urgent', demo.uid('agency_social'), current_date + 2, demo.uid('agency_owner')),
+    (agency, p1, 'הזמנת פוסטרים מבית הדפוס', 'done', 'normal', demo.uid('agency_owner'), current_date - 4, demo.uid('agency_owner')),
+    (agency, p2, 'אפיון דף נחיתה', 'todo', 'normal', demo.uid('agency_employee'), current_date + 6, demo.uid('agency_owner')),
+    (agency, null, 'לחזור למרפאת השיניים עם הצעה', 'todo', 'high', demo.uid('agency_owner'), current_date + 1, demo.uid('agency_owner'));
+  select id into t from public.tasks where project_id = p1 and title like 'קונספט%';
+  insert into public.time_entries(org_id, user_id, project_id, task_id, work_date, minutes, note) values
+    (agency, demo.uid('agency_employee'), p1, t, current_date - 8, 240, 'סקיצות'), (agency, demo.uid('agency_employee'), p1, t, current_date - 7, 180, 'הצגה ללקוח'),
+    (agency, demo.uid('agency_social'), p1, null, current_date - 2, 120, 'מחקר מתחרים');
+
+  insert into public.biz_documents(org_id, kind, client_id, project_id, status, items, notes, created_by) values
+    (agency, 'quote', c_shoes, p1, 'accepted', '[{"description":"קריאייטיב וקונספט","qty":1,"unit_price":600000},{"description":"ניהול קמפיין ממומן (חודש)","qty":2,"unit_price":250000},{"description":"הפקת ריילס","qty":8,"unit_price":87500}]', 'תקציב המדיה משולם ישירות למטא', demo.uid('agency_owner'))
+    returning id into d1;
+  insert into public.biz_documents(org_id, kind, client_id, project_id, status, items, created_by) values
+    (agency, 'work_order', c_shoes, p1, 'sent', '[{"description":"40 פוסטרים 50×70 — דפוס אורלי","qty":40,"unit_price":4500}]', demo.uid('agency_owner')) returning id into d2;
+  insert into public.biz_documents(org_id, kind, client_id, project_id, status, items, created_by) values
+    (agency, 'invoice_record', c_shoes, p3, 'paid', '[{"description":"סטוריז לסוף עונה","qty":1,"unit_price":300000}]', demo.uid('agency_owner')) returning id into d3;
+  insert into public.biz_documents(org_id, kind, client_id, status, items, valid_until, created_by) values
+    (agency, 'quote', c_clinic, 'sent', '[{"description":"מיתוג מרפאה","qty":1,"unit_price":450000},{"description":"אתר תדמית","qty":1,"unit_price":900000}]', current_date + 14, demo.uid('agency_owner'));
+  insert into public.finance_entries(org_id, kind, amount, entry_date, category, description, contact_id, project_id, document_id, created_by) values
+    (agency, 'income', 300000, current_date - 15, 'services', 'סטוריז לסוף עונה', c_shoes, p3, d3, demo.uid('agency_owner')),
+    (agency, 'income', 900000, current_date - 9, 'services', 'מקדמה — קמפיין חורף', c_shoes, p1, d1, demo.uid('agency_owner')),
+    (agency, 'expense', 180000, current_date - 4, 'suppliers', 'פוסטרים — דפוס אורלי', null, p1, d2, demo.uid('agency_owner')),
+    (agency, 'expense', 120000, current_date - 6, 'subcontractors', 'צלם לריילס', null, p1, null, demo.uid('agency_owner')),
+    (agency, 'expense', 25000, current_date - 20, 'software', 'מנויי תוכנה', null, null, null, demo.uid('agency_owner')),
+    (agency, 'expense', 450000, current_date - 25, 'rent', 'שכירות משרד', null, null, null, demo.uid('agency_owner'));
+
+  -- ======================= Business OS: print house (order → project → tasks for each worker)
+  perform demo.act('print_owner');
+  insert into public.contacts(org_id, kind, name, company, linked_org_id, source, created_by) values
+    (print_org, 'client', 'יוסי מזרחי', 'מאפיית השקד', bakery, 'marketplace', demo.uid('print_owner')) returning id into c_print;
+  insert into public.contacts(org_id, kind, name, company, source, created_by) values
+    (print_org, 'supplier', 'נייר הצפון', 'ספק נייר', 'direct', demo.uid('print_owner'));
+  insert into public.projects(org_id, client_id, order_id, title, status, start_date, due_date, manager_id, created_by)
+  values (print_org, c_print, ord2, 'פליירים לפתיחת הסניף — מאפיית השקד', 'active', current_date - 3, current_date + 2, demo.uid('print_pm'), demo.uid('print_owner'))
+  returning id into pp;
+  insert into public.project_members(project_id, user_id) values (pp, demo.uid('print_designer')), (pp, demo.uid('print_production'));
+  insert into public.tasks(org_id, project_id, title, status, priority, assignee_id, due_date, created_by) values
+    (print_org, pp, 'עיצוב פלייר והכנה לדפוס', 'done', 'high', demo.uid('print_designer'), current_date - 1, demo.uid('print_pm')),
+    (print_org, pp, 'הגהה ללקוח — כתובת סניף', 'review', 'high', demo.uid('print_designer'), current_date, demo.uid('print_pm')),
+    (print_org, pp, 'הדפסה וחיתוך', 'in_progress', 'normal', demo.uid('print_production'), current_date + 1, demo.uid('print_pm')),
+    (print_org, pp, 'אריזה ומשלוח', 'todo', 'normal', demo.uid('print_production'), current_date + 2, demo.uid('print_pm')),
+    (print_org, null, 'הזמנת נייר 400 גרם', 'todo', 'urgent', demo.uid('print_owner'), current_date + 1, demo.uid('print_owner'));
+  insert into public.finance_entries(org_id, kind, amount, entry_date, category, description, project_id, created_by) values
+    (print_org, 'expense', 140000, current_date - 5, 'materials', 'נייר ודיו', pp, demo.uid('print_finance')),
+    (print_org, 'expense', 900000, current_date - 25, 'rent', 'שכירות מפעל', null, demo.uid('print_finance')),
+    (print_org, 'income', 220000, current_date - 18, 'printing', 'הזמנה טלפונית — הזמנות לחתונה', null, demo.uid('print_finance'));
+
+  -- ======================= Business OS: signage (field work for the installer)
+  perform demo.act('signage_owner');
+  insert into public.contacts(org_id, kind, name, company, linked_org_id, source, created_by) values
+    (signs, 'client', 'יוסי מזרחי', 'מאפיית השקד', bakery, 'marketplace', demo.uid('signage_owner')) returning id into c_print;
+  insert into public.projects(org_id, client_id, order_id, title, status, start_date, due_date, manager_id, created_by)
+  values (signs, c_print, ord6, 'שלט חזית — מאפיית השקד', 'active', current_date, current_date + 12, demo.uid('signage_owner'), demo.uid('signage_owner'))
+  returning id into ps;
+  insert into public.project_members(project_id, user_id) values (ps, demo.uid('signage_installer'));
+  insert into public.tasks(org_id, project_id, title, description, status, priority, assignee_id, due_date, created_by) values
+    (signs, ps, 'מדידה בשטח', 'דרך הים 12, חיפה. לצלם את החזית ולמדוד גובה מהמדרכה.', 'todo', 'high', demo.uid('signage_installer'), current_date + 1, demo.uid('signage_owner')),
+    (signs, ps, 'ייצור שלט אלומיניום 240×80', null, 'todo', 'normal', demo.uid('signage_owner'), current_date + 8, demo.uid('signage_owner')),
+    (signs, ps, 'התקנה + צילום לפני/אחרי', null, 'todo', 'normal', demo.uid('signage_installer'), current_date + 11, demo.uid('signage_owner'));
+
+  update demo.marker set seeded_at = now(), seed_runs = seed_runs + 1;
+  return jsonb_build_object('organizations', (select count(*) from public.organizations), 'offerings', (select count(*) from public.offerings),
+    'orders', (select count(*) from public.orders), 'quote_requests', (select count(*) from public.quote_requests),
+    'tasks', (select count(*) from public.tasks), 'tickets', (select count(*) from public.support_tickets));
+end $$;
+
+-- ---------------------------------------------------------------- public entry points (demo database only)
+create or replace function public.demo_reset() returns jsonb language plpgsql security definer set search_path = public, demo as $$
+declare v_claims text := current_setting('request.jwt.claims', true); v_res jsonb;
+begin
+  if auth.uid() is null or not exists (select 1 from public.profiles where id = auth.uid() and email like '%@demo.tunnel.test') then
+    raise exception 'forbidden';
+  end if;
+  perform demo.wipe();
+  v_res := demo.seed();
+  perform set_config('request.jwt.claims', v_claims, true);
+  return v_res;
+end $$;
+revoke execute on function public.demo_reset() from public, anon;
+grant execute on function public.demo_reset() to authenticated;
+
+create or replace function public.demo_status() returns jsonb language sql stable security definer set search_path = public, demo as $$
+  select jsonb_build_object('seeded_at', m.seeded_at, 'runs', m.seed_runs,
+    'organizations', (select count(*) from public.organizations), 'orders', (select count(*) from public.orders),
+    'offerings', (select count(*) from public.offerings where status = 'published'))
+  from demo.marker m;
+$$;
+revoke execute on function public.demo_status() from public;
+grant execute on function public.demo_status() to anon, authenticated;
+
+notify pgrst, 'reload schema';
