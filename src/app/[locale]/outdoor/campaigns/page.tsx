@@ -24,7 +24,7 @@ export default async function MyCampaigns({ params }: { params: Promise<{ locale
           <Link href="/outdoor" className="inline-flex h-11 items-center rounded-full bg-tunnel px-5 font-semibold text-paper">{t("newCampaign")}</Link>
         </div>
         {rows.length === 0 ? <p className="mt-6 rounded-[20px] bg-cream p-6 text-ink-soft">{t("noCampaigns")}</p> : (
-          <ul className="mt-6 grid gap-3">
+          <ul className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3">
             {rows.map((c) => {
               const live = c.orders.filter((o) => !["declined", "cancelled"].includes(o.status));
               return (
