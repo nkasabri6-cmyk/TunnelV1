@@ -52,7 +52,7 @@ with sync_playwright() as p:
     ok(pg.get_by_text(re.compile(r"דרישות הושלמו")).count() == 0, "no development percentages on the main page")
     pg.goto(f"{BASE}/demo/status", wait_until="networkidle")
     seen(pg.get_by_role("heading", name="מוכנות המודולים"), "module readiness on the status page")
-    ok("921" in pg.locator("#ready ~ p").first.inner_text(), "readiness covers all 921 requirements")
+    ok(int(re.search(r"[\d,]+", pg.locator("#ready ~ p").first.inner_text()).group().replace(",", "")) >= 1023, "readiness covers every tracked requirement")
     ok(pg.get_by_text(re.compile(r"\d+ מתוך \d+ דרישות הושלמו ונבדקו")).count() >= 11, "each system shows real tracker status")
     pg.goto(f"{BASE}/demo", wait_until="networkidle")
 

@@ -16,11 +16,13 @@ export default async function AdminLayout({ children, params }: { children: Reac
   const t = await getTranslations("admin");
   const n = await getTranslations("nav");
   const ts = await getTranslations("social");
+  const tr = await getTranslations("revenue");
   const items = [
     { href: "", label: t("overview") },
     { href: "/vendors", label: t("vendors") },
     { href: "/support", label: ts("allTickets") },
     { href: "/reviews", label: ts("moderation") },
+    ...(["super_admin", "admin", "finance"].includes(profile.platform_role) ? [{ href: "/revenue", label: tr("nav") }] : []),
     { href: "/commissions", label: t("commissions") },
     { href: "/flags", label: t("flags") },
     { href: "/access", label: t("access") },

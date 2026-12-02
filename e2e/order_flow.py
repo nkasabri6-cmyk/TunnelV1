@@ -19,6 +19,7 @@ def seen(loc, msg):
         pg.screenshot(path=f"/tmp/e2e-fail-flow-{checks}.png", full_page=True); raise AssertionError(msg)
     checks += 1
 
+VENDOR = re.compile(r"Orly|אורלי")
 PDF = b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 252 144]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n"
 
 with sync_playwright() as p:
@@ -106,11 +107,25 @@ with sync_playwright() as p:
     go(f"{BASE}/en/orders/{order_id}")
     pg.get_by_role("button", name="Received — complete order").click(); pg.wait_for_load_state("networkidle")
     seen(pg.get_by_role("heading", name="How did it go?"), "review invitation after completion")
+    number = re.search(r"[A-Z]+-\d+", pg.locator("main").inner_text()).group(0)
     go(f"{BASE}/en/orders")
     pg.get_by_role("tab", name=re.compile("Past")).or_(pg.get_by_role("link", name=re.compile("Past"))).first.click()
     pg.wait_for_load_state("networkidle")
     seen(pg.locator(f"a[href$='/orders/{order_id}']"), "completed order listed under past orders")
     ok(pg.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), "no horizontal scroll (390px)")
+
+    # ---- Super Admin sees the transaction and TUNNEL's commission
+    be("Platform owner")
+    pg.wait_for_url(re.compile(r"/admin$"), timeout=30000)
+    go(f"{BASE}/en/admin/revenue?p=30")
+    row = pg.locator("li").filter(has_text=number)
+    seen(row, "admin sees the new transaction")
+    seen(row.get_by_text("Completed"), "transaction shows as completed")
+    ok("commission" in row.first.inner_text(), "transaction shows TUNNEL's commission")
+    seen(pg.get_by_text("TUNNEL commission — completed"), "earned commission total")
+    seen(pg.locator("table").first.locator("td").filter(has_text=re.compile(r"Print", re.I)), "revenue by category")
+    seen(pg.locator("table").nth(1).locator("td").filter(has_text=VENDOR), "print house among top vendors")
+    ok(pg.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), "revenue page has no horizontal scroll (390px)")
 
     ok(not errors, f"no page errors: {errors[:3]}")
     print(f"E2E ORDER FLOW PASSED ({checks} checks)")

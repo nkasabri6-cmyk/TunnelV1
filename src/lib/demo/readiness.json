@@ -752,5 +752,174 @@
    "missing": 1
   },
   "total": 1
+ },
+ {
+  "id": "Y1",
+  "title": "Demo Center — מבנה חדש",
+  "counts": {
+   "done": 5,
+   "built": 0,
+   "partial": 3,
+   "db": 0,
+   "external": 0,
+   "missing": 0
+  },
+  "total": 8
+ },
+ {
+  "id": "Y2",
+  "title": "Financial Center",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 3,
+   "db": 0,
+   "external": 0,
+   "missing": 11
+  },
+  "total": 14
+ },
+ {
+  "id": "Y3",
+  "title": "Client Center",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 4,
+   "db": 0,
+   "external": 0,
+   "missing": 7
+  },
+  "total": 11
+ },
+ {
+  "id": "Y4",
+  "title": "Operations Center",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 3,
+   "db": 0,
+   "external": 0,
+   "missing": 7
+  },
+  "total": 10
+ },
+ {
+  "id": "Y5",
+  "title": "B2B Marketplace",
+  "counts": {
+   "done": 0,
+   "built": 1,
+   "partial": 4,
+   "db": 0,
+   "external": 0,
+   "missing": 2
+  },
+  "total": 7
+ },
+ {
+  "id": "Y6",
+  "title": "Growth Center",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 2,
+   "db": 0,
+   "external": 0,
+   "missing": 7
+  },
+  "total": 9
+ },
+ {
+  "id": "Y7",
+  "title": "Campaign Marketplace",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 3
+  },
+  "total": 3
+ },
+ {
+  "id": "Y8",
+  "title": "חיבור מלא בין המרקטפלייס למערכת הניהול",
+  "counts": {
+   "done": 3,
+   "built": 1,
+   "partial": 1,
+   "db": 0,
+   "external": 0,
+   "missing": 3
+  },
+  "total": 8
+ },
+ {
+  "id": "Y9",
+  "title": "Creative Network",
+  "counts": {
+   "done": 2,
+   "built": 0,
+   "partial": 2,
+   "db": 0,
+   "external": 0,
+   "missing": 3
+  },
+  "total": 7
+ },
+ {
+  "id": "Y10",
+  "title": "מודל ההכנסות",
+  "counts": {
+   "done": 1,
+   "built": 1,
+   "partial": 3,
+   "db": 0,
+   "external": 0,
+   "missing": 2
+  },
+  "total": 7
+ },
+ {
+  "id": "Y11",
+  "title": "Integration Center",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 6
+  },
+  "total": 6
+ },
+ {
+  "id": "Y12",
+  "title": "Super Admin — מרכז שליטה",
+  "counts": {
+   "done": 1,
+   "built": 1,
+   "partial": 2,
+   "db": 0,
+   "external": 0,
+   "missing": 3
+  },
+  "total": 7
+ },
+ {
+  "id": "Y13",
+  "title": "מנועי הזמנות נוספים",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 1,
+   "db": 0,
+   "external": 0,
+   "missing": 4
+  },
+  "total": 5
  }
 ]

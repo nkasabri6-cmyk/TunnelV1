@@ -4,15 +4,15 @@ p = pathlib.Path(__file__).resolve().parents[1] / "docs/requirements/MASTER-TRAC
 S = ["✅", "🟢", "🟡", "🗄️", "🔌", "⬜"]
 c = collections.defaultdict(collections.Counter)
 for line in p.read_text().splitlines():
-    m = re.match(r"\| (X?\d+)\.\d+ \| .*? \| (✅|🟢|🟡|🗄️|🔌|⬜) \|", line)
+    m = re.match(r"\| ([XY]?\d+)\.\d+ \| .*? \| (✅|🟢|🟡|🗄️|🔌|⬜) \|", line)
     if m: c[m.group(1)][m.group(2)] += 1
-key = lambda k: (k.startswith("X"), int(k.lstrip("X")))
+key = lambda k: ("XY".find(k[0]) + 1 if k[0] in "XY" else 0, int(k.lstrip("XY")))
 rows = ["| סעיף | דרישות | " + " | ".join(S) + " | הושלם (✅) |", "|---|---|" + "---|" * len(S) + "---|"]
-parts = {"A": collections.Counter(), "B": collections.Counter()}
+parts = {"A": collections.Counter(), "B": collections.Counter(), "C": collections.Counter()}
 for sec in sorted(c, key=key):
-    n = sum(c[sec].values()); parts["B" if sec.startswith("X") else "A"].update(c[sec])
+    n = sum(c[sec].values()); parts["B" if sec.startswith("X") else "C" if sec.startswith("Y") else "A"].update(c[sec])
     rows.append(f"| {sec} | {n} | " + " | ".join(str(c[sec][s]) for s in S) + f" | {round(100*c[sec]['✅']/n)}% |")
-for name, t in (("חלק א׳ — מקורי", parts["A"]), ("חלק ב׳ — תוספת 3", parts["B"]), ("סה״כ", parts["A"] + parts["B"])):
+for name, t in (("חלק א׳ — מקורי", parts["A"]), ("חלק ב׳ — תוספת 3", parts["B"]), ("חלק ג׳ — תוספת 4", parts["C"]), ("סה״כ", parts["A"] + parts["B"] + parts["C"])):
     N = sum(t.values())
     rows.append(f"| **{name}** | **{N}** | " + " | ".join(f"**{t[s]}**" for s in S) + f" | **{round(100*t['✅']/N)}%** |")
 print("\n".join(rows))
