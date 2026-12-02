@@ -22,7 +22,7 @@ with sync_playwright() as p:
     pg = (b.new_context(**{**p.devices["iPhone 13"], "viewport": {"width": 375, "height": 812}}) if os.environ.get("ENGINE") == "webkit"
           else b.new_context(viewport={"width": 375, "height": 812}, device_scale_factor=3, is_mobile=True, has_touch=True)).new_page()
     # WebKit reports same-origin RSC prefetches cancelled by a navigation as "access control" errors; that's not an app error
-    noise = re.compile(r"\?_rsc=\S* due to access control checks")
+    noise = re.compile(r"[?&]_rsc=\S* due to access control checks")
     errors = []; pg.on("pageerror", lambda e: None if noise.search(str(e)) else errors.append(str(e)))
 
     pg.goto(f"{BASE}/en", wait_until="networkidle"); no_hscroll(pg, "home")

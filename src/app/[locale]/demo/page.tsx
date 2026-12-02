@@ -33,7 +33,7 @@ const AVATAR: Record<string, string> = {
 };
 
 function initials(name: string) {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("");
+  return name.split(/\s+/).filter((w) => /^\p{L}/u.test(w)).slice(0, 2).map((w) => w[0]).join("");
 }
 
 function Avatar({ a, locale }: { a: DemoAccount; locale: Locale }) {
@@ -177,10 +177,10 @@ export default async function DemoCenter({ params, searchParams }: { params: Pro
                     </summary>
                     <ul className="divide-y divide-line border-t border-line px-4 sm:px-5">
                       {p.list.map((sec) => (
-                        <li key={sec.id} className="grid gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_7rem] sm:items-center sm:gap-4">
+                        <li key={sec.id} className="grid gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_9rem] sm:items-center sm:gap-4">
                           <span className="min-w-0"><span className="me-2 font-bold text-tunnel tabular-nums" dir="ltr">{sec.id}</span>{sec.title}</span>
                           <Bar s={sec} label={t("sectionLine", { done: sec.counts.done, total: sec.total })} />
-                          <span className="text-sm text-ink-soft tabular-nums sm:text-end">{t("sectionLine", { done: sec.counts.done, total: sec.total })}</span>
+                          <span className="text-sm whitespace-nowrap text-ink-soft tabular-nums sm:text-end">{t("sectionLine", { done: sec.counts.done, total: sec.total })}</span>
                         </li>
                       ))}
                     </ul>

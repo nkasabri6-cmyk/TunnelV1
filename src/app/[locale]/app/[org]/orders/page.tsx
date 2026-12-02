@@ -39,14 +39,14 @@ export default async function OrdersPage({ params, searchParams }: { params: Pro
         <ul className="mt-6 divide-y divide-line border-y border-line">
           {rows.map((r) => (
             <li key={r.id}>
-              <Link href={`/app/${ws.slug}/orders/${r.id}`} className="grid gap-1 py-4 hover:text-tunnel sm:grid-cols-[auto_1fr_auto_auto] sm:items-center sm:gap-6">
-                <span className="font-bold" dir="ltr">{r.number}</span>
-                <span className="min-w-0">
+              <Link href={`/app/${ws.slug}/orders/${r.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 py-4 hover:text-tunnel sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:gap-6">
+                <span className="order-3 justify-self-start text-sm font-bold text-ink-soft sm:order-none sm:text-base sm:text-ink" dir="ltr">{r.number}</span>
+                <span className="order-1 min-w-0 sm:order-none">
                   <span className="block font-semibold">{r.order_items.map((i) => i.title).join(" · ") || "—"}</span>
                   <span className="block text-sm text-ink-soft">{name.get(tab === "sales" ? r.buyer_org_id : r.vendor_org_id) ?? "—"}<span className="ms-3">{format.dateTime(new Date(r.created_at), { dateStyle: "medium" })}</span></span>
                 </span>
-                <span className="font-semibold" dir="ltr">{shekel(r.total, locale)}</span>
-                <StatusPill status={STATUS_TONE[r.status]}>{t(`status_${r.status}`)}</StatusPill>
+                <span className="order-2 justify-self-end font-semibold sm:order-none" dir="ltr">{shekel(r.total, locale)}</span>
+                <span className="order-4 justify-self-end sm:order-none"><StatusPill status={STATUS_TONE[r.status]}>{t(`status_${r.status}`)}</StatusPill></span>
               </Link>
             </li>
           ))}
