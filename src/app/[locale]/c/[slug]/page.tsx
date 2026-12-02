@@ -1,3 +1,4 @@
+import { hasOutdoor } from "@/lib/data/features";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -31,6 +32,7 @@ export default async function CategoryPage({ params }: P) {
 
   const ta = await getTranslations("app");
   const tq = await getTranslations("orders");
+  const to = await getTranslations("outdoor");
   const art = categoryArt(category.slug === "billboards" ? "billboards" : (parent ?? category).slug);
   const siblings = parent ? (await getCategory(parent.slug))!.children : children;
 
@@ -70,6 +72,14 @@ export default async function CategoryPage({ params }: P) {
         </section>
 
         <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+          {["billboards", "digital-screens", "signage"].includes(category.slug) && (await hasOutdoor()) && (
+            <Link href="/outdoor" className="mt-6 flex items-center gap-5 rounded-[24px] bg-cream p-5 hover:ring-1 hover:ring-ink sm:p-6" data-testid="outdoor-banner">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/outdoor/billboard.svg" alt="" className="hidden h-24 w-32 rounded-[14px] object-cover sm:block" />
+              <span className="min-w-0 flex-1"><span className="block text-xl font-extrabold">{to("title")}</span><span className="block text-ink-soft">{to("sub")}</span></span>
+              <span className="inline-flex h-11 shrink-0 items-center rounded-full bg-tunnel px-5 font-semibold text-paper">{to("openMap")}</span>
+            </Link>
+          )}
           {items.length > 0 && <section className="mt-8"><ProductGrid items={items} locale={locale} /></section>}
 
           {items.length === 0 && (

@@ -119,7 +119,7 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
                 <button className={buttonClass("quiet", "lg", "w-full")}>{(await getTranslations("feed"))("againCta")}</button></form>
             )}
           </div>
-          {moves.length > 0 && <OrderActions orderId={o.id} moves={moves} />}
+          {moves.length > 0 && <OrderActions orderId={o.id} moves={moves} outdoor={o.source === "outdoor"} />}
 
           {/* What was ordered */}
           <section aria-labelledby="items" className="rounded-[24px] bg-paper p-5 ring-1 ring-line">
@@ -135,7 +135,7 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
                       <p className="font-bold">{i.title}</p>
                       <p className="text-sm text-ink-soft">
                         {describeSelection(i.selection as Parameters<typeof describeSelection>[0], (i.spec_snapshot ?? {}) as SpecSnapshot, locale,
-                          { quantity: to("specQuantity"), size: to("specSize"), yes: to("specYes"), date: to("specDate") }).map((s) => `${s.label}: ${s.value}`).join(" · ")}
+                          { quantity: to("specQuantity"), size: to("specSize"), yes: to("specYes"), date: to("specDate"), period: to("specPeriod"), site: to("specSite"), print: to("specPrint"), install: to("specInstall") }).map((s) => `${s.label}: ${s.value}`).join(" · ")}
                       </p>
                     </div>
                     <span className="font-bold">{money(i.price)}</span>

@@ -83,6 +83,10 @@ acc("events_producer", "staff", ("ג׳ורג׳ חדאד", "جورج حداد", "
     ("מפיק אירועים בשטח — הקמה ופירוק", "منتج فعاليات ميداني — تركيب وتفكيك", "Field event producer: setup and teardown"), "gala-events-demo", locale="ar")
 acc("web_developer", "staff", ("דניאל כץ", "دانيال كاتس", "Daniel Katz"),
     ("מפתח אתרים בסטודיו", "مطوّر مواقع في الاستوديو", "Web developer at the studio"), "webloom-demo")
+acc("outdoor_installer", "staff", ("סאמר עודה", "سامر عودة", "Samer Odeh"),
+    ("צוות שטח שלטי חוצות — התקנות, צילום הוכחה ותקלות", "فريق ميداني للّوحات — تركيب وصور إثبات وأعطال", "Outdoor field crew: installs, proof photos, faults"), "outdoor-il-demo", locale="ar")
+acc("screens_owner", "vendors", ("רוני בן דוד", "روني بن دافيد", "Roni Ben David"),
+    ("חברת מסכים דיגיטליים בתל אביב והמרכז", "شركة شاشات رقمية في تل أبيب والمركز", "Digital screens company, Tel Aviv and the center"), "metro-screens-demo")
 
 GROUPS = {
     "platform": ("צוות TUNNEL", "فريق TUNNEL", "TUNNEL team"),

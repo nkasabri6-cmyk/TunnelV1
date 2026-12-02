@@ -38,7 +38,9 @@ begin
     ('c2c3c0eb-2e87-535f-b367-fbc35faf85e4'::uuid, 'agency-employee@demo.tunnel.test', '{"full_name": "נועה פרידמן", "locale": "he"}'::jsonb, 'none'::public.platform_role),
     ('876c46f9-8076-5132-a7de-4f39daf57c70'::uuid, 'agency-social@demo.tunnel.test', '{"full_name": "עמית לוי", "locale": "he"}'::jsonb, 'none'::public.platform_role),
     ('af120ba9-2948-59f0-a982-3e05d75c1ffd'::uuid, 'events-producer@demo.tunnel.test', '{"full_name": "جورج حداد", "locale": "ar"}'::jsonb, 'none'::public.platform_role),
-    ('db6f9917-472f-56b7-a6d5-c51e3876ee61'::uuid, 'web-developer@demo.tunnel.test', '{"full_name": "דניאל כץ", "locale": "he"}'::jsonb, 'none'::public.platform_role)
+    ('db6f9917-472f-56b7-a6d5-c51e3876ee61'::uuid, 'web-developer@demo.tunnel.test', '{"full_name": "דניאל כץ", "locale": "he"}'::jsonb, 'none'::public.platform_role),
+    ('da0ed588-b8fd-58b7-92ee-7cffca2a9abe'::uuid, 'outdoor-installer@demo.tunnel.test', '{"full_name": "سامر عودة", "locale": "ar"}'::jsonb, 'none'::public.platform_role),
+    ('321290a3-c0f7-5b88-8717-1aa6cb63a37b'::uuid, 'screens-owner@demo.tunnel.test', '{"full_name": "רוני בן דוד", "locale": "he"}'::jsonb, 'none'::public.platform_role)
   ) as t(id, email, meta, prole) loop
     if not exists (select 1 from auth.users where id = r.id) then
       insert into auth.users(instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,

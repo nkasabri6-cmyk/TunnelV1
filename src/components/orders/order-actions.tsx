@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { SubmitButton } from "@/components/ui/submit-button";
 
-export function OrderActions({ orderId, moves }: { orderId: string; moves: OrderStatus[] }) {
+export function OrderActions({ orderId, moves, outdoor = false }: { orderId: string; moves: OrderStatus[]; outdoor?: boolean }) {
   const t = useTranslations("orders");
   const [state, action] = useActionState<OrderState, FormData>(transitionOrder, null);
   const [noteState, noteAction] = useActionState<OrderState, FormData>(addOrderNote, null);
   const [pendingTo, setPendingTo] = useState<OrderStatus | null>(null);
+  const label = (to: OrderStatus) => (outdoor && t.has(`out_to_${to}`) ? t(`out_to_${to}`) : t(`to_${to}`));
   return (
     <div className="grid gap-4">
       {state?.error && <Notice tone="bad">{t(`err_${state.error}`)}</Notice>}
@@ -25,9 +26,9 @@ export function OrderActions({ orderId, moves }: { orderId: string; moves: Order
           <div className="flex flex-wrap gap-2">
             {moves.map((to) =>
               needsNote(to) && pendingTo !== to ? (
-                <Button key={to} type="button" variant="danger" onClick={() => setPendingTo(to)}>{t(`to_${to}`)}</Button>
+                <Button key={to} type="button" variant="danger" onClick={() => setPendingTo(to)}>{label(to)}</Button>
               ) : (
-                <SubmitButton key={to} name="to" value={to} variant={needsNote(to) ? "danger" : "primary"}>{t(`to_${to}`)}</SubmitButton>
+                <SubmitButton key={to} name="to" value={to} variant={needsNote(to) ? "danger" : "primary"}>{label(to)}</SubmitButton>
               ),
             )}
           </div>

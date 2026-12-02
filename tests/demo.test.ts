@@ -7,7 +7,7 @@ import { lockedPage } from "../src/lib/demo/locked-page";
 import { BUSINESS_TYPES } from "../src/lib/domain/validation";
 import { PLANNED_MODULES } from "../src/lib/domain/modules";
 
-const seed = readFileSync("supabase/demo/02_seed.sql", "utf8");
+const seed = readFileSync("supabase/demo/02_seed.sql", "utf8") + readFileSync("supabase/demo/03_outdoor.sql", "utf8");
 const users = readFileSync("supabase/demo/01_users.sql", "utf8");
 const migrations = readdirSync("supabase/migrations").map((f) => readFileSync(`supabase/migrations/${f}`, "utf8")).join("\n");
 

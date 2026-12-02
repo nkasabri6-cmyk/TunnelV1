@@ -74,7 +74,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
                   <div className="flex justify-between gap-3"><span className="font-bold">{i.title}</span>{money(i.price)}</div>
                   <ul className="mt-2 flex flex-wrap gap-1.5 text-sm">
                     {describeSelection(i.selection as Parameters<typeof describeSelection>[0], (i.spec_snapshot ?? {}) as SpecSnapshot, locale,
-                      { quantity: t("specQuantity"), size: t("specSize"), yes: t("specYes"), date: t("specDate") }).map((s) => (
+                      { quantity: t("specQuantity"), size: t("specSize"), yes: t("specYes"), date: t("specDate"), period: t("specPeriod"), site: t("specSite"), print: t("specPrint"), install: t("specInstall") }).map((s) => (
                       <li key={s.label} className="rounded-full bg-sheet px-2.5 py-1 ring-1 ring-line"><span className="text-ink-soft">{s.label}:</span> {s.value}</li>
                     ))}
                   </ul>
@@ -100,7 +100,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
             {canAttach && (
               <div className="mt-4">
                 <FileUploader target={{ orgId: ws.id, entityType: "order", entityId: o.id }}
-                  purposes={side === "vendor" ? ["proof", "deliverable", "general"] : ["print_file", "reference", "general"]} />
+                  purposes={side === "vendor" ? (o.source === "outdoor" ? ["evidence", "general"] : ["proof", "deliverable", "general"]) : ["print_file", "reference", "general"]} />
               </div>
             )}
           </section>
@@ -141,7 +141,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
             {o.shipping_address && <dd className="text-ink-soft">{[o.shipping_address.street, o.shipping_address.city, o.shipping_address.zip].filter(Boolean).join(", ")} <span dir="ltr">{o.shipping_address.phone}</span></dd>}
             {o.buyer_note && (<><dt className="mt-3 font-semibold">{t("noteToVendor")}</dt><dd className="whitespace-pre-line">{o.buyer_note}</dd></>)}
           </dl>
-          <OrderActions orderId={o.id} moves={moves} />
+          <OrderActions orderId={o.id} moves={moves} outdoor={o.source === "outdoor"} />
           <div className="grid gap-2 border-t border-line pt-5">
             {side === "buyer" && ["completed", "delivered"].includes(o.status) && (items ?? []).some((i) => i.offering_id) && (
               <form action={orderAgain}><input type="hidden" name="order" value={o.id} />

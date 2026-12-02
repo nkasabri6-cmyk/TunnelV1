@@ -6,7 +6,7 @@ import type { BusinessType } from "./validation";
  */
 export type ModuleKey =
   | "overview" | "clients" | "projects" | "tasks" | "documents" | "finance"
-  | "orders" | "requests" | "catalog" | "team" | "sell" | "settings" | "messages" | "support" | "portfolio" | "promotions";
+  | "orders" | "requests" | "catalog" | "team" | "sell" | "settings" | "messages" | "support" | "portfolio" | "promotions" | "outdoor";
 export type ModuleGroup = "work" | "business" | "market" | "admin";
 /** `requires`: any one of these permissions grants the module (RLS still decides what rows are visible). */
 export type WorkspaceModule = { key: ModuleKey; href: string; group: ModuleGroup; requires?: string[] };
@@ -21,6 +21,7 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
   { key: "finance", href: "/finance", group: "business", requires: ["finance.view"] },
   { key: "orders", href: "/orders", group: "market", requires: ["orders.view", "orders.purchase"] },
   { key: "requests", href: "/requests", group: "market", requires: ["orders.view", "orders.purchase"] },
+  { key: "outdoor", href: "/outdoor", group: "market", requires: ["catalog.manage", "orders.view"] },
   { key: "catalog", href: "/catalog", group: "market", requires: ["catalog.manage"] },
   { key: "portfolio", href: "/portfolio", group: "market", requires: ["catalog.manage"] },
   { key: "promotions", href: "/promotions", group: "market", requires: ["catalog.manage"] },
@@ -48,7 +49,7 @@ export const PLANNED_MODULES: Record<BusinessType, string[]> = {
   web_studio: ["projects", "briefs", "crm", "finance"],
   promo_products: ["catalog", "orders", "inventory", "shipping"],
   copywriting: ["briefs", "projects", "crm"],
-  outdoor_media: ["sites", "bookings", "installations", "campaigns"],
+  outdoor_media: ["doohIntegrations", "contracts", "landowners"],
   content_creator: ["mediaKit", "collabs", "briefs", "finance"],
   other: ["crm", "projects", "orders"],
 };

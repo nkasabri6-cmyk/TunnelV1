@@ -24,7 +24,7 @@ export default async function VendorQueue({ params }: { params: Promise<{ locale
   const supabase = await createClient();
   const { data } = await supabase.from("vendor_applications").select("*, organizations(name,slug)").eq("status", "pending").order("created_at");
   const tree = await getCategoryTree();
-  const catName = new Map(tree.flatMap((top) => top.children.map((c) => [c.id, `${localName(top, locale)} / ${localName(c, locale)}`] as const)));
+  const catName = new Map([...tree.map((top) => [top.id, localName(top, locale)] as const), ...tree.flatMap((top) => top.children.map((c) => [c.id, `${localName(top, locale)} / ${localName(c, locale)}`] as const))]);
   const apps = (data ?? []) as unknown as App[];
 
   return (

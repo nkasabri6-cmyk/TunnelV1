@@ -51,6 +51,7 @@ jobs:
       - run: psql -d tunnel_local -c "update feature_flags set enabled = true where key in ('auth.signup_open', 'marketplace.orders')"
       - run: set -a && . ./.env.local.e2e && set +a && npm run build && (npm start -- -p 3000 > next.log 2>&1 &) && npx wait-on -t 60000 http://localhost:3000
       - run: python3 e2e/auth.py
+      - run: python3 e2e/applications.py
       - run: python3 e2e/business_os.py
       - run: python3 e2e/marketplace_files.py
       - run: python3 e2e/mobile_nav.py
@@ -65,6 +66,7 @@ jobs:
       - run: |
           (echo "begin; select set_config('demo.pw', 'ci-demo-password-0123456789', true);"; cat supabase/demo/01_users.sql; echo "commit;") | psql -q -d tunnel_local -v ON_ERROR_STOP=1
           psql -q -d tunnel_local -v ON_ERROR_STOP=1 -f supabase/demo/02_seed.sql
+          psql -q -d tunnel_local -v ON_ERROR_STOP=1 -f supabase/demo/03_outdoor.sql
           psql -q -d tunnel_local -v ON_ERROR_STOP=1 -c "select demo.wipe(); select demo.seed();"
       - run: |
           set -a && . ./.env.local.e2e && set +a
@@ -80,10 +82,13 @@ jobs:
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/quotes.py
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/promotions.py
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/booking.py
+      # TUNNEL Outdoor end to end: map → multi-company campaign → companies → field crew → Super Admin
+      - run: psql -q -d tunnel_local -v ON_ERROR_STOP=1 -c "select demo.wipe(); select demo.seed();"
+      - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/outdoor.py
       # the full print order: customer → print house → proof approval → production → completion
       - run: psql -q -d tunnel_local -v ON_ERROR_STOP=1 -c "select demo.wipe(); select demo.seed();"
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/order_flow.py
-      - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef DEMO_AS="יוסי מזרחי" AUDIT_WIDTHS=320,390,768 python3 e2e/mobile_audit.py --pages /,/demo,/demo/s/print,/demo/status,/orders,/quotes,/request,/search,/favorites,/account,/cart,/messages,/c/print,/v/orly-print-demo,/v/orly-print-demo/business-cards,/app/almond-bakery-demo/support,/app/almond-bakery-demo/orders
+      - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef DEMO_AS="יוסי מזרחי" AUDIT_WIDTHS=320,390,768 python3 e2e/mobile_audit.py --pages /,/demo,/demo/s/print,/demo/status,/orders,/quotes,/request,/search,/favorites,/account,/cart,/messages,/c/print,/v/orly-print-demo,/v/orly-print-demo/business-cards,/app/almond-bakery-demo/support,/app/almond-bakery-demo/orders,/outdoor,/outdoor/campaign,/outdoor/campaigns,/c/billboards
       - if: failure()
         uses: actions/upload-artifact@v4
         with: { name: e2e-screens, path: "/tmp/e2e-fail-*.png" }

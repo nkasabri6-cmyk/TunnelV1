@@ -575,12 +575,12 @@
   "id": "X12",
   "title": "TUNNEL Outdoor — שלטי חוצות",
   "counts": {
-   "done": 0,
-   "built": 0,
-   "partial": 0,
+   "done": 16,
+   "built": 20,
+   "partial": 7,
    "db": 0,
    "external": 0,
-   "missing": 60
+   "missing": 17
   },
   "total": 60
  },
@@ -965,12 +965,12 @@
   "id": "Z4",
   "title": "הצטרפות עסק בבקשה ואישור בלבד",
   "counts": {
-   "done": 0,
-   "built": 0,
-   "partial": 3,
+   "done": 1,
+   "built": 1,
+   "partial": 2,
    "db": 0,
    "external": 0,
-   "missing": 1
+   "missing": 0
   },
   "total": 4
  },
@@ -978,12 +978,12 @@
   "id": "Z5",
   "title": "Business Applications ב-Super Admin",
   "counts": {
-   "done": 0,
-   "built": 0,
-   "partial": 2,
+   "done": 1,
+   "built": 2,
+   "partial": 1,
    "db": 0,
    "external": 0,
-   "missing": 2
+   "missing": 0
   },
   "total": 4
  },
@@ -993,10 +993,10 @@
   "counts": {
    "done": 0,
    "built": 0,
-   "partial": 0,
+   "partial": 1,
    "db": 0,
    "external": 0,
-   "missing": 1
+   "missing": 0
   },
   "total": 1
  },
@@ -1083,8 +1083,8 @@
   "title": "בדיקה מלאה ואבטחה",
   "counts": {
    "done": 0,
-   "built": 0,
-   "partial": 1,
+   "built": 1,
+   "partial": 0,
    "db": 0,
    "external": 0,
    "missing": 1

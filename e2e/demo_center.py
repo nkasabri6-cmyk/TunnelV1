@@ -74,7 +74,7 @@ with sync_playwright() as p:
         pg.wait_for_load_state("networkidle")
 
     # ---- system cards: every system, its status from the tracker, and a role picker
-    for name in ("לקוחה פרטית", "לקוח עסקי", "בית דפוס", "משרד פרסום", "סטודיו לעיצוב", "שלטי חוצות", "חברת שילוט", "צלם", "חברת הפקות", "סושיאל ויוצרי תוכן", "פרסום דיגיטלי", "עיצוב והפקת אירועים", "בניית אתרים", "מוצרי פרסום", "קופירייטינג ותרגום", "Super Admin"):
+    for name in ("לקוחה פרטית", "לקוח עסקי", "בית דפוס", "משרד פרסום", "סטודיו לעיצוב", "TUNNEL Outdoor — שלטי חוצות", "חברת שילוט", "צלם", "חברת הפקות", "סושיאל ויוצרי תוכן", "פרסום דיגיטלי", "עיצוב והפקת אירועים", "בניית אתרים", "מוצרי פרסום", "קופירייטינג ותרגום", "Super Admin"):
         seen(pg.get_by_role("heading", level=3, name=name, exact=True), f"system card: {name}")
     seen(pg.get_by_text("עוד לא נבנה"), "unbuilt systems are labelled honestly, with no enter button")
     ok(pg.locator("li", has=pg.get_by_role("heading", name="Marketing Center")).get_by_role("button").count() == 0, "no fake enter button")

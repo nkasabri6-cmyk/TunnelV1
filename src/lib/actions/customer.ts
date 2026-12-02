@@ -43,5 +43,5 @@ export async function createPersonalWorkspace(form?: FormData) {
   await supabase.rpc("create_organization", { p_name: name.length >= 2 ? name : `${name}..`, p_slug: slug, p_business_types: ["customer"] });
   revalidatePath("/", "layout");
   const next = String(form?.get("next") ?? "");
-  redirect({ href: /^\/(cart|request)(\?[A-Za-z0-9=&_-]{0,200})?$/.test(next) ? next : "/cart", locale: (await getLocale()) as Locale });
+  redirect({ href: /^\/(cart|request|outdoor\/campaign)(\?[A-Za-z0-9=&_-]{0,200})?$/.test(next) ? next : "/cart", locale: (await getLocale()) as Locale });
 }

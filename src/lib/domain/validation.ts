@@ -74,7 +74,10 @@ export function dbErrorKey(message: string | undefined): string {
   if (m.includes("duplicate key") && m.includes("slug")) return "slugTaken";
   if (m.includes("organizations_slug_check") || m.includes("slug")) return "slugInvalid";
   if (m.includes("already a member")) return "alreadyMember";
-  if (m.includes("different email")) return "inviteWrongEmail";
+  if (m.includes("different email") || m.includes("another email")) return "inviteWrongEmail";
+  if (m.includes("tax id required")) return "taxIdInvalid";
+  if (m.includes("approve the application first")) return "approveFirst";
+  if (m.includes("try later")) return "tryLater";
   if (m.includes("invalid or expired")) return "inviteExpired";
   if (m.includes("at least one owner")) return "lastOwner";
   if (m.includes("invalid tax id")) return "taxIdInvalid";

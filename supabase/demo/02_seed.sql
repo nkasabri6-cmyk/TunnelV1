@@ -644,6 +644,9 @@ begin
     (signs, ps, 'ייצור שלט אלומיניום 240×80', null, 'todo', 'normal', demo.uid('signage_owner'), current_date + 8, demo.uid('signage_owner')),
     (signs, ps, 'התקנה + צילום לפני/אחרי', null, 'todo', 'normal', demo.uid('signage_installer'), current_date + 11, demo.uid('signage_owner'));
 
+  -- TUNNEL Outdoor (03_outdoor.sql, after M25)
+  if to_regprocedure('demo.seed_outdoor(uuid,uuid,uuid)') is not null then perform demo.seed_outdoor(outdoor, dana, bakery); end if;
+
   update demo.marker set seeded_at = now(), seed_runs = seed_runs + 1;
   return jsonb_build_object('organizations', (select count(*) from public.organizations), 'offerings', (select count(*) from public.offerings),
     'orders', (select count(*) from public.orders), 'quote_requests', (select count(*) from public.quote_requests),

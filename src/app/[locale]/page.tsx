@@ -10,6 +10,7 @@ import { getCategoryTree } from "@/lib/data/catalog";
 import { portfolioUrl } from "@/lib/data/portfolio";
 import { localName } from "@/lib/domain/localized";
 import { categoryArt } from "@/lib/media";
+import { hasOutdoor } from "@/lib/data/features";
 import { createClient } from "@/lib/supabase/server";
 import { HomeFeed } from "@/components/feed/home-feed";
 
@@ -18,7 +19,7 @@ const QUICK = ["business-cards", "logo", "landing-pages", "product-photography",
 export default async function Home({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, ta, tree] = await Promise.all([getTranslations("home"), getTranslations("app"), getCategoryTree()]);
+  const [t, ta, tree, to, outdoor] = await Promise.all([getTranslations("home"), getTranslations("app"), getCategoryTree(), getTranslations("outdoor"), hasOutdoor()]);
   const subCount = tree.reduce((n, c) => n + c.children.length, 0);
   const flat = tree.flatMap((c) => [c, ...c.children]);
   const quick = QUICK.map((s) => flat.find((c) => c.slug === s)).filter(Boolean) as typeof flat;
@@ -41,6 +42,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               <SearchBar action={action} label={t("searchLabel")} placeholder={t("searchPlaceholder")} cta={t("searchCta")} />
             </div>
             <ul className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" aria-label={ta("categories")}>
+              {outdoor && <li className="shrink-0"><Link href="/outdoor" className="inline-flex h-9 items-center whitespace-nowrap rounded-full bg-mist px-3.5 text-sm font-semibold hover:bg-cream-deep">{to("title")}</Link></li>}
               {quick.map((c) => (
                 <li key={c.id} className="shrink-0"><Link href={`/c/${c.slug}`} className="inline-flex h-9 items-center whitespace-nowrap rounded-full bg-mist px-3.5 text-sm font-semibold hover:bg-cream-deep">{localName(c, locale)}</Link></li>
               ))}

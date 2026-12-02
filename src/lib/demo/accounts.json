@@ -529,6 +529,38 @@
    },
    "landing": "webloom-demo",
    "email": "web-developer@demo.tunnel.test"
+  },
+  {
+   "key": "outdoor_installer",
+   "group": "staff",
+   "name": {
+    "he": "סאמר עודה",
+    "ar": "سامر عودة",
+    "en": "Samer Odeh"
+   },
+   "desc": {
+    "he": "צוות שטח שלטי חוצות — התקנות, צילום הוכחה ותקלות",
+    "ar": "فريق ميداني للّوحات — تركيب وصور إثبات وأعطال",
+    "en": "Outdoor field crew: installs, proof photos, faults"
+   },
+   "landing": "outdoor-il-demo",
+   "email": "outdoor-installer@demo.tunnel.test"
+  },
+  {
+   "key": "screens_owner",
+   "group": "vendors",
+   "name": {
+    "he": "רוני בן דוד",
+    "ar": "روني بن دافيد",
+    "en": "Roni Ben David"
+   },
+   "desc": {
+    "he": "חברת מסכים דיגיטליים בתל אביב והמרכז",
+    "ar": "شركة شاشات رقمية في تل أبيب والمركز",
+    "en": "Digital screens company, Tel Aviv and the center"
+   },
+   "landing": "metro-screens-demo",
+   "email": "screens-owner@demo.tunnel.test"
   }
  ]
 }
