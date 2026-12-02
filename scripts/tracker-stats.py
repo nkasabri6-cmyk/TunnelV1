@@ -4,13 +4,15 @@ p = pathlib.Path(__file__).resolve().parents[1] / "docs/requirements/MASTER-TRAC
 S = ["✅", "🟢", "🟡", "🗄️", "🔌", "⬜"]
 c = collections.defaultdict(collections.Counter)
 for line in p.read_text().splitlines():
-    m = re.match(r"\| (\d+)\.\d+ \| .*? \| (✅|🟢|🟡|🗄️|🔌|⬜) \|", line)
-    if m: c[int(m.group(1))][m.group(2)] += 1
-tot = collections.Counter()
+    m = re.match(r"\| (X?\d+)\.\d+ \| .*? \| (✅|🟢|🟡|🗄️|🔌|⬜) \|", line)
+    if m: c[m.group(1)][m.group(2)] += 1
+key = lambda k: (k.startswith("X"), int(k.lstrip("X")))
 rows = ["| סעיף | דרישות | " + " | ".join(S) + " | הושלם (✅) |", "|---|---|" + "---|" * len(S) + "---|"]
-for sec in sorted(c):
-    n = sum(c[sec].values()); tot.update(c[sec])
+parts = {"A": collections.Counter(), "B": collections.Counter()}
+for sec in sorted(c, key=key):
+    n = sum(c[sec].values()); parts["B" if sec.startswith("X") else "A"].update(c[sec])
     rows.append(f"| {sec} | {n} | " + " | ".join(str(c[sec][s]) for s in S) + f" | {round(100*c[sec]['✅']/n)}% |")
-N = sum(tot.values())
-rows.append(f"| **סה״כ** | **{N}** | " + " | ".join(f"**{tot[s]}**" for s in S) + f" | **{round(100*tot['✅']/N)}%** |")
+for name, t in (("חלק א׳ — מקורי", parts["A"]), ("חלק ב׳ — תוספת 3", parts["B"]), ("סה״כ", parts["A"] + parts["B"])):
+    N = sum(t.values())
+    rows.append(f"| **{name}** | **{N}** | " + " | ".join(f"**{t[s]}**" for s in S) + f" | **{round(100*t['✅']/N)}%** |")
 print("\n".join(rows))
