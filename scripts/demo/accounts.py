@@ -49,6 +49,16 @@ acc("influencer", "vendors", ("מאיה טל", "مايا طال", "Maya Tal"),
     ("משפיענית — שיתופי פעולה וביקורות מוצר", "مؤثرة — تعاونات ومراجعات منتجات", "Influencer: collaborations, product reviews"), "maya-tal-demo")
 acc("content_creator", "vendors", ("ראמי חדאד", "رامي حداد", "Rami Haddad"),
     ("יוצר תוכן UGC — סרטונים קצרים למותגים", "صانع محتوى UGC — فيديوهات قصيرة للعلامات", "UGC creator: short videos for brands"), "rami-ugc-demo", locale="ar")
+acc("digital_owner", "vendors", ("ליאור גבאי", "ليئور غباي", "Lior Gabay"),
+    ("פרסום דיגיטלי — ניהול קמפיינים בגוגל ובמטא", "إعلان رقمي — إدارة حملات في غوغل وميتا", "Digital advertising: Google and Meta campaigns"), "pixel-ads-demo")
+acc("events_owner", "vendors", ("סמאח חורי", "سماح خوري", "Samah Khoury"),
+    ("עיצוב והפקת אירועים — במות, דוכנים והשקות", "تصميم وإنتاج فعاليات — مسارح وأجنحة وإطلاقات", "Event design and production: stages, booths, launches"), "gala-events-demo", locale="ar")
+acc("web_owner", "vendors", ("איתי רוזנברג", "إيتاي روزنبرغ", "Itay Rosenberg"),
+    ("סטודיו לבניית אתרים — דפי נחיתה ואתרי מותג", "استوديو مواقع — صفحات هبوط ومواقع علامات", "Web studio: landing pages and brand sites"), "webloom-demo")
+acc("promo_owner", "vendors", ("רונית אדרי", "رونيت أدري", "Ronit Edri"),
+    ("מוצרי פרסום — ספלים, תיקים ומתנות ממותגות", "منتجات دعائية — أكواب وحقائب وهدايا", "Promotional products: mugs, bags, branded gifts"), "brandit-promo-demo")
+acc("copy_owner", "vendors", ("יעל שגיא", "ياعيل ساغي", "Yael Sagi"),
+    ("קופירייטינג ותרגום — טקסטים שמוכרים", "كتابة إعلانية وترجمة — نصوص تبيع", "Copywriting and translation: copy that sells"), "wordsmith-demo")
 
 # ---- employees ----
 acc("print_pm", "staff", ("רוני אזולאי", "روني أزولاي", "Roni Azulay"),
@@ -69,6 +79,10 @@ acc("agency_employee", "staff", ("נועה פרידמן", "نوعا فريدما
     ("מעצבת במשרד הפרסום", "مصممة في وكالة الإعلان", "Designer at the ad agency"), "gal-agency-demo")
 acc("agency_social", "staff", ("עמית לוי", "عميت ليفي", "Amit Levi"),
     ("מנהל סושיאל במשרד הפרסום", "مدير سوشيال في الوكالة", "Social manager at the agency"), "gal-agency-demo")
+acc("events_producer", "staff", ("ג׳ורג׳ חדאד", "جورج حداد", "George Haddad"),
+    ("מפיק אירועים בשטח — הקמה ופירוק", "منتج فعاليات ميداني — تركيب وتفكيك", "Field event producer: setup and teardown"), "gala-events-demo", locale="ar")
+acc("web_developer", "staff", ("דניאל כץ", "دانيال كاتس", "Daniel Katz"),
+    ("מפתח אתרים בסטודיו", "مطوّر مواقع في الاستوديو", "Web developer at the studio"), "webloom-demo")
 
 GROUPS = {
     "platform": ("צוות TUNNEL", "فريق TUNNEL", "TUNNEL team"),

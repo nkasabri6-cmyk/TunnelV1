@@ -627,9 +627,9 @@
   "id": "X25",
   "title": "TUNNEL Demo Center",
   "counts": {
-   "done": 4,
+   "done": 5,
    "built": 0,
-   "partial": 1,
+   "partial": 0,
    "db": 0,
    "external": 0,
    "missing": 0
@@ -757,9 +757,9 @@
   "id": "Y1",
   "title": "Demo Center — מבנה חדש",
   "counts": {
-   "done": 6,
+   "done": 7,
    "built": 0,
-   "partial": 2,
+   "partial": 1,
    "db": 0,
    "external": 0,
    "missing": 0

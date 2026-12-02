@@ -70,6 +70,7 @@ with sync_playwright() as p:
     # ---------------- contact a business from its public page
     be("דנה לוי")
     go(f"{BASE}/v/rami-ugc-demo")
+    seen(pg.get_by_label("נושא"), "contact form on the store page")
     pg.get_by_label("נושא").fill("סרטונים לחנוכה")
     pg.get_by_label("הודעה", exact=True).fill(f"אפשר עוד 3 סרטונים לחנוכה? ({RUN})")
     pg.get_by_label("שליחה בשם").select_option(label="דנה לוי")

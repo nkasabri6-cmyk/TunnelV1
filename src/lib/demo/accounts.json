@@ -275,6 +275,86 @@
    "email": "content-creator@demo.tunnel.test"
   },
   {
+   "key": "digital_owner",
+   "group": "vendors",
+   "name": {
+    "he": "ליאור גבאי",
+    "ar": "ليئور غباي",
+    "en": "Lior Gabay"
+   },
+   "desc": {
+    "he": "פרסום דיגיטלי — ניהול קמפיינים בגוגל ובמטא",
+    "ar": "إعلان رقمي — إدارة حملات في غوغل وميتا",
+    "en": "Digital advertising: Google and Meta campaigns"
+   },
+   "landing": "pixel-ads-demo",
+   "email": "digital-owner@demo.tunnel.test"
+  },
+  {
+   "key": "events_owner",
+   "group": "vendors",
+   "name": {
+    "he": "סמאח חורי",
+    "ar": "سماح خوري",
+    "en": "Samah Khoury"
+   },
+   "desc": {
+    "he": "עיצוב והפקת אירועים — במות, דוכנים והשקות",
+    "ar": "تصميم وإنتاج فعاليات — مسارح وأجنحة وإطلاقات",
+    "en": "Event design and production: stages, booths, launches"
+   },
+   "landing": "gala-events-demo",
+   "email": "events-owner@demo.tunnel.test"
+  },
+  {
+   "key": "web_owner",
+   "group": "vendors",
+   "name": {
+    "he": "איתי רוזנברג",
+    "ar": "إيتاي روزنبرغ",
+    "en": "Itay Rosenberg"
+   },
+   "desc": {
+    "he": "סטודיו לבניית אתרים — דפי נחיתה ואתרי מותג",
+    "ar": "استوديو مواقع — صفحات هبوط ومواقع علامات",
+    "en": "Web studio: landing pages and brand sites"
+   },
+   "landing": "webloom-demo",
+   "email": "web-owner@demo.tunnel.test"
+  },
+  {
+   "key": "promo_owner",
+   "group": "vendors",
+   "name": {
+    "he": "רונית אדרי",
+    "ar": "رونيت أدري",
+    "en": "Ronit Edri"
+   },
+   "desc": {
+    "he": "מוצרי פרסום — ספלים, תיקים ומתנות ממותגות",
+    "ar": "منتجات دعائية — أكواب وحقائب وهدايا",
+    "en": "Promotional products: mugs, bags, branded gifts"
+   },
+   "landing": "brandit-promo-demo",
+   "email": "promo-owner@demo.tunnel.test"
+  },
+  {
+   "key": "copy_owner",
+   "group": "vendors",
+   "name": {
+    "he": "יעל שגיא",
+    "ar": "ياعيل ساغي",
+    "en": "Yael Sagi"
+   },
+   "desc": {
+    "he": "קופירייטינג ותרגום — טקסטים שמוכרים",
+    "ar": "كتابة إعلانية وترجمة — نصوص تبيع",
+    "en": "Copywriting and translation: copy that sells"
+   },
+   "landing": "wordsmith-demo",
+   "email": "copy-owner@demo.tunnel.test"
+  },
+  {
    "key": "print_pm",
    "group": "staff",
    "name": {
@@ -417,6 +497,38 @@
    },
    "landing": "gal-agency-demo",
    "email": "agency-social@demo.tunnel.test"
+  },
+  {
+   "key": "events_producer",
+   "group": "staff",
+   "name": {
+    "he": "ג׳ורג׳ חדאד",
+    "ar": "جورج حداد",
+    "en": "George Haddad"
+   },
+   "desc": {
+    "he": "מפיק אירועים בשטח — הקמה ופירוק",
+    "ar": "منتج فعاليات ميداني — تركيب وتفكيك",
+    "en": "Field event producer: setup and teardown"
+   },
+   "landing": "gala-events-demo",
+   "email": "events-producer@demo.tunnel.test"
+  },
+  {
+   "key": "web_developer",
+   "group": "staff",
+   "name": {
+    "he": "דניאל כץ",
+    "ar": "دانيال كاتس",
+    "en": "Daniel Katz"
+   },
+   "desc": {
+    "he": "מפתח אתרים בסטודיו",
+    "ar": "مطوّر مواقع في الاستوديو",
+    "en": "Web developer at the studio"
+   },
+   "landing": "webloom-demo",
+   "email": "web-developer@demo.tunnel.test"
   }
  ]
 }

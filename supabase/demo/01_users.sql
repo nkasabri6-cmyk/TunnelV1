@@ -23,6 +23,11 @@ begin
     ('3adb2dd6-5b03-52fd-90ff-01919b870afe'::uuid, 'social-manager@demo.tunnel.test', '{"full_name": "לינוי אשכנזי", "locale": "he"}'::jsonb, 'none'::public.platform_role),
     ('f5fcff4b-35a2-5661-a9cc-e3d9fb136a8e'::uuid, 'influencer@demo.tunnel.test', '{"full_name": "מאיה טל", "locale": "he"}'::jsonb, 'none'::public.platform_role),
     ('13660398-402c-5fbd-8171-6dff0565043e'::uuid, 'content-creator@demo.tunnel.test', '{"full_name": "رامي حداد", "locale": "ar"}'::jsonb, 'none'::public.platform_role),
+    ('8c6bc149-fdd0-5039-91c8-032b8620bf74'::uuid, 'digital-owner@demo.tunnel.test', '{"full_name": "ליאור גבאי", "locale": "he"}'::jsonb, 'none'::public.platform_role),
+    ('f939d7b1-541d-5b3e-9208-322e4044e1ba'::uuid, 'events-owner@demo.tunnel.test', '{"full_name": "سماح خوري", "locale": "ar"}'::jsonb, 'none'::public.platform_role),
+    ('ad204a6b-3ae6-5dab-b706-fa751e1dbf64'::uuid, 'web-owner@demo.tunnel.test', '{"full_name": "איתי רוזנברג", "locale": "he"}'::jsonb, 'none'::public.platform_role),
+    ('a04c3715-d161-5057-8d90-d820eab57b9c'::uuid, 'promo-owner@demo.tunnel.test', '{"full_name": "רונית אדרי", "locale": "he"}'::jsonb, 'none'::public.platform_role),
+    ('44833de0-617e-5cf7-a340-9c7a32ff016e'::uuid, 'copy-owner@demo.tunnel.test', '{"full_name": "יעל שגיא", "locale": "he"}'::jsonb, 'none'::public.platform_role),
     ('0cdefaf9-fb6c-5644-b9d8-1fcb90c728c3'::uuid, 'print-pm@demo.tunnel.test', '{"full_name": "רוני אזולאי", "locale": "he"}'::jsonb, 'none'::public.platform_role),
     ('0f872b21-1eea-55ec-94bf-33e203e28c64'::uuid, 'print-sales@demo.tunnel.test', '{"full_name": "שי פרץ", "locale": "he"}'::jsonb, 'none'::public.platform_role),
     ('8f643c2e-c816-5b44-8591-a80391c69159'::uuid, 'print-designer@demo.tunnel.test', '{"full_name": "עדי גולן", "locale": "he"}'::jsonb, 'none'::public.platform_role),
@@ -31,7 +36,9 @@ begin
     ('29cb0756-48c3-5b24-92c5-0f693316acd9'::uuid, 'print-support@demo.tunnel.test', '{"full_name": "טל רוזן", "locale": "he"}'::jsonb, 'none'::public.platform_role),
     ('70a370ac-bf31-5621-a7c6-dfae18650925'::uuid, 'signage-installer@demo.tunnel.test', '{"full_name": "خالد نصار", "locale": "ar"}'::jsonb, 'none'::public.platform_role),
     ('c2c3c0eb-2e87-535f-b367-fbc35faf85e4'::uuid, 'agency-employee@demo.tunnel.test', '{"full_name": "נועה פרידמן", "locale": "he"}'::jsonb, 'none'::public.platform_role),
-    ('876c46f9-8076-5132-a7de-4f39daf57c70'::uuid, 'agency-social@demo.tunnel.test', '{"full_name": "עמית לוי", "locale": "he"}'::jsonb, 'none'::public.platform_role)
+    ('876c46f9-8076-5132-a7de-4f39daf57c70'::uuid, 'agency-social@demo.tunnel.test', '{"full_name": "עמית לוי", "locale": "he"}'::jsonb, 'none'::public.platform_role),
+    ('af120ba9-2948-59f0-a982-3e05d75c1ffd'::uuid, 'events-producer@demo.tunnel.test', '{"full_name": "جورج حداد", "locale": "ar"}'::jsonb, 'none'::public.platform_role),
+    ('db6f9917-472f-56b7-a6d5-c51e3876ee61'::uuid, 'web-developer@demo.tunnel.test', '{"full_name": "דניאל כץ", "locale": "he"}'::jsonb, 'none'::public.platform_role)
   ) as t(id, email, meta, prole) loop
     if not exists (select 1 from auth.users where id = r.id) then
       insert into auth.users(instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,

@@ -74,7 +74,7 @@ with sync_playwright() as p:
         pg.wait_for_load_state("networkidle")
 
     # ---- system cards: every system, its status from the tracker, and a role picker
-    for name in ("לקוחה פרטית", "לקוח עסקי", "בית דפוס", "משרד פרסום", "סטודיו לעיצוב", "שלטי חוצות", "חברת שילוט", "צלם", "חברת הפקות", "סושיאל ויוצרי תוכן", "Super Admin"):
+    for name in ("לקוחה פרטית", "לקוח עסקי", "בית דפוס", "משרד פרסום", "סטודיו לעיצוב", "שלטי חוצות", "חברת שילוט", "צלם", "חברת הפקות", "סושיאל ויוצרי תוכן", "פרסום דיגיטלי", "עיצוב והפקת אירועים", "בניית אתרים", "מוצרי פרסום", "קופירייטינג ותרגום", "Super Admin"):
         seen(pg.get_by_role("heading", level=3, name=name, exact=True), f"system card: {name}")
     seen(pg.get_by_text("עוד לא נבנה"), "unbuilt systems are labelled honestly, with no enter button")
     ok(pg.locator("li", has=pg.get_by_role("heading", name="Marketing Center")).get_by_role("button").count() == 0, "no fake enter button")
@@ -135,6 +135,18 @@ with sync_playwright() as p:
     seen(pg.get_by_text("כרטיסי ביקור פרימיום"), "customer sees his orders")
     go(f"{BASE}/app/almond-bakery-demo/requests")
     seen(pg.get_by_text("סרטון לפתיחת הסניף החדש"), "customer sees the open quote request")
+
+    # ---- newer business types: web studio order with steps, developer's day, customer progress
+    enter_as("דניאל כץ")
+    seen(pg.get_by_role("heading", level=3, name="עיצוב"), "developer sees his assigned step on My day")
+    enter_as("דנה לוי")
+    go(f"{BASE}/orders")
+    pg.get_by_role("link", name=re.compile("דף נחיתה")).first.click(); pg.wait_for_load_state("networkidle")
+    seen(pg.get_by_text("התקדמות העבודה: 1 מתוך 5 שלבים"), "customer sees progress on the web order")
+    go(f"{BASE}/v/brandit-promo-demo")
+    seen(pg.get_by_role("heading", level=1, name=re.compile("Brandit")), "promo products store")
+    go(f"{BASE}/c/events")
+    seen(pg.get_by_text("דוכן תערוכה 3×3 מ׳"), "events category lists the booth")
 
     # ---- super admin: the pending vendor application
     enter_as("מנהל/ת המערכת")

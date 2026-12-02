@@ -30,6 +30,11 @@ BRANDS = {
  "rami-ugc-demo": ("Rami UGC", "#4C1D95", "#B7F34A", "#F2ECFD", "play", "ugc", ["ugc", "ugc2"]),
  "almond-bakery-demo": ("Almond Bakery", "#7A4E2D", "#E7B66B", "#FBF4EA", "almond", "bakery", []),
  "dana-studio-demo": ("Dana Studio", "#C2410C", "#1E3A8A", "#FFF4EC", "brush", "design", []),
+ "pixel-ads-demo": ("Pixel Ads", "#0B3954", "#00C2A8", "#E6F7F5", "bars", "ads", ["dash", "campaign"]),
+ "gala-events-demo": ("Gala Events", "#3B0A45", "#F5B700", "#FBF1E1", "confetti", "events", ["stage", "booth"]),
+ "webloom-demo": ("Webloom", "#14213D", "#FF7F51", "#FFF0EA", "browser", "web", ["site", "landing"]),
+ "brandit-promo-demo": ("Brandit", "#1B4332", "#FF6B6B", "#EEF6F1", "mug", "promo", ["mug", "bag"]),
+ "wordsmith-demo": ("Wordsmith", "#262626", "#5B8CFF", "#EEF3FF", "quote", "copy", ["doc", "doc2"]),
 }
 
 def mark(kind, p, s, l):
@@ -45,6 +50,11 @@ def mark(kind, p, s, l):
     if kind == "mt": return O(100, 100, 58, s) + T(100, 120, "MT", p, 56, 900)
     if kind == "play": return R(66, 40, 68, 120, l, 14) + R(74, 54, 52, 92, p, 6) + Pth("M90 80 L 116 100 L 90 120 Z", s)
     if kind == "almond": return Pth("M100 40 C 140 70, 140 140, 100 164 C 60 140, 60 70, 100 40 Z", s) + S("M100 56 C 116 86, 116 126, 100 150", p, 5)
+    if kind == "bars": return R(52, 110, 24, 50, l, 6) + R(88, 84, 24, 76, s, 6) + R(124, 60, 24, 100, l, 6) + S("M52 72 L 96 52 L 130 64 L 160 38", s, 8)
+    if kind == "confetti": return star(100, 92, 44, s) + O(58, 140, 9, l) + O(146, 146, 7, s) + R(130, 50, 16, 8, l, 4) + R(54, 56, 8, 18, s, 4)
+    if kind == "browser": return R(40, 54, 120, 92, l, 14) + R(40, 54, 120, 22, s, 14) + R(40, 66, 120, 10, s) + O(54, 65, 4, p) + O(66, 65, 4, p) + R(56, 92, 50, 10, p, 5) + R(56, 110, 88, 8, s, 4) + R(56, 124, 70, 8, s, 4)
+    if kind == "mug": return R(58, 62, 72, 92, s, 12) + S("M130 82 C 160 82, 160 130, 130 130", l, 12) + R(74, 92, 40, 10, l, 5)
+    if kind == "quote": return T(100, 150, "\u201C", s, 150, 900) + R(60, 140, 80, 10, l, 5)
     if kind == "brush": return Pth("M60 140 C 60 118, 80 110, 92 116 L 146 52 L 160 64 L 106 128 C 112 142, 100 162, 76 158 C 66 156, 60 150, 60 140 Z", s)
     return ""
 
@@ -94,6 +104,26 @@ def mock(kind, p, s, l, label="", w=800, h=600):
             if kind == "ugc2": els += [R(470, 60, 200, 480, INK, 34), R(486, 80, 168, 440, p, 20), star(570, 300, 40, s)]
         else:
             els += [R(120, 120, 560, 330, INK, 18), R(140, 140, 520, 290, p if kind == "video" else s, 10), O(400, 285, 64, PAPER), Pth("M380 250 L 440 285 L 380 320 Z", s if kind == "video" else p)] + [R(150 + i * 70, 470, 50, 30, INK, 4) for i in range(8)]
+    elif kind == "dash":
+        els += [R(130, 90, 540, 420, PAPER, 22), R(130, 90, 540, 56, p, 22), R(130, 126, 540, 20, p)] + [R(170 + i * 70, 420 - hgt, 44, hgt, s if i % 2 else p, 8) for i, hgt in enumerate([90, 140, 120, 200, 170, 240, 210])] + [S("M170 300 L 260 260 L 350 280 L 440 210 L 530 230 L 620 170", s, 8), T(250, 128, "ROAS", PAPER, 26)]
+    elif kind in ("stage", "booth"):
+        if kind == "stage":
+            els += [R(0, 430, w, 170, p, 0), R(120, 140, 560, 290, INK, 8), R(140, 160, 520, 250, s, 6), T(400, 300, label or "GALA", p, 64, 900)] + [Pth(f"M{150 + i * 125} 0 L {120 + i * 125} 140 L {180 + i * 125} 140 Z", PAPER, 'opacity=".35"') for i in range(5)]
+        else:
+            els += [R(160, 120, 480, 300, p, 12), R(160, 120, 480, 70, s, 12), R(200, 220, 180, 160, PAPER, 8), R(420, 220, 180, 160, l, 8), R(140, 420, 520, 60, INK, 8), T(400, 168, label or "EXPO", p, 34, 900)]
+    elif kind in ("site", "landing"):
+        els += [R(110, 70, 580, 460, PAPER, 18), R(110, 70, 580, 44, p, 18), R(110, 96, 580, 18, p), O(140, 92, 7, s), O(162, 92, 7, PAPER), O(184, 92, 7, PAPER)]
+        if kind == "site":
+            els += [R(140, 140, 520, 170, s, 12), T(400, 236, label or "HELLO", PAPER, 48, 900)] + [R(140 + i * 180, 340, 160, 150, l, 12) for i in range(3)]
+        else:
+            els += [T(300, 200, label or "Launch", p, 44, 900), R(180, 230, 240, 14, "#D6D6D6", 7), R(180, 260, 190, 14, "#D6D6D6", 7), R(180, 310, 160, 48, s, 24), R(460, 150, 200, 340, l, 14), O(560, 270, 60, s)]
+    elif kind in ("mug", "bag"):
+        if kind == "mug":
+            els += [f'<ellipse cx="390" cy="488" rx="150" ry="18" fill="{INK}" opacity=".1"/>', R(280, 170, 220, 300, s, 26), S("M500 230 C 600 230, 600 400, 500 400", s, 30), R(320, 270, 140, 60, PAPER, 10), T(390, 312, label or "LOGO", p, 30, 900)]
+        else:
+            els += [S("M330 220 C 330 120, 470 120, 470 220", INK, 12), Pth("M250 220 L 550 220 L 580 520 L 220 520 Z", p), R(320, 320, 160, 90, PAPER, 10), T(400, 378, label or "BAG", p, 32, 900)]
+    elif kind in ("doc", "doc2"):
+        els += [f'<g transform="rotate({-5 if kind == "doc" else 4} 400 300)">{R(230, 70, 340, 460, PAPER, 12)}{T(400, 150, label or "Headline", p, 30, 900)}' + "".join(R(270, 190 + i * 34, 260 - (i % 3) * 40, 12, "#D6D6D6", 6) for i in range(9)) + f'{R(270, 500, 120, 14, s, 7)}</g>']
     else:
         els += [O(cx, cy, 150, p)]
     els.append(star(w - 70, 70, 22, s if kind not in ("cards",) else p))
@@ -103,7 +133,7 @@ def cover(slug, b):
     name, p, s, l, mk, kind, works = b
     W_, H_ = 1200, 480
     inner = mock({"print": "cards", "agency": "campaign", "design": "logo", "signs": "sign", "outdoor": "billboard", "photo": "product", "video": "video",
-                  "social": "social", "lifestyle": "food", "ugc": "ugc2", "bakery": "food"}[kind], p, s, l, name.split()[0])
+                  "social": "social", "lifestyle": "food", "ugc": "ugc2", "bakery": "food", "ads": "dash", "events": "stage", "web": "site", "promo": "mug", "copy": "doc"}[kind], p, s, l, name.split()[0])
     dots = "".join(O(760 + (i % 12) * 34, 70 + (i // 12) * 34, 3, l, 'opacity=".35"') for i in range(12 * 7))
     els = [R(0, 0, W_, H_, p, 0), dots,
            f'<clipPath id="c"><rect x="56" y="40" width="560" height="400" rx="28"/></clipPath>',
@@ -120,6 +150,11 @@ PRODUCTS = {
  "events": ("event", "omer-photo-demo", ""), "commercial": ("video", "frame-films-demo", ""), "editing": ("video2", "frame-films-demo", ""),
  "monthly": ("social", "linoy-social-demo", "POST"), "collab": ("social2", "maya-tal-demo", "COLLAB"), "review": ("food", "maya-tal-demo", ""),
  "ugc": ("ugc", "rami-ugc-demo", ""),
+ "ads-management": ("dash", "pixel-ads-demo", "ADS"), "google-ads": ("campaign", "pixel-ads-demo", "SEARCH"),
+ "event-design": ("stage", "gala-events-demo", "GALA"), "booth": ("booth", "gala-events-demo", "EXPO"),
+ "landing-page": ("landing", "webloom-demo", "Launch"), "brand-site": ("site", "webloom-demo", "HELLO"),
+ "branded-mugs": ("mug", "brandit-promo-demo", "LOGO"), "branded-bags": ("bag", "brandit-promo-demo", "BAG"),
+ "copy-pack": ("doc", "wordsmith-demo", "Headline"), "translation": ("doc2", "wordsmith-demo", "عربي · EN"),
 }
 
 def main():

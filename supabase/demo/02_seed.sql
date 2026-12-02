@@ -136,6 +136,9 @@ create or replace function demo.seed() returns jsonb language plpgsql as $$
 declare
   print_org uuid; agency uuid; nour uuid; signs uuid; outdoor uuid; photo uuid; films uuid; social uuid; maya uuid; rami uuid;
   bakery uuid; dana uuid; dana_studio uuid;
+  pixel uuid; gala uuid; webloom uuid; brandit uuid; words uuid;
+  o_ads uuid; o_gads uuid; o_eventd uuid; o_booth uuid; o_lp uuid; o_site uuid; o_mugs uuid; o_bags uuid; o_copy uuid; o_trans uuid;
+  ord10 uuid; ord11 uuid; ord12 uuid; rfq4 uuid; rfq5 uuid; q5 uuid; o_lpord uuid; wp uuid;
   o_cards uuid; o_flyers uuid; o_stickers uuid; o_posters uuid; o_logo uuid; o_brand uuid; o_meta uuid; o_campaign uuid; o_signs uuid; o_install uuid;
   o_bill uuid; o_prod uuid; o_event uuid; o_comm uuid; o_edit uuid; o_pages uuid; o_collab uuid; o_review uuid; o_ugc uuid;
   ord1 uuid; ord2 uuid; ord3 uuid; ord4 uuid; ord5 uuid; ord6 uuid; ord7 uuid; ord8 uuid; ord9 uuid;
@@ -183,6 +186,22 @@ begin
     '{ugc,reels}', 'exempt_dealer', '508838737',
     'فيديوهات UGC قصيرة للعلامات التجارية', 'יוצר סרטוני UGC בעברית ובערבית למותגים ולחנויות אונליין.', '{ארצי}');
 
+  pixel := demo.vendor('digital_owner', 'פיקסל — פרסום דיגיטלי', 'pixel-ads-demo', '{digital_marketing}',
+    '{campaign-management,google-ads,meta-ads,remarketing}', 'company', '531732048',
+    'קמפיינים בגוגל ובמטא שמביאים לקוחות', 'ניהול קמפיינים ממומנים לעסקים קטנים ובינוניים: הקמה, אופטימיזציה ודוח חודשי ברור. תקציב המדיה משולם ישירות לפלטפורמות.', '{ארצי}');
+  gala := demo.vendor('events_owner', 'גאלה — עיצוב והפקת אירועים', 'gala-events-demo', '{events}',
+    '{event-design,exhibitions-booths,launches-conferences,set-design}', 'company', '520123316',
+    'تصميم وإنتاج فعاليات · במות, דוכנים והשקות', 'מעצבים ומפיקים אירועי השקה, כנסים ודוכני תערוכה — מהסקיצה ועד הפירוק.', '{צפון,חיפה והקריות,מרכז}');
+  webloom := demo.vendor('web_owner', 'Webloom — בניית אתרים', 'webloom-demo', '{web_studio}',
+    '{landing-pages,brand-websites,ecommerce,ux-ui}', 'company', '539101469',
+    'דפי נחיתה ואתרי מותג מהירים', 'סטודיו לעיצוב ופיתוח אתרים: דפי נחיתה לקמפיינים, אתרי תדמית וחנויות אונליין. מסירה עם הדרכה.', '{ארצי}');
+  brandit := demo.vendor('promo_owner', 'Brandit — מוצרי פרסום', 'brandit-promo-demo', '{promo_products}',
+    '{mugs,branded-bags,corporate-gifts,promo-items}', 'company', '538063058',
+    'ספלים, תיקים ומתנות ממותגות', 'מוצרי פרסום ממותגים לעסקים ולאירועים: הדפסה, רקמה וחריטה, משלוח לכל הארץ.', '{ארצי}');
+  words := demo.vendor('copy_owner', 'Wordsmith — קופירייטינג', 'wordsmith-demo', '{copywriting}',
+    '{copywriting,marketing-writing,translation}', 'exempt_dealer', '513966838',
+    'טקסטים שמוכרים — עברית, ערבית ואנגלית', 'קופירייטינג לאתרים, מודעות ודפי נחיתה, ותרגום שיווקי בין עברית, ערבית ואנגלית.', '{ארצי}');
+
   -- ======================= teams (invited and accepted, like real employees)
   perform demo.member(print_org, 'print_owner', 'print_pm', 'project_manager');
   perform demo.member(print_org, 'print_owner', 'print_sales', 'sales');
@@ -193,6 +212,8 @@ begin
   perform demo.member(signs, 'signage_owner', 'signage_installer', 'installer');
   perform demo.member(agency, 'agency_owner', 'agency_employee', 'designer');
   perform demo.member(agency, 'agency_owner', 'agency_social', 'social_manager');
+  perform demo.member(gala, 'events_owner', 'events_producer', 'installer');
+  perform demo.member(webloom, 'web_owner', 'web_developer', 'designer');
 
   -- ======================= catalog
   perform demo.act('print_owner');
@@ -281,6 +302,44 @@ begin
         "choices":[{"value":"organic","label":{"he":"אורגני","ar":"عضوي","en":"Organic"}},{"value":"ads","label":{"he":"כולל ממומן","ar":"يشمل الممول","en":"Incl. paid ads"},"price":{"mode":"fixed","amount":40000}}]}]}',
     7, digital, 0, 'service');
 
+  perform demo.act('digital_owner');
+  o_ads := demo.offer('digital_owner', pixel, 'campaign-management', 'ads-management', 'ניהול קמפיינים בגוגל ובמטא — חודש', 'הקמה, אופטימיזציה שבועית ודוח חודשי. תקציב המדיה לא כלול ומשולם ישירות לפלטפורמות',
+    '{"pricing":{"mode":"fixed","unit":"piece","base_price":280000,"quantity":{"min":1,"max":12}}}', 5, digital, 0, 'subscription');
+  o_gads := demo.offer('digital_owner', pixel, 'google-ads', 'google-ads', 'הקמת קמפיין חיפוש בגוגל', 'מחקר מילות מפתח, 3 קבוצות מודעות, מעקב המרות',
+    '{"pricing":{"mode":"fixed","unit":"piece","base_price":180000,"quantity":{"min":1,"max":1}}}', 7, digital, 0, 'service');
+
+  perform demo.act('events_owner');
+  o_eventd := demo.offer('events_owner', gala, 'event-design', 'event-design', 'עיצוב והפקת אירוע השקה', 'קונספט, במה, תאורה ומיתוג המקום — הצעת מחיר לפי היקף',
+    '{"pricing":{"mode":"quote","quantity":{"min":1,"max":1}}}', 21, onsite, 0, 'service');
+  o_booth := demo.offer('events_owner', gala, 'exhibitions-booths', 'booth', 'דוכן תערוכה 3×3 מ׳', 'עיצוב, ייצור, הקמה ופירוק. כולל תאורה ודלפק',
+    '{"pricing":{"mode":"fixed","unit":"piece","base_price":950000,"quantity":{"min":1,"max":3}}}', 14, onsite, 0, 'service');
+
+  perform demo.act('web_owner');
+  o_lp := demo.offer('web_owner', webloom, 'landing-pages', 'landing-page', 'דף נחיתה לקמפיין', 'עיצוב ופיתוח, טופס לידים, מותאם לטלפון, חיבור לאנליטיקס',
+    '{"pricing":{"mode":"configurable","unit":"piece","base_price":450000,"quantity":{"min":1,"max":1}},
+      "options":[{"key":"languages","type":"select","required":true,"label":{"he":"שפות","ar":"اللغات","en":"Languages"},
+        "choices":[{"value":"one","label":{"he":"שפה אחת","ar":"لغة واحدة","en":"One language"}},{"value":"three","label":{"he":"עברית, ערבית ואנגלית","ar":"عبرية وعربية وإنجليزية","en":"Hebrew, Arabic and English"},"price":{"mode":"fixed","amount":150000}}]}]}',
+    14, digital, 0, 'service');
+  o_site := demo.offer('web_owner', webloom, 'brand-websites', 'brand-site', 'אתר תדמית לעסק', 'עד 6 עמודים, מערכת לניהול תוכן והדרכה — הצעת מחיר לפי היקף',
+    '{"pricing":{"mode":"quote","quantity":{"min":1,"max":1}}}', 30, digital, 0, 'service');
+
+  perform demo.act('promo_owner');
+  o_mugs := demo.offer('promo_owner', brandit, 'mugs', 'branded-mugs', 'ספלים ממותגים', 'ספל קרמיקה לבן 330 מ״ל, הדפסת לוגו בצבע מלא',
+    '{"pricing":{"mode":"configurable","unit":"piece","setup_fee":15000,"quantity":{"min":50,"max":2000,"step":50},"tiers":[{"min_qty":50,"unit_price":2400},{"min_qty":200,"unit_price":1800},{"min_qty":500,"unit_price":1400}]},
+      "options":[{"key":"sides","type":"select","required":true,"label":{"he":"הדפסה","ar":"الطباعة","en":"Print"},
+        "choices":[{"value":"one","label":{"he":"צד אחד","ar":"جهة واحدة","en":"One side"}},{"value":"two","label":{"he":"שני צדדים","ar":"جهتان","en":"Both sides"},"price":{"mode":"per_unit","amount":300}}]}]}',
+    10, ship, 3500, 'physical');
+  o_bags := demo.offer('promo_owner', brandit, 'branded-bags', 'branded-bags', 'תיקי בד ממותגים', 'כותנה טבעית 38×42 ס״מ, הדפסת משי בצבע אחד',
+    '{"pricing":{"mode":"configurable","unit":"piece","setup_fee":20000,"quantity":{"min":100,"max":5000,"step":50},"tiers":[{"min_qty":100,"unit_price":1500},{"min_qty":500,"unit_price":1100}]}}',
+    12, ship, 3500, 'physical');
+
+  perform demo.act('copy_owner');
+  o_copy := demo.offer('copy_owner', words, 'copywriting', 'copy-pack', 'טקסטים לאתר — חבילה', 'דף בית, אודות ו-3 עמודי שירות. שני סבבי תיקונים',
+    '{"pricing":{"mode":"fixed","unit":"piece","base_price":120000,"quantity":{"min":1,"max":1}}}', 7, digital, 0, 'service');
+  o_trans := demo.offer('copy_owner', words, 'translation', 'translation', 'תרגום שיווקי', 'עברית ↔ ערבית ↔ אנגלית, מחיר למילה',
+    '{"pricing":{"mode":"configurable","unit":"piece","quantity":{"min":200,"max":20000,"step":100},"tiers":[{"min_qty":200,"unit_price":45},{"min_qty":2000,"unit_price":38}]}}',
+    5, digital, 0, 'service');
+
   -- ======================= portfolios (demo art shipped with the app)
   perform demo.portfolio('print_owner', 'orly-print-demo', array['כרטיסי ביקור עם הטבעה','תפריט מקופל לבית קפה','מדבקות לחנות אונליין','פלייר לפתיחת סניף'], array['מאפיית השקד','קפה הנמל','חנות מדבקות','רשת צעד']);
   perform demo.portfolio('agency_owner', 'gal-agency-demo', array['קמפיין חורף — רשת צעד','שלט חוצות לקמפיין השקה','סדרת פוסטים לסושיאל'], array['רשת צעד','רשת צעד','מרפאת שיניים']);
@@ -292,6 +351,12 @@ begin
   perform demo.portfolio('social_manager', 'linoy-social-demo', array['ניהול אינסטגרם למספרה','קמפיין חג לחנות פרחים'], array['מספרת לב','פרחי הגליל']);
   perform demo.portfolio('influencer', 'maya-tal-demo', array['שיתוף פעולה עם מאפייה','סדרת סטוריז למותג קפה'], array['מאפיית השקד','קפה הנמל']);
   perform demo.portfolio('content_creator', 'rami-ugc-demo', array['UGC לאפליקציית משלוחים','3 סרטונים לחנות בגדים'], array['שליח בקליק','בוטיק נצרת']);
+
+  perform demo.portfolio('digital_owner', 'pixel-ads-demo', array['קמפיין לידים לקליניקה — עלות ליד ירדה ב-40%','קמפיין חיפוש לחנות רהיטים'], array['מרפאת שיניים','רהיטי הצפון']);
+  perform demo.portfolio('events_owner', 'gala-events-demo', array['השקת מותג קפה','דוכן בתערוכת מזון'], array['קפה הנמל','מאפיית השקד']);
+  perform demo.portfolio('web_owner', 'webloom-demo', array['אתר תדמית למשרד אדריכלים','דף נחיתה לקמפיין חורף'], array['סטודיו קו','רשת צעד']);
+  perform demo.portfolio('promo_owner', 'brandit-promo-demo', array['ספלים ממותגים לכנס','תיקי בד לחנות טבע'], array['כנס צפון','מותג טבע']);
+  perform demo.portfolio('copy_owner', 'wordsmith-demo', array['טקסטים לאתר מספרה','תרגום קמפיין לערבית'], array['מספרת לב','רשת צעד']);
 
   -- ======================= customers
   perform demo.act('business_customer');
@@ -405,6 +470,38 @@ begin
     '{"measured":"yes","notes":"קמפיין חנוכה לחנות האונליין","budget":20000}', 1500000, 2500000, needed);
   perform demo.act('outdoor_owner');
   perform public.submit_quote(rfq3, outdoor, 2160000, 7, 'כביש 22 — 4 שבועות, כולל הדפסת ויניל והתקנה', 0, false, 'תקופת הקמפיין', current_date + 14);
+
+  -- ======================= orders and quotes for the newer business types
+  -- branded mugs for the bakery opening: accepted
+  ord10 := demo.buy('business_customer', bakery, o_mugs, '{"quantity":200,"options":{"sides":"one"}}', '{"goal":"מתנה לאורחים בפתיחת הסניף","details":"לוגו המאפייה בזהב על ספל לבן","notes":"לחלוקה בפתיחת הסניף"}', 'shipping', addr, null);
+  perform demo.move('promo_owner', ord10, '{accepted}');
+  -- website copy for Dana: in production
+  ord11 := demo.buy('customer', dana, o_copy, '{"quantity":1}', '{"goal":"טקסטים לחנות אונליין לתכשיטים בעבודת יד","length":"כ-900 מילים","notes":"טון חם ואישי"}', 'digital', null, null);
+  perform demo.move('copy_owner', ord11, '{accepted,in_production}');
+  -- monthly ads management for the bakery: running
+  ord12 := demo.buy('business_customer', bakery, o_ads, '{"quantity":1}', '{"goal":"הזמנות לעוגות חג","channels":["meta","google"],"ads_budget":3000}', 'digital', null, null);
+  perform demo.move('digital_owner', ord12, '{accepted,in_production}');
+  perform demo.backdate(ord12, 9);
+  -- launch event: open request, one quote from the events company
+  perform demo.act('business_customer');
+  rfq4 := public.create_quote_request(bakery, demo.cat('launches-conferences'), null, null, 'אירוע פתיחה לסניף החדש',
+    jsonb_build_object('event_type','אירוע פתיחה לסניף','event_date',(current_date + 30)::text,'guests',150,'goal','להביא את השכונה לפתיחה ולהכיר את הסניף','notes','מתחם חיצוני ליד הסניף, במה קטנה, תאורה ושילוט ממותג'), 1500000, 3000000, needed);
+  perform demo.act('events_owner');
+  perform public.submit_quote(rfq4, gala, 2380000, 20, 'קונספט, במה קטנה, תאורה, שילוט ממותג וצוות הקמה ופירוק', 1, false, 'לאירוע אחד', current_date + 21);
+  -- landing page for Dana: accepted quote → order → work opened and steps assigned
+  perform demo.act('customer');
+  rfq5 := public.create_quote_request(dana, demo.cat('landing-pages'), null, webloom, 'דף נחיתה לקולקציית חנוכה',
+    '{"languages":["he","ar"],"goal":"מכירות","notes":"צריך טופס הזמנה ותמונות מוצרים"}', 300000, 600000, needed);
+  perform demo.act('web_owner');
+  q5 := public.submit_quote(rfq5, webloom, 520000, 12, 'עיצוב ופיתוח בעברית ובערבית, טופס הזמנה, חיבור לאנליטיקס', 2, false, 'שימוש מלא', current_date + 14);
+  perform demo.act('customer');
+  o_lpord := public.accept_quote(q5, 'digital', null, 'מעולה, מצרפת תמונות בהמשך');
+  perform demo.move('web_owner', o_lpord, '{accepted,in_production}');
+  perform demo.act('web_owner');
+  wp := public.start_order_work(o_lpord, array['אפיון ומבנה העמוד', 'עיצוב', 'פיתוח', 'בדיקות בטלפון', 'עלייה לאוויר']);
+  update public.tasks set status = 'done', assignee_id = demo.uid('web_owner') where project_id = wp and sort = 1;
+  update public.tasks set status = 'in_progress', assignee_id = demo.uid('web_developer'), due_date = current_date + 3 where project_id = wp and sort = 2;
+  update public.tasks set assignee_id = demo.uid('web_developer'), due_date = current_date + 8 where project_id = wp and sort = 3;
 
   -- ======================= conversations
   perform demo.act('business_customer');

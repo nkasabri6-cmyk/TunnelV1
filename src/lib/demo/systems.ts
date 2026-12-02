@@ -74,6 +74,33 @@ export const SYSTEMS: DemoSystem[] = [
     canTest: [l("הזמנת ניהול חודשי", "طلب إدارة شهرية", "Monthly management order"), l("UGC שהושלם עם ביקורת", "UGC مكتمل مع تقييم", "Completed UGC with a review")], notYet: [l("לוח תוכן ותזמון פוסטים", "جدول محتوى وجدولة منشورات", "Content calendar and scheduling")],
     roles: [{ account: "social_manager", label: l("מנהלת סושיאל — לינוי", "مديرة سوشيال — لينوي", "Social manager — Linoy") }, { account: "influencer", label: l("משפיענית — מאיה", "مؤثرة — مايا", "Influencer — Maya") },
       { account: "content_creator", label: l("יוצר UGC — ראמי", "صانع UGC — رامي", "UGC creator — Rami") }], sections: ["15", "X22"], scenario: "customer" },
+  { key: "digital", group: "business", art: "/art/cat/digital-marketing.svg", tone: "blue",
+    name: l("פרסום דיגיטלי", "إعلان رقمي", "Digital advertising"), desc: l("פיקסל: ניהול קמפיינים בגוגל ובמטא כמנוי חודשי.", "بيكسل: إدارة حملات غوغل وميتا باشتراك شهري.", "Pixel Ads: Google and Meta campaigns as a monthly service."),
+    canTest: [l("מנוי חודשי שרץ אצל לקוח", "اشتراك شهري جارٍ لدى زبون", "A running monthly subscription"), l("בריף עם תקציב מדיה נפרד", "ملخص مع ميزانية إعلانات منفصلة", "Brief with a separate media budget")],
+    notYet: [l("חיבור ל-Google Ads ול-Meta Ads", "ربط Google Ads وMeta Ads", "Google Ads and Meta Ads connections"), l("דוח ביצועים ללקוח", "تقرير أداء للزبون", "Client performance report")],
+    roles: [{ account: "digital_owner", label: l("בעלים — ליאור", "المالك — ليئور", "Owner — Lior") }], sections: ["16", "Y11"], scenario: "digital" },
+  { key: "events", group: "business", art: "/art/cat/events.svg", tone: "wine",
+    name: l("עיצוב והפקת אירועים", "تصميم وإنتاج فعاليات", "Event design & production"), desc: l("גאלה: השקות, במות ודוכני תערוכה עם מפיק בשטח.", "غالا: إطلاقات ومسارح وأجنحة معارض مع منتج ميداني.", "Gala Events: launches, stages and exhibition booths with a field producer."),
+    canTest: [l("הצעת מחיר לאירוע פתיחה", "عرض سعر لحفل افتتاح", "Quote for an opening event"), l("דוכן תערוכה במחיר קבוע", "جناح معرض بسعر ثابت", "Fixed-price exhibition booth")],
+    notYet: [l("לוח זמנים לאירוע וספקי משנה", "جدول الفعالية والمقاولين", "Event run-sheet and subcontractors")],
+    roles: [{ account: "events_owner", label: l("בעלים — סמאח", "المالكة — سماح", "Owner — Samah") }, { account: "events_producer", label: l("מפיק שטח — ג׳ורג׳", "منتج ميداني — جورج", "Field producer — George") }],
+    sections: ["X5"], scenario: "events" },
+  { key: "web", group: "business", art: "/art/cat/web-digital.svg", tone: "cream",
+    name: l("בניית אתרים", "بناء مواقع", "Web studio"), desc: l("Webloom: דפי נחיתה ואתרי מותג, עם מפתח שעובד על שלבים.", "Webloom: صفحات هبوط ومواقع علامات، مع مطوّر يعمل على مراحل.", "Webloom: landing pages and brand sites, with a developer working through steps."),
+    canTest: [l("הזמנה שהגיעה מהצעת מחיר", "طلب جاء من عرض سعر", "An order that came from a quote"), l("שלבי עבודה ומפתח משויך", "مراحل عمل ومطوّر مُسند", "Work steps with an assigned developer")],
+    notYet: [l("סביבת תצוגה מקדימה לאתר", "بيئة معاينة للموقع", "Site preview environment")],
+    roles: [{ account: "web_owner", label: l("בעלים — איתי", "المالك — إيتاي", "Owner — Itay") }, { account: "web_developer", label: l("מפתח — דניאל", "مطوّر — دانيال", "Developer — Daniel") }],
+    sections: ["X5", "Y8"], scenario: "web" },
+  { key: "promo", group: "business", art: "/art/cat/promo-products.svg", tone: "wine",
+    name: l("מוצרי פרסום", "منتجات دعائية", "Promotional products"), desc: l("Brandit: ספלים ותיקים ממותגים במחיר לפי כמות.", "Brandit: أكواب وحقائب بأسعار حسب الكمية.", "Brandit: branded mugs and bags priced by quantity."),
+    canTest: [l("מחיר שיורד לפי כמות", "سعر ينخفض حسب الكمية", "Price that drops with quantity"), l("הזמנה עם משלוח", "طلب مع شحن", "Order with shipping")],
+    notYet: [l("הדמיית לוגו על המוצר", "معاينة الشعار على المنتج", "Logo mockup on the product")],
+    roles: [{ account: "promo_owner", label: l("בעלים — רונית", "المالكة — رونيت", "Owner — Ronit") }], sections: ["X5"], scenario: "promo" },
+  { key: "copy", group: "business", art: "/art/cat/content.svg", tone: "blue",
+    name: l("קופירייטינג ותרגום", "كتابة إعلانية وترجمة", "Copywriting & translation"), desc: l("Wordsmith: טקסטים לאתרים ותרגום שיווקי לפי מילה.", "Wordsmith: نصوص للمواقع وترجمة تسويقية بالكلمة.", "Wordsmith: website copy and marketing translation per word."),
+    canTest: [l("חבילת טקסטים בעבודה", "باقة نصوص قيد العمل", "A copy package in progress"), l("תרגום במחיר למילה", "ترجمة بسعر للكلمة", "Translation priced per word")],
+    notYet: [l("גרסאות טקסט וסבבי תיקונים", "نسخ النص وجولات التعديل", "Text versions and revision rounds")],
+    roles: [{ account: "copy_owner", label: l("בעלים — יעל", "المالكة — ياعيل", "Owner — Yael") }], sections: ["X5"] },
   { key: "employee", group: "employee", art: "/art/cat/templates-assets.svg", tone: "cream",
     name: l("מערכת עובדים", "نظام الموظفين", "Employee workspace"), desc: l("מסך פשוט לכל עובד: המשימות שלי, הפרויקטים שלי והודעות — בלי כספים ובלי הגדרות.", "شاشة بسيطة لكل موظف: مهامي، مشاريعي والرسائل — بلا مالية أو إعدادات.", "A simple screen per employee: my tasks, my projects, messages — no finance, no settings."),
     canTest: [l("עובד ייצור רואה רק את המשימות שלו", "عامل الإنتاج يرى مهامه فقط", "Production worker sees only his tasks"), l("מתקין מקבל משימת שטח", "الفني يستلم مهمة ميدانية", "Installer gets a field task")],
@@ -179,6 +206,36 @@ export const SCENARIOS: DemoScenario[] = [
     ] },
 ];
 
+SCENARIOS.push(
+  { key: "web", system: "web", title: l("דף נחיתה: מהצעת מחיר לעבודה", "صفحة هبوط: من عرض سعر إلى عمل", "Landing page: from quote to work"),
+    goal: l("הזמנה שנוצרה מהצעה, שלבי עבודה, מפתח שמסיים שלב והלקוחה רואה התקדמות.", "طلب من عرض سعر، مراحل عمل، مطوّر يُنهي مرحلة والزبونة ترى التقدم.", "An order from a quote, work steps, a developer finishing a step, the customer seeing progress."),
+    steps: [
+      s("web_owner", "/app/webloom-demo/orders?tab=sales", "כאיתי: פתחו את הזמנת \"דף נחיתה\" וראו את שלבי העבודה", "كإيتاي: افتح طلب صفحة الهبوط وشاهد المراحل", "As Itay: open the landing-page order and see the steps"),
+      s("web_developer", "/app/webloom-demo", "כדניאל: ב\"היום שלי\" סמנו \"עיצוב\" כ\"סיימתי\"", "كدانيال: في \"يومي\" علّم \"التصميم\" كمنتهٍ", "As Daniel: in My day mark Design as done"),
+      s("customer", "/orders", "כדנה: בדף ההזמנה רואים \"2 מתוך 5 שלבים\"", "كدانا: في صفحة الطلب ترى \"2 من 5\"", "As Dana: the order shows 2 of 5 steps"),
+    ] },
+  { key: "events", system: "events", title: l("אירוע פתיחה לסניף", "حفل افتتاح فرع", "A branch opening event"),
+    goal: l("הלקוח מקבל הצעת מחיר מחברת אירועים והופך אותה להזמנה.", "الزبون يقبل عرض شركة الفعاليات ويحوّله إلى طلب.", "The customer accepts the events company's quote and turns it into an order."),
+    steps: [
+      s("business_customer", "/app/almond-bakery-demo/requests", "כיוסי: פתחו \"אירוע פתיחה לסניף החדש\" וקבלו את ההצעה", "كيوسي: افتح طلب حفل الافتتاح واقبل العرض", "As Yossi: open the opening-event request and accept"),
+      s("events_owner", "/app/gala-events-demo/orders?tab=sales", "כסמאח: אשרו ופתחו עבודה על ההזמנה", "كسماح: اقبل وابدأ العمل على الطلب", "As Samah: accept and start work"),
+      s("events_producer", "/app/gala-events-demo", "כג׳ורג׳: המשימות שהוקצו לך מופיעות ב\"היום שלי\"", "كجورج: مهامك تظهر في \"يومي\"", "As George: your assigned tasks show in My day"),
+    ] },
+  { key: "promo", system: "promo", title: l("ספלים ממותגים במחיר לפי כמות", "أكواب بسعر حسب الكمية", "Branded mugs priced by quantity"),
+    goal: l("בחירת כמות, מחיר שמתעדכן, הזמנה עם משלוח וקבלה בעסק.", "اختيار الكمية، سعر يتحدث، طلب مع شحن واستلام لدى العمل.", "Pick a quantity, watch the price, order with shipping, the business accepts."),
+    steps: [
+      s("customer", "/v/brandit-promo-demo/branded-mugs", "כדנה: שנו כמות מ-50 ל-500 וראו את המחיר ליחידה יורד", "كدانا: غيّر الكمية من 50 إلى 500 وشاهد السعر ينخفض", "As Dana: change 50 to 500 and watch the unit price drop"),
+      s("customer", "/cart", "בסל: משלוח ושליחת ההזמנה", "في السلة: شحن وإرسال الطلب", "In the cart: shipping and send"),
+      s("promo_owner", "/app/brandit-promo-demo/orders?tab=sales", "כרונית: אשרו את ההזמנה", "كرونيت: اقبل الطلب", "As Ronit: accept the order"),
+    ] },
+  { key: "digital", system: "digital", title: l("ניהול קמפיינים חודשי", "إدارة حملات شهرية", "Monthly campaign management"),
+    goal: l("מנוי חודשי שרץ, עם תקציב מדיה שמוגדר בנפרד מהשירות.", "اشتراك شهري جارٍ مع ميزانية إعلانات منفصلة عن الخدمة.", "A running monthly subscription with the media budget kept separate from the fee."),
+    steps: [
+      s("digital_owner", "/app/pixel-ads-demo/orders?tab=sales", "כליאור: פתחו את המנוי של מאפיית השקד וראו את הבריף והתקציב", "كليئور: افتح اشتراك المخبز وشاهد الملخص والميزانية", "As Lior: open the bakery subscription and see the brief and budget"),
+      s("business_customer", "/orders", "כיוסי: ההזמנה בעבודה, ודמי השירות בלבד בסכום", "كيوسي: الطلب قيد العمل، ورسوم الخدمة فقط في المبلغ", "As Yossi: the order is in progress and only the service fee is charged"),
+    ] },
+);
+
 export const scenarioFor = (key: string) => SCENARIOS.find((x) => x.key === key);
 
 /** Employee Center: one tile per role, each a real account with that role's permissions. */
@@ -193,6 +250,8 @@ export const EMPLOYEE_ROLES: { account: string; role: L; where: L }[] = [
   { account: "print_support", role: l("שירות לקוחות", "خدمة العملاء", "Customer service"), where: l("טל · דפוס אורלי", "طال · مطبعة أورلي", "Tal · Orly Print") },
   { account: "agency_employee", role: l("עובדת", "موظفة", "Employee"), where: l("נועה · גל משרד פרסום", "نوعا · وكالة غال", "Noa · Gal Agency") },
   { account: "agency_social", role: l("מנהל סושיאל", "مدير سوشيال", "Social manager"), where: l("עמית · גל משרד פרסום", "عميت · وكالة غال", "Amit · Gal Agency") },
+  { account: "events_producer", role: l("מפיק בשטח", "منتج ميداني", "Field producer"), where: l("ג׳ורג׳ · גאלה אירועים", "جورج · غالا", "George · Gala Events") },
+  { account: "web_developer", role: l("מפתח", "مطوّر", "Developer"), where: l("דניאל · Webloom", "دانيال · Webloom", "Daniel · Webloom") },
 ];
 
 /** Systems from the plan that are not built yet — listed honestly, with no enter button. */
