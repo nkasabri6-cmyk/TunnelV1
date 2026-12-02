@@ -1,0 +1,10 @@
+import "server-only";
+import { cache } from "react";
+import { createClient } from "@/lib/supabase/server";
+
+/** Database features that arrive with migrations not yet applied everywhere (Production waits for approval). Never show a screen that cannot work. */
+export const hasPromotions = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("promotions").select("id").limit(1);
+  return !error;
+});

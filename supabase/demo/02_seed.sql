@@ -471,6 +471,14 @@ begin
   perform demo.act('outdoor_owner');
   perform public.submit_quote(rfq3, outdoor, 2160000, 7, 'כביש 22 — 4 שבועות, כולל הדפסת ויניל והתקנה', 0, false, 'תקופת הקמפיין', current_date + 14);
 
+  -- ======================= deals and coupons (M22)
+  insert into public.promotions(org_id, title, kind, value, offering_ids, ends_at, created_by)
+  values (print_org, 'מבצע חורף על מדבקות', 'percent', 20, array[o_stickers], now() + interval '30 days', demo.uid('print_owner'));
+  insert into public.promotions(org_id, title, kind, value, code, min_subtotal, max_uses, created_by)
+  values (brandit, 'קופון פתיחה', 'percent', 15, 'OPENING15', 100000, 50, demo.uid('promo_owner'));
+  insert into public.promotions(org_id, title, kind, value, ends_at, created_by)
+  values (webloom, '300 ₪ הנחה לדפי נחיתה בדצמבר', 'amount', 30000, now() + interval '25 days', demo.uid('web_owner'));
+
   -- ======================= orders and quotes for the newer business types
   -- branded mugs for the bakery opening: accepted
   ord10 := demo.buy('business_customer', bakery, o_mugs, '{"quantity":200,"options":{"sides":"one"}}', '{"goal":"מתנה לאורחים בפתיחת הסניף","details":"לוגו המאפייה בזהב על ספל לבן","notes":"לחלוקה בפתיחת הסניף"}', 'shipping', addr, null);

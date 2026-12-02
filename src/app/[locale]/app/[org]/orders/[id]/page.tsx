@@ -20,7 +20,7 @@ import { orderAgain } from "@/lib/actions/home";
 import { createClient } from "@/lib/supabase/server";
 
 type Order = { id: string; number: string; status: OrderStatus; buyer_org_id: string; vendor_org_id: string; buyer_user_id: string; fulfillment: string;
-  shipping_address: Record<string, string> | null; buyer_note: string | null; subtotal: number; shipping: number; vat: number; vat_exempt: boolean;
+  shipping_address: Record<string, string> | null; buyer_note: string | null; subtotal: number; discount?: number; shipping: number; vat: number; vat_exempt: boolean;
   total: number; commission: number; commission_bps: number; lead_days: number; created_at: string; source: string; payment_status: string };
 
 export default async function OrderPage({ params }: { params: Promise<{ locale: Locale; org: string; id: string }> }) {
@@ -43,6 +43,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
   const t = await getTranslations("orders");
   const tf = await getTranslations("files");
   const format = await getFormatter();
+  const tp = await getTranslations("promo");
   const canAttach = canAct && !["declined", "cancelled"].includes(o.status);
   const money = (a: number) => <span dir="ltr">{shekel(a, locale)}</span>;
   const ts = await getTranslations("social");
@@ -127,6 +128,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
 
         <aside className="grid content-start gap-6">
           <dl className="grid grid-cols-[1fr_auto] gap-y-2 rounded-[var(--radius-panel)] bg-sheet p-5 ring-1 ring-line">
+            {!!o.discount && (<><dt className="text-wine">{tp("discount")}</dt><dd className="text-wine">−{money(o.discount)}</dd></>)}
             <dt>{t("subtotal")}</dt><dd>{money(o.subtotal)}</dd>
             {o.shipping > 0 && (<><dt>{t("shippingFee")}</dt><dd>{money(o.shipping)}</dd></>)}
             <dt>{o.vat_exempt ? t("vatExempt") : t("vat")}</dt><dd>{money(o.vat)}</dd>

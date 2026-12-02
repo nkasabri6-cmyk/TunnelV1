@@ -8,6 +8,7 @@ import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { WORKSPACE_MODULES, canOpen, type ModuleGroup } from "@/lib/domain/modules";
 import { getMyWorkspaces, isStaff, requireWorkspace } from "@/lib/session";
 import { signOut } from "@/lib/actions/auth";
+import { hasPromotions } from "@/lib/data/features";
 
 export default async function WorkspaceLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string; org: string }> }) {
   const { org } = await params;
@@ -19,7 +20,8 @@ export default async function WorkspaceLayout({ children, params }: { children: 
   const tm = await getTranslations("modules");
   const tr = await getTranslations("roles");
   const tn = await getTranslations("nav");
-  const open = WORKSPACE_MODULES.filter((m) => canOpen(m, can));
+  const promos = await hasPromotions();
+  const open = WORKSPACE_MODULES.filter((m) => canOpen(m, can) && (m.key !== "promotions" || promos));
   const groups = (["work", "business", "market", "admin"] as ModuleGroup[])
     .map((g) => ({ label: tm(`group_${g}`), items: open.filter((m) => m.group === g).map((m) => ({ href: m.href, label: tm(m.key), icon: m.key })) }))
     .filter((g) => g.items.length);

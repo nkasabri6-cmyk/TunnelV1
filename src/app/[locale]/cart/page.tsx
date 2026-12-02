@@ -7,6 +7,8 @@ import { CheckoutForm } from "@/components/orders/checkout-form";
 import { buttonClass } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { createPersonalWorkspace } from "@/lib/actions/customer";
+import { CouponForm } from "@/components/promotions/forms";
+import { hasPromotions } from "@/lib/data/features";
 import { mediaUrl, categoryArt } from "@/lib/media";
 import { removeCartItem } from "@/lib/actions/orders";
 import { shekel, withVat } from "@/lib/domain/pricing";
@@ -34,6 +36,12 @@ export default async function CartPage({ params, searchParams }: { params: Promi
   const { data: names } = vendorIds.length ? await supabase.rpc("org_display_names", { p_ids: vendorIds }) : { data: [] };
   const vname = new Map((names as { id: string; name: string; slug: string }[] ?? []).map((n) => [n.id, n]));
   const { data: flag } = await supabase.from("feature_flags").select("enabled").eq("key", "marketplace.orders").maybeSingle();
+  const promos = await hasPromotions();
+  const { data: discData } = promos && items.length ? await supabase.rpc("cart_discounts") : { data: [] };
+  const disc = new Map(((discData ?? []) as { vendor: string; discount: number; title: string; code: string | null }[]).map((d) => [d.vendor, d]));
+  const { data: coupons } = promos && items.length ? await supabase.from("cart_coupons").select("vendor_org_id,code") : { data: [] };
+  const coupon = new Map(((coupons ?? []) as { vendor_org_id: string; code: string }[]).map((c) => [c.vendor_org_id, c.code]));
+  const tp = await getTranslations("promo");
   const buyers = (await getMyWorkspaces()).filter((w) => can(w, "orders.purchase") && !vendorIds.includes(w.id));
   const ful = (["pickup", "shipping", "digital"] as const).filter((f) => items.every((i) => i.offerings!.fulfillment?.[f]));
   const valid = priced.every((p) => p.r?.ok);
@@ -72,6 +80,13 @@ export default async function CartPage({ params, searchParams }: { params: Promi
                       </li>
                     ))}
                   </ul>
+                  {disc.get(v) && (() => {
+                    const d = disc.get(v)!;
+                    const exempt = !!priced.find((p) => p.i.offerings!.org_id === v)?.r?.vat_exempt;
+                    return <p className="flex items-center justify-between gap-3 rounded-[12px] bg-wine-tint px-3 py-2 text-[0.95rem] font-semibold text-wine">
+                      <span>{tp("discountLine", { title: d.title })}</span><span dir="ltr">−{shekel(withVat(d.discount, exempt), locale)}</span></p>;
+                  })()}
+                  {promos && <CouponForm vendor={v} code={coupon.get(v) ?? null} vendorName={vname.get(v)?.name ?? ""} />}
                 </div>
               ))}
               <p className="text-sm text-ink-soft">{t("splitNote")}</p>

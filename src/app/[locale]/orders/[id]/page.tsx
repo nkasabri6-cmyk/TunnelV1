@@ -62,6 +62,7 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
   const { data: progress } = await supabase.rpc("order_progress", { p_order: o.id });
   const prog = progress as { total: number; done: number } | null;
   const tw = await getTranslations("work");
+  const tw2 = await getTranslations("promo");
 
   return (
     <>
@@ -143,6 +144,7 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
               })}
             </ul>
             <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-1 border-t border-line pt-3 text-[0.95rem]">
+              {!!(o as { discount?: number }).discount && (<><dt className="text-wine">{tw2("discount")}</dt><dd className="text-wine">−{money((o as { discount?: number }).discount!)}</dd></>)}
               <dt className="text-ink-soft">{to("subtotal")}</dt><dd>{money(o.subtotal)}</dd>
               {o.shipping > 0 && (<><dt className="text-ink-soft">{to("shippingFee")}</dt><dd>{money(o.shipping)}</dd></>)}
               <dt className="text-ink-soft">{o.vat_exempt ? to("vatExempt") : to("vat")}</dt><dd>{money(o.vat)}</dd>

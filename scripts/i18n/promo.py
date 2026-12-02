@@ -1,0 +1,40 @@
+# Deals and coupons strings. Run: python3 scripts/i18n/promo.py
+import json, pathlib
+T = {}
+def k(key, he, ar, en): T[key] = (he, ar, en)
+k("title", "מבצעים וקופונים", "العروض والكوبونات", "Deals & coupons")
+k("intro", "מבצע מוצג ללקוחות ומופעל אוטומטית בקופה. קופון עובד רק עם הקוד שתשלחו ללקוחות.", "العرض يظهر للزبائن ويُطبّق تلقائيًا عند الدفع. الكوبون يعمل فقط بالرمز الذي ترسله.", "A deal is shown to customers and applied automatically at checkout. A coupon works only with the code you share.")
+k("new", "מבצע חדש", "عرض جديد", "New deal")
+k("name", "שם המבצע", "اسم العرض", "Name"); k("namePh", "לדוגמה: 20% על כרטיסי ביקור", "مثلًا: 20% على بطاقات الأعمال", "e.g. 20% off business cards")
+k("kind", "סוג ההנחה", "نوع الخصم", "Discount type"); k("kind_percent", "אחוז", "نسبة", "Percent"); k("kind_amount", "סכום קבוע", "مبلغ ثابت", "Fixed amount")
+k("valuePercent", "אחוז הנחה (1–90)", "نسبة الخصم (1–90)", "Percent off (1–90)"); k("valueAmount", "סכום הנחה (₪, לפני מע״מ)", "مبلغ الخصم (₪ قبل الضريبة)", "Amount off (₪, before VAT)")
+k("appliesTo", "על מה", "على ماذا", "Applies to"); k("scope_all", "כל החנות", "كل المتجر", "Whole store"); k("scope_some", "מוצרים מסוימים", "منتجات محددة", "Selected products")
+k("useCode", "קופון עם קוד", "كوبون برمز", "Coupon with a code"); k("code", "קוד", "الرمز", "Code")
+k("codeHint", "אותיות לטיניות, ספרות, מקף. 3–24 תווים.", "أحرف لاتينية وأرقام وشرطة. 3–24 حرفًا.", "Latin letters, digits, dash. 3–24 characters.")
+k("starts", "מתחיל", "يبدأ", "Starts"); k("ends", "מסתיים (לא חובה)", "ينتهي (اختياري)", "Ends (optional)")
+k("minOrder", "הזמנה מינימלית (₪, לא חובה)", "حد أدنى للطلب (₪، اختياري)", "Minimum order (₪, optional)"); k("maxUses", "מספר שימושים מקסימלי (לא חובה)", "أقصى عدد استخدامات (اختياري)", "Max uses (optional)")
+k("note", "בכל הזמנה מופעל המבצע הטוב ביותר ללקוח. העמלה ל-TUNNEL מחושבת על המחיר אחרי ההנחה.", "يُطبّق أفضل عرض للزبون في كل طلب. عمولة TUNNEL تُحسب على السعر بعد الخصم.", "Each order gets the customer's best deal. TUNNEL's commission is calculated on the price after the discount.")
+k("create", "יצירת המבצע", "إنشاء العرض", "Create deal"); k("created", "המבצע נוצר.", "تم إنشاء العرض.", "Deal created.")
+k("err_validation", "בדקו את הפרטים.", "تحقق من التفاصيل.", "Check the details."); k("err_percent", "אחוז הנחה בין 1 ל-90.", "نسبة الخصم بين 1 و90.", "Percent between 1 and 90.")
+k("err_dates", "תאריך הסיום צריך להיות אחרי ההתחלה.", "يجب أن يكون تاريخ الانتهاء بعد البداية.", "End date must be after the start.")
+k("err_codeTaken", "הקוד הזה כבר קיים אצלכם.", "هذا الرمز موجود لديك.", "You already use this code."); k("err_forbidden", "אין לך הרשאה לנהל מבצעים.", "ليس لديك صلاحية لإدارة العروض.", "You can't manage deals.")
+k("list", "המבצעים שלכם", "عروضكم", "Your deals"); k("empty", "עוד אין מבצעים.", "لا عروض بعد.", "No deals yet.")
+k("st_active", "פעיל", "فعّال", "Active"); k("st_scheduled", "מתוזמן", "مجدول", "Scheduled"); k("st_ended", "הסתיים", "انتهى", "Ended"); k("st_used", "נוצל עד הסוף", "استُنفد", "Used up"); k("st_off", "כבוי", "متوقف", "Off")
+k("uses", "{n} שימושים", "{n} استخدامات", "{n} uses"); k("turnOff", "כיבוי", "إيقاف", "Turn off"); k("turnOn", "הפעלה", "تشغيل", "Turn on")
+k("off", "{n}% הנחה", "خصم {n}%", "{n}% off"); k("offAmount", "{amount} הנחה", "خصم {amount}", "{amount} off")
+k("wholeStore", "כל החנות", "كل المتجر", "Whole store"); k("products", "{n, plural, one {מוצר אחד} other {# מוצרים}}", "{n, plural, one {منتج واحد} other {# منتجات}}", "{n, plural, one {1 product} other {# products}}")
+k("minLabel", "מעל {amount}", "فوق {amount}", "Over {amount}")
+k("coupon", "קופון", "كوبون", "Coupon"); k("couponPh", "קוד קופון", "رمز الكوبون", "Coupon code"); k("applyCode", "הפעלה", "تفعيل", "Apply"); k("removeCode", "הסרה", "إزالة", "Remove")
+k("err_invalidCoupon", "הקוד לא תקף לעסק הזה.", "الرمز غير صالح لهذا العمل.", "This code isn't valid for this business.")
+k("discountLine", "הנחה: {title}", "خصم: {title}", "Discount: {title}")
+k("dealBadge", "מבצע", "عرض", "Deal")
+k("onProduct", "מבצע: {title}", "عرض: {title}", "Deal: {title}")
+k("discount", "הנחה", "خصم", "Discount")
+k("dealsRail", "מבצעים עכשיו", "عروض الآن", "Deals right now")
+root = pathlib.Path(__file__).resolve().parents[2] / "src/messages"
+for i, loc in enumerate(["he", "ar", "en"]):
+    p = root / f"{loc}.json"; d = json.loads(p.read_text())
+    d["promo"] = {key: v[i] for key, v in T.items()}
+    d["modules"]["promotions"] = T["title"][i]
+    p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+print(len(T), "promo keys")

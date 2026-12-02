@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { dealFor, publicDeals } from "@/lib/data/deals";
+import { shekel } from "@/lib/domain/pricing";
 import type { Locale } from "@/i18n/routing";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
@@ -30,6 +32,8 @@ export default async function ProductPage({ params }: P) {
   const { locale, vendor, slug } = await params;
   setRequestLocale(locale);
   const d = await offering(vendor, slug);
+  const deal = d ? dealFor(await publicDeals([d.vendor.id]), d.vendor.id, d.offering.id) : null;
+  const tpr = await getTranslations("promo");
   if (!d) notFound();
   const f = d.offering;
   const txt = offeringText(f, locale);
@@ -68,6 +72,12 @@ export default async function ProductPage({ params }: P) {
                 </ol>
               </nav>
               <h1 lang={txt.lang} className="mt-2 text-[clamp(1.9rem,5vw,2.8rem)] font-black leading-tight">{txt.title}</h1>
+              {deal && (
+                <p className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-[14px] bg-wine px-3 py-2 font-semibold text-paper">
+                  <span className="rounded-full bg-paper px-2 py-0.5 text-sm font-black text-wine">{deal.kind === "percent" ? tpr("off", { n: deal.value }) : tpr("offAmount", { amount: shekel(deal.value, locale) })}</span>
+                  {tpr("onProduct", { title: deal.title })}
+                </p>
+              )}
               <Link href={`/v/${d.vendor.slug}`} className="mt-3 inline-flex items-center gap-2.5 rounded-full bg-cream py-1.5 ps-1.5 pe-4 font-bold hover:bg-cream-deep">
                 {logo
                   // eslint-disable-next-line @next/next/no-img-element
