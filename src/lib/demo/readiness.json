@@ -921,5 +921,187 @@
    "missing": 3
   },
   "total": 5
+ },
+ {
+  "id": "Z1",
+  "title": "עמוד התחברות",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 1,
+   "db": 0,
+   "external": 0,
+   "missing": 3
+  },
+  "total": 4
+ },
+ {
+  "id": "Z2",
+  "title": "שתי אפשרויות הרשמה: לקוח / בעל עסק",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 1
+  },
+  "total": 1
+ },
+ {
+  "id": "Z3",
+  "title": "הרשמת לקוח",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 1,
+   "db": 0,
+   "external": 0,
+   "missing": 0
+  },
+  "total": 1
+ },
+ {
+  "id": "Z4",
+  "title": "הצטרפות עסק בבקשה ואישור בלבד",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 3,
+   "db": 0,
+   "external": 0,
+   "missing": 1
+  },
+  "total": 4
+ },
+ {
+  "id": "Z5",
+  "title": "Business Applications ב-Super Admin",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 2,
+   "db": 0,
+   "external": 0,
+   "missing": 2
+  },
+  "total": 4
+ },
+ {
+  "id": "Z6",
+  "title": "Business Onboarding",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 1
+  },
+  "total": 1
+ },
+ {
+  "id": "Z7",
+  "title": "חנות מקצועית לכל עסק",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 1,
+   "db": 0,
+   "external": 0,
+   "missing": 0
+  },
+  "total": 1
+ },
+ {
+  "id": "Z8",
+  "title": "Store Manager",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 1,
+   "db": 0,
+   "external": 0,
+   "missing": 0
+  },
+  "total": 1
+ },
+ {
+  "id": "Z9",
+  "title": "מנוע חבילות ומבצעים",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 1,
+   "db": 0,
+   "external": 0,
+   "missing": 0
+  },
+  "total": 1
+ },
+ {
+  "id": "Z10",
+  "title": "מרכז ביצועי החנות",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 1
+  },
+  "total": 1
+ },
+ {
+  "id": "Z11",
+  "title": "בקרת איכות",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 1,
+   "db": 0,
+   "external": 0,
+   "missing": 1
+  },
+  "total": 2
+ },
+ {
+  "id": "Z12",
+  "title": "אימיילים ממותגים",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 0,
+   "db": 0,
+   "external": 0,
+   "missing": 1
+  },
+  "total": 1
+ },
+ {
+  "id": "Z13",
+  "title": "בדיקה מלאה ואבטחה",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 1,
+   "db": 0,
+   "external": 0,
+   "missing": 1
+  },
+  "total": 2
+ },
+ {
+  "id": "Z14",
+  "title": "עיצוב מחדש — אפליקציית הלקוחות והמרקטפלייס",
+  "counts": {
+   "done": 0,
+   "built": 0,
+   "partial": 2,
+   "db": 0,
+   "external": 0,
+   "missing": 3
+  },
+  "total": 5
  }
 ]

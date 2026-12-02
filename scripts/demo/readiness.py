@@ -10,12 +10,12 @@ STATUS = {"✅": "done", "🟢": "built", "🟡": "partial", "🗄️": "db", "�
 def build(text: str):
     sections, cur = [], None
     for line in text.splitlines():
-        h = re.match(r"## ([XY]?\d+)\. (.+?)(?: \((?:L|X|§)\d+.*\))?$", line)
+        h = re.match(r"## ([XYZ]?\d+)\. (.+?)(?: \((?:L|X|§)\d+.*\))?$", line)
         if h:
             cur = dict(id=h.group(1), title=h.group(2).strip(), counts={v: 0 for v in STATUS.values()})
             sections.append(cur); continue
         if line.startswith("## "): cur = None; continue
-        m = re.match(r"\| ([XY]?\d+)\.\d+ \| .*? \| (✅|🟢|🟡|🗄️|🔌|⬜) \|", line)
+        m = re.match(r"\| ([XYZ]?\d+)\.\d+ \| .*? \| (✅|🟢|🟡|🗄️|🔌|⬜) \|", line)
         if m and cur:
             cur["counts"][STATUS[m.group(2)]] += 1
     out = [s | {"total": sum(s["counts"].values())} for s in sections]
