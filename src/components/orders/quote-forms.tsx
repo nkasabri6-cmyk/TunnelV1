@@ -30,18 +30,19 @@ export function QuoteForm({ requestId, orgId, defaultValid }: { requestId: strin
   );
 }
 
-export function AcceptQuote({ quoteId, orgSlug }: { quoteId: string; orgSlug: string }) {
+export function AcceptQuote({ quoteId, orgSlug, customer = false, options, label }: { quoteId: string; orgSlug: string; customer?: boolean; options?: ("digital" | "pickup" | "shipping")[]; label?: string }) {
   const t = useTranslations("orders");
   const [state, action] = useActionState<OrderState, FormData>(acceptQuote, null);
   return (
     <form action={action} className="grid gap-2">
       {state?.error && <Notice tone="bad">{t(`err_${state.error}`)}</Notice>}
       <input type="hidden" name="quote_id" value={quoteId} /><input type="hidden" name="org_slug" value={orgSlug} />
-      <label className="sr-only" htmlFor={`f-${quoteId}`}>{t("fulfillment")}</label>
-      <select id={`f-${quoteId}`} name="fulfillment" className="h-9 rounded-[var(--radius-field)] border border-line bg-sheet px-2 text-sm">
-        {(["digital", "pickup", "shipping"] as const).map((f) => <option key={f} value={f}>{t(`ful_${f}`)}</option>)}
+      {customer && <input type="hidden" name="customer" value="1" />}
+      <label className={customer ? "grid gap-1 text-sm font-semibold" : "sr-only"} htmlFor={`f-${quoteId}`}>{t("fulfillment")}</label>
+      <select id={`f-${quoteId}`} name="fulfillment" className={customer ? "h-11 rounded-[12px] border border-line bg-paper px-3 text-base" : "h-9 rounded-[var(--radius-field)] border border-line bg-sheet px-2 text-sm"}>
+        {(options ?? (["digital", "pickup", "shipping"] as const)).map((f) => <option key={f} value={f}>{t(`ful_${f}`)}</option>)}
       </select>
-      <SubmitButton size="sm">{t("acceptQuote")}</SubmitButton>
+      <SubmitButton size={customer ? "md" : "sm"} aria-label={label}>{t("acceptQuote")}</SubmitButton>
     </form>
   );
 }

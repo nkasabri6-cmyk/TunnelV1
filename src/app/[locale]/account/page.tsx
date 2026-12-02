@@ -16,6 +16,7 @@ const row = "flex min-h-14 items-center gap-3 px-4 font-semibold hover:bg-cream"
 export default async function Account({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const tq = await getTranslations("quotes");
   const t = await getTranslations("app");
   const profile = await getProfile();
   if (!profile) {
@@ -49,6 +50,7 @@ export default async function Account({ params }: { params: Promise<{ locale: Lo
 
         <ul className="mt-6 divide-y divide-line overflow-hidden rounded-[20px] bg-paper ring-1 ring-line">
           <li><Link href="/orders" className={row}><IconReceipt className="size-5 text-tunnel" />{t("myOrders")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
+          <li><Link href="/quotes" className={row}><IconReceipt className="size-5 text-tunnel" />{tq("title")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
           <li><Link href="/messages" className={row}><IconChat className="size-5 text-tunnel" />{t("myMessages")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
           <li><Link href="/favorites" className={row}><IconHeart className="size-5 text-tunnel" />{t("favoritesTitle")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
           {support && <li><Link href={`/app/${support.slug}/support`} className={row}><IconUser className="size-5 text-tunnel" />{t("mySupport")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>}

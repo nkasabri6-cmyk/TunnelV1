@@ -1428,5 +1428,26 @@
     "customerProgress": "Work progress: {done} of {total} steps",
     "eventStarted": "The business started working on the order",
     "orderLink": "Order {number}"
+  },
+  "quotes": {
+    "title": "Quotes",
+    "intro": "Describe what you need, businesses send offers, you compare and choose.",
+    "new": "New request",
+    "empty": "You haven't requested any quotes yet.",
+    "offers": "{count, plural, =0 {Waiting for offers} one {1 offer} other {# offers}}",
+    "st_awarded": "Offer chosen",
+    "st_closed": "Closed",
+    "st_expired": "Expired",
+    "st_open": "Open",
+    "waiting": "Your request went to matching businesses. Offers will show up here.",
+    "cheapest": "Best price",
+    "fastest": "Fastest",
+    "topRated": "Top rated",
+    "noReviews": "No reviews yet",
+    "revisions": "{count, plural, =0 {No revision rounds} one {1 revision round} other {# revision rounds}}",
+    "sourceFiles": "Source files included",
+    "validUntil": "Valid until {date}",
+    "yourBrief": "What you asked for",
+    "notes": "Notes"
   }
 }

@@ -152,7 +152,7 @@ export async function acceptQuote(_: OrderState, form: FormData): Promise<OrderS
   const supabase = await db();
   const { data, error } = await supabase.rpc("accept_quote", { p_quote: p.data.quote_id, p_fulfillment: p.data.fulfillment, p_address: null, p_note: null });
   if (error) return { error: orderError(error.message) };
-  redirect({ href: `/app/${p.data.org_slug}/orders/${data}`, locale });
+  redirect({ href: form.get("customer") === "1" ? `/orders/${data}` : `/app/${p.data.org_slug}/orders/${data}`, locale });
   return null;
 }
 

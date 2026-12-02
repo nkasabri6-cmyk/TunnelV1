@@ -147,14 +147,14 @@ export const SCENARIOS: DemoScenario[] = [
     steps: [
       s("customer", "/request", "כלקוחה (דנה): פתחו בקשת הצעת מחיר ל\"עיצוב לוגו\"", "كزبونة (دانا): افتح طلب عرض سعر لـ\"تصميم شعار\"", "As Dana: open a quote request for a logo"),
       s("designer_owner", "/app/nour-design-demo/requests?tab=incoming", "כנור: שלחו הצעה עם מחיר וזמן", "كنور: أرسل عرضًا بالسعر والمدة", "As Nour: send an offer with price and time"),
-      s("customer", "/app/dana-levi-demo/requests", "דנה: קבלו את ההצעה — נוצרת הזמנה", "دانا: اقبل العرض — يُنشأ طلب", "Dana: accept the offer — an order is created"),
+      s("customer", "/quotes", "דנה: השוו וקבלו את ההצעה — נוצרת הזמנה", "دانا: اقبل العرض — يُنشأ طلب", "Dana: accept the offer — an order is created"),
       s("designer_owner", "/app/nour-design-demo/orders?tab=sales", "נור: אשרו, התחילו, ומסרו קובץ \"תוצר סופי\"", "نور: اقبل وابدأ وسلّم ملفًا نهائيًا", "Nour: accept, start, deliver a final file"),
       s("customer", "/orders", "דנה: אשרו קבלה וכתבו ביקורת", "دانا: أكد الاستلام واكتب تقييمًا", "Dana: confirm and review"),
     ] },
   { key: "outdoor", system: "outdoor", title: l("קמפיין שלט חוצות", "حملة لوحة طرقية", "A billboard campaign"),
     goal: l("הצעת מחיר לקמפיין שכבר מחכה — קבלה והפיכה להזמנה.", "عرض سعر لحملة بانتظارك — القبول وتحويله لطلب.", "A campaign quote is waiting — accept it and turn it into an order."),
     steps: [
-      s("customer", "/app/dana-levi-demo/requests", "כדנה: פתחו \"שלט חוצות לחודש דצמבר\" וקבלו את ההצעה", "كدانا: افتح \"لوحة طرقية لشهر ديسمبر\" واقبل العرض", "As Dana: open the December billboard request and accept"),
+      s("customer", "/quotes", "כדנה: פתחו \"שלט חוצות לחודש דצמבר\" וקבלו את ההצעה", "كدانا: افتح \"لوحة طرقية لشهر ديسمبر\" واقبل العرض", "As Dana: open the December billboard request and accept"),
       s("outdoor_owner", "/app/outdoor-il-demo/orders?tab=sales", "כמירב: אשרו את ההזמנה", "كميراف: اقبل الطلب", "As Merav: accept the order"),
       s("customer", "/c/billboards", "כלקוח: עיינו בשלטי החוצות בקטלוג", "كزبون: تصفح اللوحات في الكتالوج", "As a customer: browse billboards"),
     ] },
@@ -184,7 +184,7 @@ export const SCENARIOS: DemoScenario[] = [
   { key: "video", system: "video", title: l("סרטון לפתיחת סניף", "فيديو لافتتاح فرع", "A launch video"),
     goal: l("הצעה של חברת הפקות ממתינה ללקוח.", "عرض شركة إنتاج بانتظار الزبون.", "A production company's offer is waiting."),
     steps: [
-      s("business_customer", "/app/almond-bakery-demo/requests", "כיוסי: פתחו \"סרטון לפתיחת הסניף החדש\" וקבלו את ההצעה", "كيوسي: افتح طلب الفيديو واقبل العرض", "As Yossi: open the video request and accept"),
+      s("business_customer", "/quotes", "כיוסי: פתחו \"סרטון לפתיחת הסניף החדש\" וקבלו את ההצעה", "كيوسي: افتح طلب الفيديو واقبل العرض", "As Yossi: open the video request and accept"),
       s("video_owner", "/app/frame-films-demo/orders?tab=sales", "כשירן: אשרו והתחילו הפקה", "كشيرين: اقبل وابدأ الإنتاج", "As Shiran: accept and start"),
     ] },
   { key: "customer", system: "private", title: l("סיור באפליקציית הלקוחות", "جولة في تطبيق الزبائن", "Customer app tour"),
@@ -217,7 +217,7 @@ SCENARIOS.push(
   { key: "events", system: "events", title: l("אירוע פתיחה לסניף", "حفل افتتاح فرع", "A branch opening event"),
     goal: l("הלקוח מקבל הצעת מחיר מחברת אירועים והופך אותה להזמנה.", "الزبون يقبل عرض شركة الفعاليات ويحوّله إلى طلب.", "The customer accepts the events company's quote and turns it into an order."),
     steps: [
-      s("business_customer", "/app/almond-bakery-demo/requests", "כיוסי: פתחו \"אירוע פתיחה לסניף החדש\" וקבלו את ההצעה", "كيوسي: افتح طلب حفل الافتتاح واقبل العرض", "As Yossi: open the opening-event request and accept"),
+      s("business_customer", "/quotes", "כיוסי: פתחו \"אירוע פתיחה לסניף החדש\" וקבלו את ההצעה", "كيوسي: افتح طلب حفل الافتتاح واقبل العرض", "As Yossi: open the opening-event request and accept"),
       s("events_owner", "/app/gala-events-demo/orders?tab=sales", "כסמאח: אשרו ופתחו עבודה על ההזמנה", "كسماح: اقبل وابدأ العمل على الطلب", "As Samah: accept and start work"),
       s("events_producer", "/app/gala-events-demo", "כג׳ורג׳: המשימות שהוקצו לך מופיעות ב\"היום שלי\"", "كجورج: مهامك تظهر في \"يومي\"", "As George: your assigned tasks show in My day"),
     ] },

@@ -120,9 +120,9 @@
   "id": "10",
   "title": "מנוע הזמנות והצעות מחיר",
   "counts": {
-   "done": 0,
+   "done": 1,
    "built": 6,
-   "partial": 4,
+   "partial": 3,
    "db": 0,
    "external": 0,
    "missing": 7
@@ -810,8 +810,8 @@
   "title": "B2B Marketplace",
   "counts": {
    "done": 0,
-   "built": 1,
-   "partial": 4,
+   "built": 2,
+   "partial": 3,
    "db": 0,
    "external": 0,
    "missing": 2

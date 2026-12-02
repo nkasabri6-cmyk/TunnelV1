@@ -1428,5 +1428,26 @@
     "customerProgress": "تقدم العمل: {done} من {total} خطوات",
     "eventStarted": "بدأ العمل على الطلب",
     "orderLink": "طلب {number}"
+  },
+  "quotes": {
+    "title": "عروض الأسعار",
+    "intro": "صِف ما تحتاجه، وترسل لك الأعمال عروضًا. قارن واختر.",
+    "new": "طلب جديد",
+    "empty": "لم تطلب عروض أسعار بعد.",
+    "offers": "{count, plural, =0 {بانتظار العروض} one {عرض واحد} other {# عروض}}",
+    "st_awarded": "تم اختيار عرض",
+    "st_closed": "مغلق",
+    "st_expired": "منتهي",
+    "st_open": "مفتوح",
+    "waiting": "أُرسل الطلب لأعمال مناسبة. عند وصول عرض سيظهر هنا.",
+    "cheapest": "الأوفر",
+    "fastest": "الأسرع",
+    "topRated": "الأعلى تقييمًا",
+    "noReviews": "لا تقييمات بعد",
+    "revisions": "{count, plural, =0 {بدون جولات تعديل} one {جولة تعديل واحدة} other {# جولات تعديل}}",
+    "sourceFiles": "يشمل الملفات المفتوحة",
+    "validUntil": "صالح حتى {date}",
+    "yourBrief": "ما طلبته",
+    "notes": "ملاحظات"
   }
 }

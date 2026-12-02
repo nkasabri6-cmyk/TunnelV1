@@ -20,6 +20,7 @@ const ACTIVE = ["pending_vendor", "accepted", "in_production", "ready", "shipped
 export default async function MyOrders({ params, searchParams }: { params: Promise<{ locale: Locale }>; searchParams: Promise<{ tab?: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const tq = await getTranslations("quotes");
   await requireProfile(locale, "/orders");
   const t = await getTranslations("app");
   const format = await getFormatter();
@@ -45,6 +46,7 @@ export default async function MyOrders({ params, searchParams }: { params: Promi
         <nav className="mt-5 flex gap-2" aria-label={t("myOrders")}>
           <Link href="/orders" className={tabCls(tab === "active")} aria-current={tab === "active" ? "page" : undefined}>{t("active")}</Link>
           <Link href="/orders?tab=past" className={tabCls(tab === "past")} aria-current={tab === "past" ? "page" : undefined}>{t("past")}</Link>
+          <Link href="/quotes" className={tabCls(false)}>{tq("title")}</Link>
         </nav>
         {shown.length === 0 ? (
           <div className="mt-10 grid justify-items-center gap-4 rounded-[24px] bg-cream p-8 text-center">
