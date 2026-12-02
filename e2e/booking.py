@@ -32,6 +32,12 @@ with sync_playwright() as p:
         return pg.locator("[role=radiogroup]").filter(visible=True).first
 
     be("יוסי מזרחי")
+    # start from an empty cart (earlier suites may leave items from vendors that can't be checked out together)
+    pg.goto(f"{BASE}/cart", wait_until="networkidle")
+    for _ in range(20):
+        rm = pg.get_by_role("button", name="הסרה").filter(visible=True)
+        if rm.count() == 0: break
+        rm.first.click(); pg.wait_for_load_state("networkidle"); pg.wait_for_timeout(300)
     pg.goto(f"{BASE}/v/omer-photo-demo/events", wait_until="networkidle")
     seen(pg.get_by_text("בחירת תאריך").filter(visible=True), "date picker on a bookable product")
     days = panel().get_by_role("radio")
@@ -64,7 +70,8 @@ with sync_playwright() as p:
     add.click()
     seen(pg.get_by_text(re.compile("נוסף לסל")).filter(visible=True), "booked day added to cart")
     pg.goto(f"{BASE}/cart", wait_until="networkidle")
-    pg.get_by_role("button", name="שליחת הזמנה לספק").click()
+    seen(pg.get_by_role("button", name="שליחת הזמנה לספק"), "checkout button in the cart")
+    pg.get_by_role("button", name="שליחת הזמנה לספק").first.click()
     pg.wait_for_url(re.compile(r"/orders(/[0-9a-f-]{36})?$"), timeout=30000); pg.wait_for_load_state("networkidle")
     if not re.search(r"/orders/[0-9a-f-]{36}$", pg.url):
         pg.get_by_role("link", name=re.compile("צילום אירוע")).first.click(); pg.wait_for_load_state("networkidle")
