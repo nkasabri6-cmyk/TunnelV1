@@ -1361,5 +1361,22 @@
     "s_delivered": "Delivered",
     "s_completed": "Completed",
     "s_cancelled": "Cancelled"
+  },
+  "myday": {
+    "title": "My day",
+    "hello": "Hi {name}, here is your day",
+    "summary": "{count, plural, one {1 open task} other {# open tasks}}",
+    "allDone": "No open tasks. Have a good day!",
+    "overdue": "Overdue",
+    "today": "Today",
+    "later": "Coming up",
+    "noDate": "No date",
+    "start": "Start",
+    "done": "Done",
+    "ordersWaiting": "Orders waiting for acceptance",
+    "ordersMaking": "Orders in progress",
+    "more": "More",
+    "allTasks": "All tasks",
+    "messages": "Messages"
   }
 }

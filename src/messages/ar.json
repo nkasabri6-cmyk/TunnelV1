@@ -1361,5 +1361,22 @@
     "s_delivered": "تم التسليم",
     "s_completed": "مكتمل",
     "s_cancelled": "ملغى"
+  },
+  "myday": {
+    "title": "يومي",
+    "hello": "مرحبًا {name}، هذا يومك",
+    "summary": "{count, plural, one {مهمة واحدة مفتوحة} other {# مهام مفتوحة}}",
+    "allDone": "لا مهام مفتوحة. يوم سعيد!",
+    "overdue": "متأخرة",
+    "today": "لليوم",
+    "later": "لاحقًا",
+    "noDate": "بدون تاريخ",
+    "start": "بدأت",
+    "done": "أنهيت",
+    "ordersWaiting": "طلبات بانتظار القبول",
+    "ordersMaking": "طلبات قيد العمل",
+    "more": "المزيد",
+    "allTasks": "كل المهام",
+    "messages": "الرسائل"
   }
 }

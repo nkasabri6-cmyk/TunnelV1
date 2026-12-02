@@ -7,11 +7,14 @@ import { BUILT_PLANNED, PLANNED_MODULES } from "@/lib/domain/modules";
 import { shekelFmt } from "@/lib/domain/documents";
 import { requireWorkspace } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
+import { MyDay } from "@/components/biz/my-day";
 
 export default async function Overview({ params }: { params: Promise<{ locale: Locale; org: string }> }) {
   const { locale, org } = await params;
   setRequestLocale(locale);
   const { profile, ws, can } = await requireWorkspace(locale, org);
+  // employees get their own simple home; owners and managers (team management) keep the business dashboard
+  if (!can("members.manage") && !ws.business_types.every((b) => b === "customer")) return <MyDay ws={ws} profile={profile} can={can} />;
   const t = await getTranslations("dashboard");
   const tv = await getTranslations("vendorStatus");
   const tp = await getTranslations("planned");

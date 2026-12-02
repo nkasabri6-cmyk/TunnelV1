@@ -1361,5 +1361,22 @@
     "s_delivered": "נמסרה",
     "s_completed": "הושלמה",
     "s_cancelled": "בוטלה"
+  },
+  "myday": {
+    "title": "היום שלי",
+    "hello": "שלום {name}, זה היום שלך",
+    "summary": "{count, plural, one {משימה אחת פתוחה} other {# משימות פתוחות}}",
+    "allDone": "אין משימות פתוחות. יום טוב!",
+    "overdue": "באיחור",
+    "today": "להיום",
+    "later": "בהמשך",
+    "noDate": "בלי תאריך",
+    "start": "התחלתי",
+    "done": "סיימתי",
+    "ordersWaiting": "הזמנות מחכות לאישור",
+    "ordersMaking": "הזמנות בעבודה",
+    "more": "עוד",
+    "allTasks": "כל המשימות",
+    "messages": "הודעות"
   }
 }

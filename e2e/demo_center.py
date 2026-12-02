@@ -116,8 +116,13 @@ with sync_playwright() as p:
 
     # ---- production worker: only his tasks, no finance
     enter_as("מוחמד עאסי")
+    seen(pg.get_by_role("heading", level=1, name=re.compile("זה היום שלך")), "employee lands on My day")
+    seen(pg.get_by_role("heading", level=3, name="הדפסה וחיתוך"), "My day lists his own task")
+    ok(pg.get_by_text("רווח החודש").count() == 0 and pg.get_by_text("בדרך לסביבת העבודה שלכם").count() == 0, "no business dashboard for an employee")
+    pg.get_by_role("button", name="סיימתי: הדפסה וחיתוך").click(); pg.wait_for_load_state("networkidle")
+    expect(pg.get_by_role("heading", level=3, name="הדפסה וחיתוך")).to_have_count(0, timeout=15000); ok(True, "done task leaves My day")
     go(f"{BASE}/app/orly-print-demo/tasks")
-    seen(pg.get_by_text("הדפסה וחיתוך"), "production worker sees his task")
+    seen(pg.get_by_text("הדפסה וחיתוך"), "production worker sees his task (now done)")
     ok(pg.get_by_text("עיצוב פלייר והכנה לדפוס").count() == 0, "production worker does not see the designer's task")
     ok(pg.get_by_text("הזמנת נייר 400 גרם").count() == 0, "production worker does not see the owner's task")
     r = go(f"{BASE}/app/orly-print-demo/finance")
