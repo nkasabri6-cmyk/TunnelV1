@@ -276,12 +276,12 @@
   "id": "22",
   "title": "תשלומים ומודל הכנסות",
   "counts": {
-   "done": 4,
-   "built": 7,
-   "partial": 6,
+   "done": 8,
+   "built": 8,
+   "partial": 5,
    "db": 0,
    "external": 0,
-   "missing": 8
+   "missing": 4
   },
   "total": 25
  },

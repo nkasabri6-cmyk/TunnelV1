@@ -22,6 +22,8 @@ import { shekel } from "@/lib/domain/pricing";
 import { categoryArt, mediaUrl } from "@/lib/media";
 import { requireProfile } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
+import { hasPayments } from "@/lib/data/features";
+import { CustomerPayment } from "@/components/payments/sections";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -56,13 +58,14 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
   const open = !["declined", "cancelled", "completed"].includes(o.status);
   const moves = nextStatuses(o.status as OrderStatus, "buyer");
   const buyer = ws.find((w) => w.id === o.buyer_org_id)!;
-  const reason = (events ?? []).find((e) => e.to_status === o.status && e.note)?.note;
+  const reason = (events ?? []).find((e) => e.to_status === o.status && e.note && !/^(payment|file|proof|work):/.test(e.note))?.note;
   const money = (a: number) => <span dir="ltr">{shekel(a, locale)}</span>;
   // steps the business opened for this order (counts only; internal tasks stay private)
   const { data: progress } = await supabase.rpc("order_progress", { p_order: o.id });
   const prog = progress as { total: number; done: number } | null;
   const tw = await getTranslations("work");
   const tw2 = await getTranslations("promo");
+  const payments = await hasPayments();
 
   return (
     <>
@@ -150,8 +153,9 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
               <dt className="text-ink-soft">{o.vat_exempt ? to("vatExempt") : to("vat")}</dt><dd>{money(o.vat)}</dd>
               <dt className="text-lg font-extrabold">{t("total")}</dt><dd className="text-lg font-extrabold">{money(o.total)}</dd>
             </dl>
-            <p className="mt-3 rounded-[12px] bg-cream p-3 text-sm text-ink-soft">{t("payNote")}</p>
+            {!payments && <p className="mt-3 rounded-[12px] bg-cream p-3 text-sm text-ink-soft">{t("payNote")}</p>}
           </section>
+          {payments && <CustomerPayment orderId={o.id} status={o.status} />}
 
           {/* Files */}
           <section aria-labelledby="files" className="rounded-[24px] bg-paper p-5 ring-1 ring-line">

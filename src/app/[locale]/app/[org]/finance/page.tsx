@@ -1,6 +1,7 @@
 import { israelToday } from "@/lib/domain/dates";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { hasPayments } from "@/lib/data/features";
 import type { Locale } from "@/i18n/routing";
 import { EntryForm } from "@/components/biz/forms";
 import { Notice, StatusPill } from "@/components/ui/notice";
@@ -67,6 +68,7 @@ export default async function FinancePage({ params, searchParams }: { params: Pr
         </nav>
       </div>
       <p className="mt-3 max-w-[70ch] text-ink-soft">{t("financeIntro")}</p>
+      {(await hasPayments()) && <Link href={`${base}/settlements`} className="mt-3 inline-block font-semibold text-tunnel underline">{(await getTranslations("pay"))("ledgerTitle")}</Link>}
 
       <section className="mt-8 grid gap-6 rounded-[var(--radius-panel)] bg-tunnel p-6 text-paper lg:grid-cols-[18rem_1fr] lg:p-8">
         <div className="grid content-between gap-6">

@@ -123,6 +123,9 @@ end $$;
 -- ---------------------------------------------------------------- wipe (tenant data only; users, categories, templates, global rules stay)
 create or replace function demo.wipe() returns void language plpgsql as $$
 begin
+  if to_regclass('public.payments') is not null then
+    execute 'delete from public.settlement_entries; delete from public.refunds; delete from public.payments; delete from public.payouts';
+  end if;
   if to_regclass('public.email_outbox') is not null then
     execute 'delete from public.email_events; delete from public.email_outbox; delete from public.notifications;
              delete from public.notification_preferences; delete from public.marketing_consents; delete from public.email_suppressions;
@@ -658,6 +661,28 @@ begin
     perform set_config('request.jwt.claims', '', true);   -- seeded as the system, not as a demo user (keeps the audit log honest)
     execute 'insert into public.marketing_consents(user_id, consent, source) select id, true, ''signup'' from public.profiles where email = ''customer@demo.tunnel.test'' on conflict do nothing';
     execute 'insert into public.email_suppressions(email, reason, note) values (''old-address@bounce.test'', ''bounce'', ''550 mailbox not found''), (''no-thanks@complaint.test'', ''complaint'', null) on conflict do nothing';
+  end if;
+  -- payments (test provider, no money): completed and in-production orders paid by test card, one bank transfer awaiting
+  -- confirmation, one partial refund; the completed orders' money is available for a payout
+  if to_regclass('public.payments') is not null then
+    perform set_config('request.jwt.claims', '', true);
+    update public.feature_flags set enabled = true where key = 'payments.test';
+    execute $p$
+      with paid as (
+        insert into public.payments(order_id, buyer_org_id, vendor_org_id, amount, method, provider, status, test, created_by, confirmed_at, created_at)
+        select o.id, o.buyer_org_id, o.vendor_org_id, o.total, 'test_card', 'tunnel_test', 'succeeded', true, o.buyer_user_id, o.created_at + interval '2 hours', o.created_at + interval '2 hours'
+          from public.orders o where o.status in ('completed', 'delivered', 'ready') or (o.status = 'in_production' and o.total > 0 and o.source <> 'outdoor')
+        returning order_id)
+      select public.payments_sync(order_id) from paid $p$;
+    execute $p$
+      insert into public.payments(order_id, buyer_org_id, vendor_org_id, amount, method, provider, status, reference, created_by)
+      select o.id, o.buyer_org_id, o.vendor_org_id, o.total, 'bank_transfer', 'manual', 'pending', 'HAP-' || right(o.number, 5), o.buyer_user_id
+        from public.orders o join public.organizations v on v.id = o.vendor_org_id where v.slug = 'north-signs-demo' and o.status = 'accepted' $p$;
+    execute $p$
+      with r as (update public.payments p set refunded = least(5000, p.amount) from public.orders o join public.organizations v on v.id = o.vendor_org_id
+                  where p.order_id = o.id and v.slug = 'omer-photo-demo' and o.status = 'delivered' returning p.id, p.order_id, p.created_by, least(5000, p.amount) as amt)
+      insert into public.refunds(payment_id, order_id, amount, reason, created_by) select id, order_id, amt, 'הנחה על איחור במסירה', created_by from r $p$;
+    perform public.payments_sync(p.order_id) from public.payments p where p.refunded > 0;
   end if;
   update demo.marker set seeded_at = now(), seed_runs = seed_runs + 1;
   return jsonb_build_object('organizations', (select count(*) from public.organizations), 'offerings', (select count(*) from public.offerings),

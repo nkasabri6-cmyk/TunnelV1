@@ -32,3 +32,12 @@ export const hasEmailCenter = cache(async () => {
   const { error } = await supabase.from("email_templates").select("key").limit(1);
   return !error;
 });
+
+/** Payment engine present and a provider allowed (demo: the test provider). Production stays off until approved. */
+export const hasPayments = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("payments").select("id").limit(1);
+  if (error) return false;
+  const { data } = await supabase.from("feature_flags").select("enabled").eq("key", "payments.test").maybeSingle();
+  return !!data?.enabled;
+});

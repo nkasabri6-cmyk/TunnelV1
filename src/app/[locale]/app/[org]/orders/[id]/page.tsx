@@ -18,6 +18,8 @@ import { Stars } from "@/components/social/stars";
 import { openOrderChat } from "@/lib/actions/social";
 import { orderAgain } from "@/lib/actions/home";
 import { createClient } from "@/lib/supabase/server";
+import { hasPayments } from "@/lib/data/features";
+import { CustomerPayment, VendorPayment } from "@/components/payments/sections";
 
 type Order = { id: string; number: string; status: OrderStatus; buyer_org_id: string; vendor_org_id: string; buyer_user_id: string; fulfillment: string;
   shipping_address: Record<string, string> | null; buyer_note: string | null; subtotal: number; discount?: number; shipping: number; vat: number; vat_exempt: boolean;
@@ -142,6 +144,9 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
             {o.buyer_note && (<><dt className="mt-3 font-semibold">{t("noteToVendor")}</dt><dd className="whitespace-pre-line">{o.buyer_note}</dd></>)}
           </dl>
           <OrderActions orderId={o.id} moves={moves} outdoor={o.source === "outdoor"} />
+          {(await hasPayments()) && (side === "vendor"
+            ? <VendorPayment orderId={o.id} canManage={can("finance.manage") || can("orders.manage")} />
+            : canAct && <CustomerPayment orderId={o.id} status={o.status} />)}
           <div className="grid gap-2 border-t border-line pt-5">
             {side === "buyer" && ["completed", "delivered"].includes(o.status) && (items ?? []).some((i) => i.offering_id) && (
               <form action={orderAgain}><input type="hidden" name="order" value={o.id} />

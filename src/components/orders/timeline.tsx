@@ -1,11 +1,12 @@
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { shekel } from "@/lib/domain/pricing";
 import { FileName } from "@/components/files/file-name";
 
 export type OrderEvent = { id: string; to_status: string | null; note: string | null; created_at: string };
 
 /** Order history: status changes, files and proof decisions, oldest first. Shared by the customer and business views. */
 export async function OrderTimeline({ events, tone = "blue", hideEvidence = false }: { events: OrderEvent[]; tone?: "blue" | "wine"; hideEvidence?: boolean }) {
-  const [t, tf, ta, tw, format] = await Promise.all([getTranslations("orders"), getTranslations("files"), getTranslations("app"), getTranslations("work"), getFormatter()]);
+  const [t, tf, ta, tw, tp, format, locale] = await Promise.all([getTranslations("orders"), getTranslations("files"), getTranslations("app"), getTranslations("work"), getTranslations("pay"), getFormatter(), getLocale()]);
   // the customer of an outdoor order sees installation photos only after the company approves them (Files section), not as raw upload events
   const list = [...events].filter((e) => !(hideEvidence && e.note?.startsWith("file:evidence:"))).sort((a, b) => a.created_at.localeCompare(b.created_at));
   const split = (note: string) => { const [, kind, ...rest] = note.split(":"); return { kind, rest: rest.join(":") }; };
@@ -18,6 +19,10 @@ export async function OrderTimeline({ events, tone = "blue", hideEvidence = fals
           body = <p><span className="font-semibold">{tf(`event_${kind}`)}</span> <FileName name={rest} /></p>;
         } else if (e.note === "work:started") {
           body = <p className="font-semibold">{tw("eventStarted")}</p>;
+        } else if (e.note?.startsWith("payment:")) {
+          const { kind, rest } = split(e.note);
+          const amount = Number(rest.split(":").pop());
+          body = <p className="font-semibold">{tp(`ev_${kind}`)}{Number.isFinite(amount) && amount > 0 && <> · <span dir="ltr">{shekel(amount, locale)}</span></>}</p>;
         } else if (e.note?.startsWith("proof:")) {
           const { kind, rest } = split(e.note);
           const [file, ...note] = rest.split("\n");
@@ -26,7 +31,7 @@ export async function OrderTimeline({ events, tone = "blue", hideEvidence = fals
         return (
           <li key={e.id}>
             <p className="text-sm text-ink-soft">{format.dateTime(new Date(e.created_at), { dateStyle: "medium", timeStyle: "short" })}</p>
-            {e.to_status && <p className="font-semibold">{t(`status_${e.to_status}`)}</p>}
+            {e.to_status && !e.note?.startsWith("payment:") && <p className="font-semibold">{t(`status_${e.to_status}`)}</p>}
             {body}
           </li>
         );
