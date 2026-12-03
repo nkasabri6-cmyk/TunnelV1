@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
@@ -17,8 +18,18 @@ import { buttonClass } from "@/components/ui/button";
 import { getMyWorkspaces, getUser } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { portfolioUrl, type PortfolioItem } from "@/lib/data/portfolio";
+import { ViewCounter } from "@/components/store/manager";
+import { PackageRequest } from "@/components/store/package-request";
+import { hasStoreManager } from "@/lib/data/features";
+import { shekel } from "@/lib/domain/pricing";
+import { videoEmbed } from "@/lib/domain/video";
 
 type Review = { id: string; rating: number; body: string | null; vendor_reply: string | null; created_at: string };
+type StorePage = { gallery?: string[]; videos?: { url: string; title: string }[]; phone?: string | null; whatsapp?: string | null; city?: string | null; address?: string | null;
+  hours?: Record<string, string>; featured?: string[]; sections?: string[]; accent?: string | null; cover_path?: string | null; logo_path?: string | null };
+type Pkg = { id: string; title: string; description: string | null; price: number; items: { offering_id: string; qty: number }[]; cover_path: string | null };
+const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
+const ALL_SECTIONS = ["featured", "collections", "products", "packages", "gallery", "videos", "portfolio", "reviews", "about"];
 
 type P = { params: Promise<{ locale: Locale; vendor: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -53,7 +64,29 @@ export default async function VendorPage({ params }: P) {
   const cover = mediaUrl((v.page as { cover_path?: string | null } | null)?.cover_path);
   const logo = mediaUrl((v.page as { logo_path?: string | null } | null)?.logo_path);
   const types = v.business_types.filter((b) => b !== "customer").map((b) => tb(b)).join(" · ");
-  const sections = [["products", ta("products")], ...(work.length ? [["work", ta("work")]] : []), ["reviews", ta("reviews")], ["about", ta("about")]] as const;
+  const sp = (v.page ?? {}) as StorePage;
+  const pro = await hasStoreManager();
+  const [{ data: colRows }, { data: pkgRows }] = pro ? await Promise.all([
+    supabase.from("store_collections").select("id, name, translations, store_collection_items(offering_id, sort)").eq("org_id", v.id).order("sort"),
+    supabase.from("store_packages").select("id, title, description, price, items, cover_path").eq("org_id", v.id).order("sort"),
+  ]) : [{ data: [] }, { data: [] }];
+  const byId = new Map(items.map((i) => [i.id, i]));
+  const featured = (sp.featured ?? []).map((id) => byId.get(id)).filter((x): x is (typeof items)[number] => !!x);
+  const collections = ((colRows ?? []) as { id: string; name: string; translations: Record<string, string>; store_collection_items: { offering_id: string; sort: number }[] }[])
+    .map((c) => ({ id: c.id, name: c.translations?.[locale] || c.name, items: [...c.store_collection_items].sort((a, b) => a.sort - b.sort).map((x) => byId.get(x.offering_id)).filter((x): x is (typeof items)[number] => !!x) }))
+    .filter((c) => c.items.length);
+  const pkgs = (pkgRows ?? []) as Pkg[];
+  const gallery = sp.gallery ?? [];
+  const videos = (sp.videos ?? []).map((x) => ({ ...x, embed: videoEmbed(x.url) })).filter((x) => x.embed);
+  const order = (sp.sections?.length ? sp.sections : ALL_SECTIONS).filter((k) => ALL_SECTIONS.includes(k));
+  const has: Record<string, boolean> = { featured: featured.length > 0, collections: collections.length > 0, products: true, packages: pkgs.length > 0,
+    gallery: gallery.length > 0, videos: videos.length > 0, portfolio: work.length > 0, reviews: true, about: true };
+  const shown = order.filter((k) => has[k]);
+  const label = (k: string) => k === "products" ? ta("products") : k === "reviews" ? ta("reviews") : k === "about" ? ta("about") : k === "portfolio" ? ta("work") : t(`sec_${k}`);
+  const sections = shown.filter((k) => k !== "featured").map((k) => [k, label(k)] as const);
+  const hours = sp.hours ?? {};
+  const accent = sp.accent ?? undefined;
+  const wa = sp.whatsapp ? `https://wa.me/${sp.whatsapp.replace(/\D/g, "")}` : null;
 
   return (
     <>
@@ -74,6 +107,7 @@ export default async function VendorPage({ params }: P) {
               <img src={logo} alt="" className="-mt-10 size-20 rounded-[22px] shadow-[var(--shadow-card)] ring-4 ring-paper sm:-mt-12 sm:size-24" />
             )}
             <h1 className={`text-[clamp(1.9rem,5vw,2.8rem)] font-extrabold leading-tight tracking-[-0.01em] ${logo ? "mt-3" : "mt-6"}`}>{v.name}</h1>
+            {accent && <span aria-hidden className="mt-2 block h-1 w-14 rounded-full" style={{ background: accent }} />}
             {v.page?.tagline && <p className="mt-1.5 text-lg text-ink-soft">{v.page.tagline}</p>}
             <ul className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.95rem]">
               {score && Number(score.count) > 0 && (
@@ -81,10 +115,12 @@ export default async function VendorPage({ params }: P) {
                   <span className="font-normal text-ink-soft">({ts("reviewsCount", { count: Number(score.count) })})</span></a></li>
               )}
               <li className="text-ink-soft">{types}</li>
-              {(v.page?.service_areas?.length ?? 0) > 0 && <li className="inline-flex items-center gap-1 text-ink-soft"><IconPin className="size-4" />{v.page!.service_areas.join(" · ")}</li>}
+              {((v.page?.service_areas?.length ?? 0) > 0 || sp.city) && <li className="inline-flex items-center gap-1 text-ink-soft"><IconPin className="size-4" />{[sp.city, ...(v.page?.service_areas ?? [])].filter(Boolean).join(" · ")}</li>}
             </ul>
             <div className="mt-4 flex flex-wrap gap-2">
               <a href="#contact" className="inline-flex h-9 items-center gap-1.5 rounded-full bg-paper px-3.5 text-sm font-semibold ring-1 ring-line hover:ring-ink"><IconChat className="size-4" />{ta("message")}</a>
+              {sp.phone && <a href={`tel:${sp.phone.replace(/[^+\d]/g, "")}`} className="inline-flex h-9 items-center rounded-full bg-paper px-3.5 text-sm font-semibold ring-1 ring-line hover:ring-ink" dir="ltr">{sp.phone}</a>}
+              {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-full px-3.5 text-sm font-semibold text-paper" style={{ background: "#1f8f4e" }}>{t("pubWhatsapp")}</a>}
               <ShareButton title={v.name} />
             </div>
           </div>
@@ -96,13 +132,66 @@ export default async function VendorPage({ params }: P) {
         </header>
 
         <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
-          <section id="products" aria-labelledby="products-h" className="scroll-mt-36 pt-8">
-            <h2 id="products-h" className="mb-5 text-[1.35rem] font-bold sm:text-2xl">{ta("products")}</h2>
-            {items.length ? <ProductGrid items={items} locale={locale} showVendor={false} /> : <p className="text-ink-soft">{t("noOfferings")}</p>}
-          </section>
-
-          {work.length > 0 && (
-            <section id="work" aria-labelledby="work" className="scroll-mt-36 pt-14">
+          {shown.map((k) => {
+            if (k === "featured") return (
+              <section key={k} aria-labelledby="featured-h" className="pt-8" data-testid="store-featured">
+                <h2 id="featured-h" className="mb-5 text-[1.35rem] font-bold sm:text-2xl">{t("sec_featured")}</h2>
+                <ProductGrid items={featured} locale={locale} showVendor={false} />
+              </section>);
+            if (k === "collections") return (
+              <section key={k} id="collections" aria-labelledby="collections-h" className="scroll-mt-36 pt-10" data-testid="store-collections">
+                <h2 id="collections-h" className="sr-only">{t("sec_collections")}</h2>
+                {collections.map((c) => (
+                  <div key={c.id} className="mb-8"><h3 className="mb-4 text-xl font-bold">{c.name}</h3><ProductGrid items={c.items} locale={locale} showVendor={false} /></div>
+                ))}
+              </section>);
+            if (k === "products") return (
+              <section key={k} id="products" aria-labelledby="products-h" className="scroll-mt-36 pt-8">
+                <h2 id="products-h" className="mb-5 text-[1.35rem] font-bold sm:text-2xl">{collections.length ? t("allProducts") : ta("products")}</h2>
+                {items.length ? <ProductGrid items={items} locale={locale} showVendor={false} /> : <p className="text-ink-soft">{t("noOfferings")}</p>}
+              </section>);
+            if (k === "packages") return (
+              <section key={k} id="packages" aria-labelledby="packages-h" className="scroll-mt-36 pt-12" data-testid="store-packages">
+                <h2 id="packages-h" className="mb-5 text-[1.35rem] font-bold sm:text-2xl">{t("sec_packages")}</h2>
+                <ul className="grid gap-4 md:grid-cols-2">
+                  {pkgs.map((p) => (
+                    <li key={p.id} className="grid gap-3 rounded-[22px] bg-paper p-5 ring-1 ring-line">
+                      <div className="flex items-start gap-4">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {p.cover_path && <img src={mediaUrl(p.cover_path)!} alt="" className="size-20 shrink-0 rounded-[14px] bg-cream object-cover" />}
+                        <div className="min-w-0">
+                          <span className="rounded-full bg-wine-tint px-2.5 py-0.5 text-xs font-bold text-wine">{t("pubPackage")}</span>
+                          <h3 className="mt-1.5 text-lg font-bold">{p.title}</h3>
+                          {p.description && <p className="mt-1 text-sm text-ink-soft">{p.description}</p>}
+                        </div>
+                      </div>
+                      <ul className="text-sm">{p.items.map((i) => <li key={i.offering_id}>• {byId.get(i.offering_id)?.title ?? "—"} × {i.qty}</li>)}</ul>
+                      <p className="text-2xl font-extrabold"><span dir="ltr">{shekel(p.price, locale)}</span> <span className="text-sm font-normal text-ink-soft">{t("plusVat")}</span></p>
+                      <PackageRequest pkg={p.id} workspaces={mine} loginHref={`/login?next=${encodeURIComponent(`/v/${v.slug}#packages`)}`} signedIn={!!user} />
+                    </li>
+                  ))}
+                </ul>
+              </section>);
+            if (k === "gallery") return (
+              <section key={k} id="gallery" aria-labelledby="gallery-h" className="scroll-mt-36 pt-12">
+                <h2 id="gallery-h" className="mb-5 text-[1.35rem] font-bold sm:text-2xl">{t("sec_gallery")}</h2>
+                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {gallery.map((g, i) => <li key={g}><img src={mediaUrl(g)!} alt={`${v.name} — ${i + 1}`} loading="lazy" className="aspect-[4/3] w-full rounded-[16px] bg-cream object-cover" /></li>)}
+                </ul>
+              </section>);
+            if (k === "videos") return (
+              <section key={k} id="videos" aria-labelledby="videos-h" className="scroll-mt-36 pt-12">
+                <h2 id="videos-h" className="mb-5 text-[1.35rem] font-bold sm:text-2xl">{t("sec_videos")}</h2>
+                <ul className="grid gap-4 md:grid-cols-2">
+                  {videos.map((x) => (
+                    <li key={x.url}><iframe src={x.embed!} title={x.title || v.name} loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin"
+                      className="aspect-video w-full rounded-[18px] bg-ink" />{x.title && <p className="mt-2 font-semibold">{x.title}</p>}</li>
+                  ))}
+                </ul>
+              </section>);
+            if (k === "portfolio") return (
+            <section key={k} id="portfolio" aria-labelledby="work" className="scroll-mt-36 pt-14">
               <h2 className="text-[1.35rem] font-bold sm:text-2xl">{tp("title")}</h2>
               <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
                 {work.map((w) => (
@@ -118,10 +207,11 @@ export default async function VendorPage({ params }: P) {
                   </li>
                 ))}
               </ul>
-            </section>
-          )}
+            </section>);
+            return null;
+          })}
 
-          <section id="reviews" aria-labelledby="reviews-h" className="scroll-mt-36 pt-14">
+          {shown.includes("reviews") && <section id="reviews" aria-labelledby="reviews-h" className="scroll-mt-36 pt-14">
             <h2 id="reviews-h" className="text-[1.35rem] font-bold sm:text-2xl">{ts("reviews")}</h2>
             {reviews.length === 0 ? <p className="mt-3 text-ink-soft">{ts("noReviews")}</p> : (
               <ul className="mt-5 grid gap-4 md:grid-cols-2">
@@ -137,7 +227,7 @@ export default async function VendorPage({ params }: P) {
                 ))}
               </ul>
             )}
-          </section>
+          </section>}
 
           <div className="grid gap-10 pt-14 lg:grid-cols-[1fr_26rem]">
             <section id="about" aria-labelledby="about-h" className="scroll-mt-36">
@@ -145,6 +235,17 @@ export default async function VendorPage({ params }: P) {
               {v.page?.about && <p className="mt-3 max-w-[62ch] whitespace-pre-line text-ink-soft">{v.page.about}</p>}
               {v.page?.website && (<a href={v.page.website} rel="noopener noreferrer nofollow" target="_blank" className="mt-3 inline-block font-semibold text-tunnel underline underline-offset-4" dir="ltr">{v.page.website.replace(/^https?:\/\//, "")}</a>)}
               <p className="mt-4 text-sm text-ink-soft">{v.vat_exempt ? t("exemptNote") : t("vatNote")}</p>
+              {(sp.address || Object.keys(hours).length > 0) && (
+                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                  {sp.address && <p className="flex items-start gap-2"><IconPin className="mt-0.5 size-4 shrink-0" />{sp.address}</p>}
+                  {Object.keys(hours).length > 0 && (
+                    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm" data-testid="store-hours">
+                      <dt className="col-span-2 mb-1 font-bold">{t("pubHours")}</dt>
+                      {DAYS.map((d) => <Fragment key={d}><dt className="text-ink-soft">{t(`d_${d}`)}</dt><dd dir="ltr" className="text-end">{hours[d] ?? t("closed")}</dd></Fragment>)}
+                    </dl>
+                  )}
+                </div>
+              )}
             </section>
             <section id="contact" aria-labelledby="contact-h" className="scroll-mt-36 rounded-[20px] p-5 ring-1 ring-line sm:p-6">
               <h2 id="contact-h" className="text-lg font-bold">{ts("contactTitle", { name: v.name })}</h2>
@@ -157,6 +258,7 @@ export default async function VendorPage({ params }: P) {
           </div>
         </div>
       </main>
+      {pro && <ViewCounter org={v.id} />}
       <SiteFooter />
     </>
   );

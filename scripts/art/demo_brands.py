@@ -23,6 +23,7 @@ BRANDS = {
  "nour-design-demo": ("Nour Design", "#0F766E", "#F28C6B", "#EAF5F3", "nib", "design", ["logo", "packaging", "cards"]),
  "north-signs-demo": ("North Signs", "#2B2B2B", "#E8590C", "#FFF1E8", "arrow", "signs", ["sign", "sign2", "wrap"]),
  "outdoor-il-demo": ("Outdoor IL", "#1F7A4D", "#F2B705", "#EEF6F1", "board", "outdoor", ["billboard", "billboard2"]),
+ "metro-screens-demo": ("Metro Screens", "#0B1F3A", "#22D3EE", "#E7F8FC", "board", "outdoor", ["billboard2"]),
  "omer-photo-demo": ("Omer Photo", "#161616", "#C89B3C", "#F6F1E7", "aperture", "photo", ["product", "food", "event"]),
  "frame-films-demo": ("Frame Films", "#111111", "#D62839", "#FBEAEC", "frame", "video", ["video", "video2"]),
  "linoy-social-demo": ("Linoy Social", "#3D1A52", "#E85D9E", "#FBEAF3", "bubble", "social", ["social", "social2"]),

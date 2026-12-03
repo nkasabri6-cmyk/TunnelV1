@@ -123,6 +123,9 @@ end $$;
 -- ---------------------------------------------------------------- wipe (tenant data only; users, categories, templates, global rules stay)
 create or replace function demo.wipe() returns void language plpgsql as $$
 begin
+  if to_regclass('public.store_packages') is not null then
+    execute 'delete from public.store_views; delete from public.store_packages; delete from public.store_collections';
+  end if;
   if to_regclass('public.payments') is not null then
     execute 'delete from public.settlement_entries; delete from public.refunds; delete from public.payments; delete from public.payouts';
   end if;
@@ -683,6 +686,41 @@ begin
                   where p.order_id = o.id and v.slug = 'omer-photo-demo' and o.status = 'delivered' returning p.id, p.order_id, p.created_by, least(5000, p.amount) as amt)
       insert into public.refunds(payment_id, order_id, amount, reason, created_by) select id, order_id, amt, 'הנחה על איחור במסירה', created_by from r $p$;
     perform public.payments_sync(p.order_id) from public.payments p where p.refunded > 0;
+  end if;
+  -- Store Manager: Orly Print's full store (gallery, contact, collections, featured, a package) and 30 days of view counts
+  if to_regclass('public.store_packages') is not null then
+    execute $s$
+      update public.vendor_pages vp set
+        gallery = array['/demo-assets/orly-print-demo/work-1.svg', '/demo-assets/orly-print-demo/work-2.svg', '/demo-assets/orly-print-demo/work-3.svg', '/demo-assets/orly-print-demo/work-4.svg'],
+        phone = '050-0000000', whatsapp = '972500000000', city = 'חיפה', address = 'רחוב הדפוס 12, חיפה (כתובת דמו)',
+        hours = '{"sun":"08:00-18:00","mon":"08:00-18:00","tue":"08:00-18:00","wed":"08:00-18:00","thu":"08:00-18:00","fri":"08:00-13:00"}',
+        featured = (select array_agg(o.id order by o.slug) from public.offerings o where o.org_id = vp.org_id and o.slug in ('business-cards', 'flyers'))
+      where vp.org_id = (select id from public.organizations where slug = 'orly-print-demo') $s$;
+    execute $s$
+      with org as (select id from public.organizations where slug = 'orly-print-demo'),
+      c as (insert into public.store_collections(org_id, name, translations, sort)
+            select org.id, x.name, x.tr::jsonb, x.sort from org, (values ('כרטיסים ומדבקות', '{"ar":"بطاقات وملصقات","en":"Cards & stickers"}', 1),
+                                                                    ('שיווק מודפס', '{"ar":"تسويق مطبوع","en":"Printed marketing"}', 2)) x(name, tr, sort)
+            returning id, name, org_id)
+      insert into public.store_collection_items(collection_id, offering_id, sort)
+      select c.id, o.id, row_number() over (partition by c.id order by o.slug)
+        from c join public.offerings o on o.org_id = c.org_id
+       where (c.name = 'כרטיסים ומדבקות' and o.slug in ('business-cards', 'stickers')) or (c.name = 'שיווק מודפס' and o.slug in ('flyers', 'posters')) $s$;
+    execute $s$
+      insert into public.store_packages(org_id, title, description, price, items, cover_path, sort)
+      select g.id, 'חבילת פתיחת עסק', 'כל מה שעסק חדש צריך ביום הראשון: כרטיסי ביקור, פליירים ומדבקות לוגו — בעיצוב אחיד ובמחיר אחד.',
+             19900, jsonb_build_array(
+               jsonb_build_object('offering_id', (select id from public.offerings where org_id = g.id and slug = 'business-cards'), 'qty', 500),
+               jsonb_build_object('offering_id', (select id from public.offerings where org_id = g.id and slug = 'flyers'), 'qty', 1000),
+               jsonb_build_object('offering_id', (select id from public.offerings where org_id = g.id and slug = 'stickers'), 'qty', 200)),
+             '/demo-assets/products/business-cards.svg', 1
+        from public.organizations g where g.slug = 'orly-print-demo' $s$;
+    execute $s$
+      insert into public.store_views(org_id, offering_id, day, views)
+      select o.org_id, o.id, current_date - d, 3 + ((d * 7 + length(o.slug) * 3) % 17)
+        from public.offerings o join public.organizations g on g.id = o.org_id and g.slug = 'orly-print-demo', generate_series(1, 30) d
+      union all
+      select g.id, null, current_date - d, 20 + ((d * 11) % 29) from public.organizations g, generate_series(1, 30) d where g.slug = 'orly-print-demo' $s$;
   end if;
   update demo.marker set seeded_at = now(), seed_runs = seed_runs + 1;
   return jsonb_build_object('organizations', (select count(*) from public.organizations), 'offerings', (select count(*) from public.offerings),

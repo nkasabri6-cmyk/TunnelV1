@@ -1045,10 +1045,10 @@
   "counts": {
    "done": 0,
    "built": 0,
-   "partial": 0,
+   "partial": 1,
    "db": 0,
    "external": 0,
-   "missing": 1
+   "missing": 0
   },
   "total": 1
  },

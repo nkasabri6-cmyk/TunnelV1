@@ -41,3 +41,9 @@ export const hasPayments = cache(async () => {
   const { data } = await supabase.from("feature_flags").select("enabled").eq("key", "payments.test").maybeSingle();
   return !!data?.enabled;
 });
+
+export const hasStoreManager = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("store_packages").select("id").limit(1);
+  return !error;
+});
