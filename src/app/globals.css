@@ -26,6 +26,16 @@
   --color-ok: #17724a;
   --color-warn: #8a5a00;
   --color-bad: #b3261e;
+  /* brand v2 palette (Dec 2026 exploration). Available in both brands; v2 maps the semantic tokens above onto it. */
+  --color-cassis: #351e28;
+  --color-wasabi: #e9f056;
+  --color-sky: #d7efff;
+  --color-topaze: #ff5c34;
+  --color-sauge: #aeb8a0;
+  --color-sauge-tint: #eef1ea;
+  /* accent for chosen/selected and creative highlights; on-accent is the text on it */
+  --color-accent: #2f3ab5;
+  --color-on-accent: #ffffff;
 
   --font-sans: "Rubik Variable", system-ui, sans-serif; /* self-hosted: Hebrew + Arabic + Latin, 300–900 */
 
@@ -38,6 +48,44 @@
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* ---------------------------------------------------------------------------
+   Brand v2 — the original logo and shapes, recoloured: Cassis #351E28 + Cool Blue #D7EFFF are the brand.
+   Secondary, in small doses: Orange Topaze (offers — text-safe deep shade), Wasabi (a "new" spark), Vert Sauge
+   (quiet tags). White stays the main background. Every component reads these semantic tokens, so the whole
+   product changes here. Contrast: cassis/white 15.3, cassis/cool-blue 12.9, white on topaze-deep 5.1.
+   --------------------------------------------------------------------------- */
+[data-brand="v1"] {
+  --color-tunnel: #2f3ab5; --color-tunnel-deep: #232c8f; --color-tunnel-tint: #e7e9f8;
+  --color-wine: #76243d; --color-wine-deep: #5c1b30; --color-wine-tint: #f5e7ea;
+  --color-cream: #f8f4ee; --color-cream-deep: #f0e9df; --color-cream-brand: #f4ede5; --color-canvas: #f6f6f8;
+  --color-ink: #222222; --color-ink-soft: #625c57; --color-line: #ebe7e2; --color-mist: #f6f5f3;
+  --color-accent: #2f3ab5; --color-on-accent: #ffffff;
+}
+[data-brand="v2"] {
+  --color-tunnel: #351e28;
+  --color-tunnel-deep: #22121a;
+  --color-tunnel-tint: #e6f4ff;   /* Cool Blue wash: selected, focus, info */
+  --color-wine: #c73e1d;          /* text-safe Orange Topaze for offers (5.1:1 with white) */
+  --color-wine-deep: #a33116;
+  --color-wine-tint: #ffe7df;
+  --color-cream: #f3f9fd;         /* a breath of Cool Blue */
+  --color-cream-deep: #e4f3fd;
+  --color-cream-brand: #d7efff;
+  --color-canvas: #f6f7f3;        /* business systems: sage-neutral */
+  --color-ink: #21151b;
+  --color-ink-soft: #5e5459;
+  --color-line: #ece8ea;
+  --color-mist: #f6f4f5;
+  --color-accent: #d7efff;        /* Cool Blue — the second brand colour: chosen states, soft highlights */
+  --color-on-accent: #351e28;
+  --shadow-card: 0 1px 2px rgb(53 30 40 / 0.05), 0 10px 28px -18px rgb(53 30 40 / 0.22);
+  --shadow-float: 0 2px 6px rgb(53 30 40 / 0.08), 0 22px 44px -18px rgb(53 30 40 / 0.38);
+}
+:root[data-brand="v2"] ::selection { background: var(--color-sky); color: var(--color-cassis); }
+
+/* Logo: one vector in every brand (currentColor). On dark surfaces v2 draws it in Cool Blue. */
+[data-brand="v2"] .tn-logo[data-tone="dark"] { color: var(--color-sky); }
 
 @layer base {
   html {

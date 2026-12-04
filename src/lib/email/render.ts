@@ -13,12 +13,16 @@ export type Content = {
 };
 export type Line = { name: string; qty?: number | string; price?: number | null };
 export type Payload = Record<string, unknown> & { items?: Line[]; link?: string; action_url?: string };
-export type Brand = { siteUrl: string; supportEmail: string; supportPhone?: string };
+export type Brand = { siteUrl: string; supportEmail: string; supportPhone?: string; version?: "v1" | "v2" };
+
+/** Brand colours per version: v1 = original blue; v2 = the same logo in Cassis + Cool Blue (demo until approved). */
+const THEMES = {
+  v1: { primary: "#2f3ab5", soft: "#f7f6f4", ink: "#222222", logo: "/email/tunnel-wordmark.png", band: "#2f3ab5" },
+  v2: { primary: "#351e28", soft: "#eef7fe", ink: "#21151b", logo: "/brand/v2/email-wordmark.png", band: "#d7efff" },
+} as const;
 export type Rendered = { subject: string; preheader: string; html: string; text: string; missing: string[] };
 
 const DIR: Record<Locale, "rtl" | "ltr"> = { he: "rtl", ar: "rtl", en: "ltr" };
-const BLUE = "#2f3ab5";
-const INK = "#222222";
 const SOFT = "#625c57";
 const LINE = "#e6e3df";
 
@@ -111,6 +115,8 @@ type Opts = {
 
 export function renderEmail(o: Opts): Rendered {
   const { locale, content, brand } = o;
+  const theme = THEMES[brand.version ?? "v1"];
+  const BLUE = theme.primary, INK = theme.ink;
   const t = UI[locale];
   const dir = DIR[locale];
   const align = dir === "rtl" ? "right" : "left";
@@ -139,7 +145,7 @@ export function renderEmail(o: Opts): Rendered {
   const details =
     orderish && (detailRows.length || items.length)
       ? `<tr><td style="padding:8px 32px 0">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f6f4;border-radius:12px"><tr><td style="padding:18px 20px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${theme.soft};border-radius:12px"><tr><td style="padding:18px 20px">
 <div style="font-size:13px;font-weight:700;color:${INK};margin-bottom:6px">${t.details}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;color:${INK}">${detailRows.join("")}</table>
 ${items.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;color:${INK};margin-top:10px"><tr><td style="font-size:12px;color:${SOFT};padding-bottom:4px">${t.item}</td><td style="font-size:12px;color:${SOFT};text-align:center">${t.qty}</td><td style="font-size:12px;color:${SOFT};text-align:${dir === "rtl" ? "left" : "right"}">${t.price}</td></tr>${itemRows}${totalRow}</table>` : totalRow ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;color:${INK}">${totalRow}</table>` : ""}
@@ -166,8 +172,8 @@ ${items.length ? `<table role="presentation" width="100%" cellpadding="0" cellsp
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(preheader)}&#8203;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f1ef"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" style="max-width:600px;background:#ffffff;border-radius:20px;text-align:${align};${font};color:${INK}">
-<tr><td style="padding:28px 32px 8px" align="${align}"><a href="${escapeHtml(brand.siteUrl)}"><img src="${escapeHtml(brand.siteUrl)}/email/tunnel-wordmark.png" width="114" height="36" alt="TUNNEL" style="display:block;border:0"></a></td></tr>
-<tr><td style="padding:0 32px"><div style="height:3px;width:48px;background:${BLUE};border-radius:3px"></div></td></tr>
+<tr><td style="padding:28px 32px 8px" align="${align}"><a href="${escapeHtml(brand.siteUrl)}"><img src="${escapeHtml(brand.siteUrl)}${theme.logo}" width="114" height="36" alt="TUNNEL" style="display:block;border:0"></a></td></tr>
+<tr><td style="padding:0 32px"><div style="height:4px;width:56px;background:${theme.band};border-radius:3px"></div></td></tr>
 <tr><td style="padding:22px 32px 0"><h1 style="margin:0;font-size:24px;line-height:1.3;font-weight:700;color:${INK}">${heading}</h1></td></tr>
 <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.6">${greet}</td></tr>
 ${paragraphs.map((p) => `<tr><td style="padding:10px 32px 0;font-size:16px;line-height:1.6">${p}</td></tr>`).join("\n")}

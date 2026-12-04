@@ -8,6 +8,7 @@ import { hasEmailCenter } from "@/lib/data/features";
 import { renderEmail, samplePayload, type Content, type Locale as EmailLocale } from "@/lib/email/render";
 import { getProfile, isStaff } from "@/lib/session";
 import { SITE_URL } from "@/lib/supabase/env";
+import { getBrand } from "@/lib/brand";
 import { createClient } from "@/lib/supabase/server";
 
 const LOCALES = ["he", "ar", "en"] as const;
@@ -37,6 +38,7 @@ export default async function EmailTemplate({ params, searchParams }: { params: 
   const list = (versions ?? []) as Version[];
   const cur = list[0];
   const supportEmail = settings?.reply_to ?? "support@tunnel.co.il";
+  const brandVersion = (await getBrand()).version;
   const content: Content = { subject: cur.subject, preheader: cur.preheader, heading: cur.heading, body: cur.body, cta_label: cur.cta_label, cta_path: cur.cta_path };
   return (
     <div className="mx-auto max-w-7xl">
@@ -73,9 +75,9 @@ export default async function EmailTemplate({ params, searchParams }: { params: 
       <div className="mt-6">
         {canEdit ? (
           <TemplateEditor key={l} templateKey={tpl.key} locale={l} content={content} version={cur.version} variables={tpl.variables} category={tpl.category}
-            marketing={tpl.marketing} siteUrl={SITE_URL} supportEmail={supportEmail} action={saveTemplate} />
+            marketing={tpl.marketing} siteUrl={SITE_URL} supportEmail={supportEmail} brandVersion={brandVersion} action={saveTemplate} />
         ) : (
-          <PreviewFrame title={t("previewTitle")} html={renderEmail({ locale: l, content, payload: samplePayload(l), brand: { siteUrl: SITE_URL, supportEmail }, marketing: tpl.marketing, category: tpl.category }).html} />
+          <PreviewFrame title={t("previewTitle")} html={renderEmail({ locale: l, content, payload: samplePayload(l), brand: { siteUrl: SITE_URL, supportEmail, version: brandVersion }, marketing: tpl.marketing, category: tpl.category }).html} />
         )}
       </div>
 

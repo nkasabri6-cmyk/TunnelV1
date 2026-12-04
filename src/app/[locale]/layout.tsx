@@ -6,13 +6,17 @@ import { dirFor, routing, type Locale } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/supabase/env";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { DemoDock } from "@/components/demo/demo-dock";
+import { getBrand } from "@/lib/brand";
 import "@fontsource-variable/rubik/wght.css";
 import "../globals.css";
 
 // viewportFit=cover: content can use the full iPhone screen; safe-area insets are padded where it matters.
 // interactiveWidget=resizes-content: the on-screen keyboard shrinks the layout instead of covering inputs.
 // No maximumScale: users must always be able to zoom (accessibility); inputs are ≥16px so iOS doesn't auto-zoom.
-export const viewport: Viewport = { themeColor: "#2F3AB5", width: "device-width", initialScale: 1, viewportFit: "cover", interactiveWidget: "resizes-content" };
+export async function generateViewport(): Promise<Viewport> {
+  const brand = await getBrand();
+  return { themeColor: brand.version === "v2" ? "#351E28" : "#2F3AB5", width: "device-width", initialScale: 1, viewportFit: "cover", interactiveWidget: "resizes-content" };
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -21,8 +25,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
+  const brand = await getBrand();
+  const icons = brand.version === "v2" ? { icon: "/brand/v2/favicon.svg", apple: "/brand/v2/apple-touch-icon.png" } : undefined;
   return {
     metadataBase: new URL(SITE_URL),
+    ...(icons ? { icons } : {}),
     title: { default: t("title"), template: `%s · TUNNEL` },
     description: t("description"),
     alternates: { languages: { he: "/", ar: "/ar", en: "/en" } },
@@ -34,8 +41,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  const brand = await getBrand();
   return (
-    <html lang={locale} dir={dirFor(locale as Locale)}>
+    <html lang={locale} dir={dirFor(locale as Locale)} data-brand={brand.version}>
       <body className="min-h-dvh">
         <NextIntlClientProvider>
           <DemoBanner />

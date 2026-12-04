@@ -1,9 +1,14 @@
 """Original category illustrations for TUNNEL (flat, layered, palette-bound, with the logo's 4-point star).
 Run: python3 scripts/art/categories.py  ->  public/art/cat/<slug>.svg  (320x220, transparent; tiles add the background)"""
 import pathlib, math
+import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "public/art/cat"; OUT.mkdir(parents=True, exist_ok=True)
-B, BD, BT, W, WT, C, CD, K, P = "#2F3AB5", "#232C8F", "#C9CEF0", "#76243D", "#E7C9D1", "#F4EDE5", "#E2D5C5", "#222222", "#FFFFFF"
+V2 = "--v2" in sys.argv   # brand v2: Cassis + Cool Blue, Orange Topaze as the small accent, Vert Sauge for quiet shapes
+OUT = ROOT / ("public/art/v2/cat" if V2 else "public/art/cat"); OUT.mkdir(parents=True, exist_ok=True)
+if V2:
+    B, BD, BT, W, WT, C, CD, K, P = "#351E28", "#22121A", "#D7EFFF", "#FF5C34", "#FFD6CA", "#EEF7FE", "#D3DACB", "#21151B", "#FFFFFF"
+else:
+    B, BD, BT, W, WT, C, CD, K, P = "#2F3AB5", "#232C8F", "#C9CEF0", "#76243D", "#E7C9D1", "#F4EDE5", "#E2D5C5", "#222222", "#FFFFFF"
 
 def star(x, y, s, c=W):
     pts = []

@@ -59,14 +59,14 @@ export function PreviewFrame({ html, title }: { html: string; title: string }) {
 }
 
 /** Content editor with a live preview built by the same renderer the dispatcher uses. */
-export function TemplateEditor({ templateKey, locale, content, version, variables, category, marketing, siteUrl, supportEmail, action }: {
-  templateKey: string; locale: Locale; content: Content; version: number; variables: string[]; category: string; marketing: boolean; siteUrl: string; supportEmail: string; action: Action;
+export function TemplateEditor({ templateKey, locale, content, version, variables, category, marketing, siteUrl, supportEmail, brandVersion = "v1", action }: {
+  templateKey: string; locale: Locale; content: Content; version: number; brandVersion?: "v1" | "v2"; variables: string[]; category: string; marketing: boolean; siteUrl: string; supportEmail: string; action: Action;
 }) {
   const t = useTranslations("emailCenter");
   const [c, setC] = useState<Content>(content);
   const [seen, setSeen] = useState(version);
   if (seen !== version) { setSeen(version); setC(content); }   // a restore or another admin's save: show the new current version
-  const r = useMemo(() => renderEmail({ locale, content: c, payload: samplePayload(locale), brand: { siteUrl, supportEmail }, marketing, category, unsubscribeUrl: marketing ? `${siteUrl}/unsubscribe` : null }), [c, locale, siteUrl, supportEmail, marketing, category]);
+  const r = useMemo(() => renderEmail({ locale, content: c, payload: samplePayload(locale), brand: { siteUrl, supportEmail, version: brandVersion }, marketing, category, unsubscribeUrl: marketing ? `${siteUrl}/unsubscribe` : null }), [c, locale, siteUrl, supportEmail, marketing, category, brandVersion]);
   const set = (k: keyof Content) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setC((x) => ({ ...x, [k]: e.target.value }));
   const dir = locale === "en" ? "ltr" : "rtl";
   return (

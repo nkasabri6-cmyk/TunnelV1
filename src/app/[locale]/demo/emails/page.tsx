@@ -9,6 +9,7 @@ import { TEMPLATE_META } from "@/lib/email/catalog";
 import { DEFAULT_CONTENT } from "@/lib/email/defaults";
 import { renderEmail, samplePayload, type Locale as EmailLocale } from "@/lib/email/render";
 import { SITE_URL } from "@/lib/supabase/env";
+import { getBrand } from "@/lib/brand";
 
 export const metadata: Metadata = { title: "Email gallery", robots: { index: false, follow: false } };
 const LOCALES = ["he", "ar", "en"] as const;
@@ -24,7 +25,7 @@ export default async function DemoEmails({ params, searchParams }: { params: Pro
   const tc = await getTranslations("emailCenter");
   const meta = TEMPLATE_META.find((m) => m.key === sp.k) ?? TEMPLATE_META[0];
   const l = ((LOCALES as readonly string[]).includes(sp.l ?? "") ? sp.l : locale) as EmailLocale;
-  const r = renderEmail({ locale: l, content: DEFAULT_CONTENT[meta.key][l], payload: samplePayload(l), brand: { siteUrl: SITE_URL, supportEmail: "support@tunnel.co.il" },
+  const r = renderEmail({ locale: l, content: DEFAULT_CONTENT[meta.key][l], payload: samplePayload(l), brand: { siteUrl: SITE_URL, supportEmail: "support@tunnel.co.il", version: (await getBrand()).version },
     marketing: meta.marketing, category: meta.category, unsubscribeUrl: meta.marketing ? `${SITE_URL}/unsubscribe` : null });
   const cats = [...new Set(TEMPLATE_META.map((m) => m.category))];
   return (

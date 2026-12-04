@@ -63,7 +63,7 @@ export default async function DemoCenter({ params, searchParams }: { params: Pro
       <section className="bg-ink text-paper">
         <div className="mx-auto max-w-[1240px] px-5 pt-8 pb-10 sm:px-8 sm:pt-12">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <span className="flex items-center gap-3 text-paper"><Wordmark className="h-7 w-auto" /><span className="rounded-full bg-wine px-3 py-1 text-sm font-bold">Demo Center</span></span>
+            <span className="flex items-center gap-3 text-paper"><Wordmark className="h-7 w-auto" tone="dark" /><span className="rounded-full bg-wine px-3 py-1 text-sm font-bold">Demo Center</span></span>
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="text-paper/80">{me ? t("youNow", { name: me.name[locale] }) : t("nobody")}</span>
               {profile && <form action={signOut}><button className={buttonClass("inverse", "sm")}>{t("signOut")}</button></form>}
@@ -71,6 +71,10 @@ export default async function DemoCenter({ params, searchParams }: { params: Pro
           </div>
           <h1 className="mt-8 max-w-[18ch] text-[clamp(2.1rem,6vw,3.6rem)] font-black leading-[1.02]">{t("title")}</h1>
           <p className="mt-4 max-w-[62ch] text-lg text-paper/80">{t("intro")}</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link href="/demo/brand" className="inline-flex h-10 items-center gap-1 rounded-full bg-accent px-4 text-sm font-bold text-on-accent">{(await getTranslations("brandLab"))("title")}<IconChevron className="size-4" /></Link>
+            <Link href="/demo/emails" className="inline-flex h-10 items-center gap-1 rounded-full bg-paper/10 px-4 text-sm font-bold text-paper">{(await getTranslations("demoEmails"))("title")}<IconChevron className="size-4" /></Link>
+          </div>
           <ol className="mt-7 grid gap-3 sm:grid-cols-3">
             {(["how1", "how2", "how3"] as const).map((k, i) => (
               <li key={k} className="flex items-center gap-3 rounded-[18px] bg-paper/8 p-4 font-semibold">

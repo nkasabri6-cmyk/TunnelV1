@@ -36,7 +36,7 @@ export default async function AdminLayout({ children, params }: { children: Reac
     { href: "/access", label: t("access"), icon: "access" },
   ];
   return (
-    <WorkspaceShell tone="ink" brand={<Link href="/" aria-label="TUNNEL" className="text-paper"><Wordmark className="h-8 w-auto" /></Link>}
+    <WorkspaceShell tone="ink" brand={<Link href="/" aria-label="TUNNEL" className="text-paper"><Wordmark className="h-8 w-auto" tone="dark" /></Link>}
       title={t("title")} subtitle={profile.platform_role} menuLabel={n("menu")} closeLabel={n("closeMenu")}
       nav={
         <>
