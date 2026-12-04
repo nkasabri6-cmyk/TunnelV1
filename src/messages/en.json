@@ -461,7 +461,8 @@
   "footer": {
     "tagline": "Everything Marketing. One Platform.",
     "legal": "Legal",
-    "rights": "© {year} TUNNEL"
+    "rights": "© {year} TUNNEL",
+    "help": "Help center"
   },
   "configurator": {
     "quantity": "Quantity",
@@ -4547,5 +4548,127 @@
     "s_failed": "Sending failed. Try again.",
     "consent": "Your details go only to the business so it can get back to you.",
     "viaTunnel": "This page runs on TUNNEL"
+  },
+  "help": {
+    "title": "Help center",
+    "lead": "Short answers to common questions. Didn't find it? Open a request and we'll get back to you.",
+    "search": "Search help",
+    "noMatch": "No results. Try another word or open a request.",
+    "contactTitle": "Need a person?",
+    "contactSignedIn": "Open a request to the TUNNEL team. You can attach files and escalate to a manager.",
+    "contactSignedOut": "Sign in to open a request and follow it.",
+    "openTicket": "Open a request",
+    "signIn": "Sign in",
+    "g_ordering": "Ordering",
+    "g_files": "Files and print",
+    "g_money": "Payments and invoices",
+    "g_business": "For businesses",
+    "g_account": "Account and privacy",
+    "articles": [
+      {
+        "group": "ordering",
+        "id": "how-to-order",
+        "q": "How do I order on TUNNEL?",
+        "a": "1. Choose a product or service from an approved business.\n2. Fill in the options (quantity, paper, size) and a short brief; the price is calculated right away.\n3. Upload files if you have them.\n4. Send the order. The business accepts it or suggests a change.\n5. The business sends a proof; you approve it or ask for changes. Once a proof is sent, production doesn't start before you approve it.\n6. Pickup, delivery or digital handover, and then a review."
+      },
+      {
+        "group": "ordering",
+        "id": "quotes",
+        "q": "When should I ask for a quote instead?",
+        "a": "When the job isn't standard — a campaign, a shoot, a sign in a special size. You write one request, matching businesses send quotes, and you choose. The accepted quote becomes an order."
+      },
+      {
+        "group": "ordering",
+        "id": "changes",
+        "q": "Can I ask for changes?",
+        "a": "Yes. Each order shows how many revision rounds are included and used. Every version is kept with a number, and only the latest one can be approved."
+      },
+      {
+        "group": "files",
+        "id": "print-ready",
+        "q": "How do I prepare a print file?",
+        "a": "A PDF at the product's size, with 3 mm bleed on every side, embedded fonts, in CMYK. Images at 300 DPI at print size. When you attach a print file, the system checks it and explains what to fix — the business still reviews it."
+      },
+      {
+        "group": "files",
+        "id": "brand-files",
+        "q": "How do I send my logo and fonts without resending them?",
+        "a": "Keep them once in your workspace's brand center, and on each order tick which files the business may see. You can stop sharing at any time."
+      },
+      {
+        "group": "files",
+        "id": "privacy-files",
+        "q": "Who sees my files?",
+        "a": "Only you and the business on the order. Files are kept in private storage and open through a temporary link. The TUNNEL team doesn't open them, except evidence you attach to a dispute."
+      },
+      {
+        "group": "money",
+        "id": "payments",
+        "q": "How do I pay?",
+        "a": "Card payment goes live once a payment provider is connected. TUNNEL doesn't hold customers' money: payment goes through a licensed provider. TUNNEL's commission is 10% before VAT, excluding shipping."
+      },
+      {
+        "group": "money",
+        "id": "invoices",
+        "q": "Who issues the tax invoice?",
+        "a": "The business that did the work issues the invoice. Order confirmations and internal documents in the system are not tax invoices."
+      },
+      {
+        "group": "money",
+        "id": "refunds",
+        "q": "What if something went wrong?",
+        "a": "Talk to the business through the order. If you can't agree, open a dispute with photos and an explanation. The TUNNEL team reviews it and decides on a full or partial refund."
+      },
+      {
+        "group": "business",
+        "id": "join",
+        "q": "How does a business join?",
+        "a": "Fill in a join request with the business details and documents. The TUNNEL team reviews it and, once approved, sends a personal link to open your workspace. The store goes public only when it's ready."
+      },
+      {
+        "group": "business",
+        "id": "workspace",
+        "q": "What's in a business workspace?",
+        "a": "A store and price list, orders and quotes, clients and a sales pipeline, contracts, projects and milestones, operations by business type, income and expenses, collection, team chat, a brand center and a social center."
+      },
+      {
+        "group": "account",
+        "id": "two-step",
+        "q": "How do I turn on two-step verification?",
+        "a": "In Account → Security: scan the code with an authenticator app (Google Authenticator, Microsoft Authenticator or similar) and type the code it shows."
+      },
+      {
+        "group": "account",
+        "id": "privacy",
+        "q": "How do I manage notifications and privacy?",
+        "a": "In Account → Notification preferences choose what you get and on which channel. Essential messages (security, orders) stay on. The privacy policy is at the bottom of every page."
+      }
+    ]
+  },
+  "mfa": {
+    "title": "Security and two-step verification",
+    "lead": "After your password we'll also ask for a code from an authenticator app on your phone, so a password alone isn't enough to get in.",
+    "back": "My account",
+    "loading": "Loading…",
+    "statusOn": "Two-step verification is on",
+    "statusOff": "Two-step verification is off",
+    "app": "Authenticator app",
+    "turnOn": "Turn on two-step verification",
+    "turnOff": "Turn off",
+    "step1": "Open an authenticator app on your phone.",
+    "step2": "Scan the code or type the key.",
+    "step3": "Type the 6 digits the app shows.",
+    "qrAlt": "QR code for the authenticator app",
+    "manual": "Can't scan? Key:",
+    "code": "6-digit code",
+    "confirm": "Confirm and turn on",
+    "verify": "Sign in",
+    "on": "Two-step verification is on.",
+    "offDone": "Two-step verification is off.",
+    "e_code": "That code is wrong or expired. Try the next code in the app.",
+    "e_enroll": "Couldn't start. Try again.",
+    "e_off": "To turn it off, sign in with a code from the app first.",
+    "challengeTitle": "Verification code",
+    "challengeLead": "Type the code from your authenticator app to finish signing in."
   }
 }

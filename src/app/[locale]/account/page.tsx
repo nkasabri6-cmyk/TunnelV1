@@ -58,6 +58,7 @@ export default async function Account({ params }: { params: Promise<{ locale: Lo
           {email && <li><Link href="/notifications" className={row}><IconBell className="size-5" />{tn("title")}{unread > 0 && <span className="rounded-full bg-tunnel px-2 py-0.5 text-xs font-bold text-paper" data-testid="unread">{unread}</span>}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>}
           {email && <li><Link href="/account/notifications" className={row}><IconBell className="size-5" />{tn("settings")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>}
           {email && (await hasCampaigns()) && <li><Link href="/campaigns" className={row}><IconGrid className="size-5" />{(await getTranslations("campaigns"))("title")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>}
+          <li><Link href="/account/security" className={row}><IconUser className="size-5" />{(await getTranslations("mfa"))("title")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
           <li><Link href="/orders" className={row}><IconReceipt className="size-5" />{t("myOrders")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
           <li><Link href="/quotes" className={row}><IconReceipt className="size-5" />{tq("title")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>
           <li><Link href="/messages" className={row}><IconChat className="size-5" />{t("myMessages")}<IconChevron className="ms-auto size-4 text-ink-soft" /></Link></li>

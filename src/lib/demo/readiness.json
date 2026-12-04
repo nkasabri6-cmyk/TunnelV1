@@ -55,12 +55,12 @@
   "id": "5",
   "title": "אתר הבית ודף הנחיתה",
   "counts": {
-   "done": 5,
+   "done": 7,
    "built": 2,
    "partial": 9,
    "db": 0,
    "external": 0,
-   "missing": 3
+   "missing": 1
   },
   "total": 19
  },
@@ -369,10 +369,10 @@
   "counts": {
    "done": 7,
    "built": 3,
-   "partial": 8,
+   "partial": 9,
    "db": 0,
    "external": 1,
-   "missing": 4
+   "missing": 3
   },
   "total": 23
  },

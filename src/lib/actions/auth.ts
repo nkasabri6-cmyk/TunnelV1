@@ -42,6 +42,12 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
       .some((m) => (m.organizations?.business_types ?? []).some((b) => b !== "customer"));
     dest = business ? "/app" : "/";
   }
+  // accounts with two-step verification finish the second step first
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+    redirect({ href: `/mfa?next=${encodeURIComponent(dest)}`, locale });
+    return null;
+  }
   redirect({ href: dest, locale });
   return null;
 }

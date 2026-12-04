@@ -61,8 +61,16 @@ export async function requireProfile(locale: Locale, next?: string): Promise<Pro
     redirect({ href: next ? `/login?next=${encodeURIComponent(next)}` : "/login", locale });
   }
   if (profile!.suspended_at) redirect({ href: "/suspended", locale });
+  // Two-step verification: an account with an authenticator must finish the second step before anything else.
+  if (await needsSecondStep()) redirect({ href: `/mfa?next=${encodeURIComponent(next ?? "/account")}`, locale });
   return profile!;
 }
+
+export const needsSecondStep = cache(async () => {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  return !!data && data.nextLevel === "aal2" && data.currentLevel !== "aal2";
+});
 
 export const getMyWorkspaces = cache(async (): Promise<Workspace[]> => {
   const user = await getUser();
