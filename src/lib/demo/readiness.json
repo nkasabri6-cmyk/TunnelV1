@@ -484,12 +484,12 @@
   "id": "X5",
   "title": "מנועי הזמנות מותאמים לכל תחום",
   "counts": {
-   "done": 5,
+   "done": 8,
    "built": 1,
-   "partial": 10,
+   "partial": 11,
    "db": 0,
    "external": 0,
-   "missing": 6
+   "missing": 2
   },
   "total": 22
  },

@@ -3910,7 +3910,8 @@
     "e_textChanged": "The text changed after sending. Ask for a new link.",
     "e_duplicate": "Already exists.",
     "e_dates": "The end is before the start.",
-    "e_noFee": "This plan has no monthly fee."
+    "e_noFee": "This plan has no monthly fee.",
+    "ev_package_started": "Monthly package started"
   },
   "stages": {
     "title": "Order stages",
@@ -4137,5 +4138,37 @@
     "saved": "Saved.",
     "error": "Couldn't save.",
     "includedChip": "{n, plural, =0 {No revision rounds} one {1 revision round included} other {# revision rounds included}}"
+  },
+  "packages": {
+    "title": "Monthly package terms",
+    "intro": "What each month includes, minimum period, cancellation notice, extras and ad budget. Shown to the customer on the package page.",
+    "itemsLegend": "Included each month (item and quantity)",
+    "itemLabel": "Item {n}",
+    "itemQty": "Quantity for item {n}",
+    "itemExample": "e.g. Posts",
+    "minMonths": "Minimum period (months)",
+    "noticeDays": "Cancellation notice (days)",
+    "extras": "What costs extra",
+    "adBudget": "Ad budget",
+    "ad_none": "Not relevant",
+    "ad_optional": "Optional",
+    "ad_required": "Required",
+    "adBudgetNote": "Budget note (e.g. at least ₪1,500 a month)",
+    "adSeparate": "The ad budget isn't part of the price, the order or the commission — it's paid separately to the platforms.",
+    "save": "Save",
+    "saved": "Saved.",
+    "error": "Add at least one item with a quantity.",
+    "eachMonth": "What's included each month",
+    "minPeriod": "Minimum period",
+    "months": "{n, plural, one {1 month} other {# months}}",
+    "cancellation": "Cancellation",
+    "noticeOf": "With {n} days' notice",
+    "noNotice": "Any time",
+    "costsExtra": "Costs extra",
+    "adPublic_required": "An ad budget is required.",
+    "adPublic_optional": "You can add an ad budget.",
+    "adNotIncluded": "It isn't included in the price and is paid separately, straight to the platforms.",
+    "renewNote": "You choose how many months when ordering. Renewing is only with your consent, by ordering again.",
+    "monthsLabel": "Number of months"
   }
 }

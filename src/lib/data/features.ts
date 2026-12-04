@@ -137,3 +137,10 @@ export const hasVersions = cache(async () => {
   const { error } = await supabase.from("offerings").select("revisions").limit(1);
   return !error;
 });
+
+/** M47: monthly service packages with structured terms. */
+export const hasPackages = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("offerings").select("package_terms").limit(1);
+  return !error;
+});

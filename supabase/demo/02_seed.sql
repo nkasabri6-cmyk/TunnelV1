@@ -651,6 +651,14 @@ begin
     execute $s$ update public.offerings set revisions = 2 where slug in ('logo', 'copy-pack') and org_id in (select id from public.organizations where slug in ('nour-design-demo', 'wordsmith-demo')) $s$;
   end if;
 
+  -- monthly packages (M47): what each month includes; the ad budget stays separate
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'offerings' and column_name = 'package_terms') then
+    execute $s$ update public.offerings set package_terms = '{"items":[{"label":"פוסטים","qty":12},{"label":"ריילס","qty":4},{"label":"סטוריז","qty":8},{"label":"דוח חודשי","qty":1}],"min_months":3,"notice_days":30,"extras":"יום צילום ותוכן ממומן נוסף","ad_budget":"optional","ad_budget_note":"מומלץ מ-1,500 ₪ לחודש."}'
+      where slug = 'monthly' and org_id = (select id from public.organizations where slug = 'linoy-social-demo') $s$;
+    execute $s$ update public.offerings set package_terms = '{"items":[{"label":"ניהול קמפיינים במטא ובגוגל","qty":1},{"label":"ישיבת אופטימיזציה","qty":2},{"label":"דוח ביצועים","qty":1}],"min_months":2,"notice_days":14,"extras":"עיצוב קריאייטיב חדש","ad_budget":"required","ad_budget_note":"מינימום 3,000 ₪ לחודש, משולם ישירות לפלטפורמות."}'
+      where slug = 'ads-management' and org_id = (select id from public.organizations where slug = 'pixel-ads-demo') $s$;
+  end if;
+
   -- finance center (M42): collection, supplier bills, recurring items, budgets, media pass-through
   if to_regclass('public.bills') is not null then
     execute $s$

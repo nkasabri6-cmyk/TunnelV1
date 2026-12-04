@@ -11,8 +11,9 @@ import { DatePicker } from "@/components/booking/date-picker";
 import type { OfferingConfig } from "@/lib/domain/pricing";
 
 export function ProductPurchase({
-  offeringId, vendorId, categoryId, config, leadDays, vatExempt, ordersOpen, loggedIn, briefFields, nextPath,
+  offeringId, vendorId, categoryId, config, leadDays, vatExempt, ordersOpen, loggedIn, briefFields, nextPath, quantityLabel,
 }: {
+  quantityLabel?: string;
   offeringId: string; vendorId: string; categoryId: string; config: OfferingConfig; leadDays: number; vatExempt: boolean;
   ordersOpen: boolean; loggedIn: boolean; briefFields: BriefField[]; nextPath: string;
 }) {
@@ -37,7 +38,7 @@ export function ProductPurchase({
   }
 
   return (
-    <Configurator config={config} leadDays={leadDays} vatExempt={vatExempt}>
+    <Configurator config={config} leadDays={leadDays} vatExempt={vatExempt} quantityLabel={quantityLabel}>
       {(sel, ok) => (
         <div className="grid gap-5">
           {booking && <DatePicker offeringId={offeringId} value={day} onChange={setDay} />}

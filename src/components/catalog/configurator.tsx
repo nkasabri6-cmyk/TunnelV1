@@ -18,9 +18,9 @@ export function initialSelection(config: OfferingConfig): Selections {
 
 /** Live configurator. Price here is a preview; the server recomputes with compute_price() on order. */
 export function Configurator({
-  config, leadDays, vatExempt, onChange, compact = false, children,
+  config, leadDays, vatExempt, onChange, compact = false, children, quantityLabel,
 }: {
-  config: OfferingConfig; leadDays: number; vatExempt: boolean; onChange?: (s: Selections, total: number | null) => void;
+  quantityLabel?: string; config: OfferingConfig; leadDays: number; vatExempt: boolean; onChange?: (s: Selections, total: number | null) => void;
   compact?: boolean; children?: (s: Selections, ok: boolean) => React.ReactNode;
 }) {
   const t = useTranslations("configurator");
@@ -53,7 +53,7 @@ export function Configurator({
     <div className={`grid ${compact ? "gap-5" : "gap-7"}`}>
       {/* quantity */}
       <fieldset className="grid gap-2.5">
-        <legend className="mb-1 font-semibold">{t("quantity")}</legend>
+        <legend className="mb-1 font-semibold">{quantityLabel ?? t("quantity")}</legend>
         {p.quantity.max > p.quantity.min && (
           <div className="flex flex-wrap items-center gap-2">
             {(p.quantity.presets ?? []).map((q) => (

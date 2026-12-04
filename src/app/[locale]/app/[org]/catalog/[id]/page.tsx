@@ -4,7 +4,8 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { OfferingEditor } from "@/components/catalog/offering-editor";
 import { RevisionsForm } from "@/components/orders/revisions-form";
-import { hasVersions } from "@/lib/data/features";
+import { hasPackages, hasVersions } from "@/lib/data/features";
+import { PackageTermsForm } from "@/components/catalog/package-terms-form";
 import { BlockDayForm, BookingSettings } from "@/components/booking/settings";
 import { unblockDay } from "@/lib/actions/booking";
 import { hasBooking } from "@/lib/data/features";
@@ -60,6 +61,13 @@ export default async function EditOffering({ params }: { params: Promise<{ local
           shipping_fee: f.shipping_fee, translations: f.translations ?? {}, config: cfg,
         }}
       />
+      {f.kind === "subscription" && (await hasPackages()) && (
+        <section aria-labelledby="pkg" className="mt-10 rounded-[20px] bg-paper p-5 ring-1 ring-line">
+          <h2 id="pkg" className="text-xl font-extrabold">{(await getTranslations("packages"))("title")}</h2>
+          <p className="mt-1 text-sm text-ink-soft">{(await getTranslations("packages"))("intro")}</p>
+          <div className="mt-4"><PackageTermsForm id={f.id} value={f.package_terms ?? null} /></div>
+        </section>
+      )}
       {f.kind !== "physical" && (await hasVersions()) && (
         <section aria-labelledby="revs" className="mt-10 rounded-[20px] bg-paper p-5 ring-1 ring-line">
           <h2 id="revs" className="text-xl font-extrabold">{(await getTranslations("versions"))("includedTitle")}</h2>

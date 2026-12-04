@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { PackageBox } from "@/components/store/package-box";
+import type { PackageTerms } from "@/lib/domain/package-terms";
 import { Link } from "@/i18n/navigation";
 import { dealFor, publicDeals } from "@/lib/data/deals";
 import { shekel } from "@/lib/domain/pricing";
@@ -91,6 +93,7 @@ export default async function ProductPage({ params }: P) {
                 {ful && <li className="inline-flex h-9 items-center gap-1.5 rounded-full bg-mist px-3"><IconTruck className="size-4" />{ful}</li>}
                 {typeof f.revisions === "number" && <li className="inline-flex h-9 items-center gap-1.5 rounded-full bg-mist px-3" data-testid="revisions-chip">{(await getTranslations("versions"))("includedChip", { n: f.revisions })}</li>}
               </ul>
+              {(() => { const pt = f.package_terms as PackageTerms | null | undefined; return pt?.items?.length ? <PackageBox terms={pt} /> : null; })()}
               {f.description && <div lang={f.content_locale} className="mt-6 max-w-[65ch] whitespace-pre-line leading-relaxed">{f.description}</div>}
               <ol className="mt-8 grid gap-3 sm:grid-cols-3">
                 {(["step1", "step2", "step3"] as const).map((k, i) => (
@@ -105,7 +108,7 @@ export default async function ProductPage({ params }: P) {
           </div>
           <section aria-label={t("configure")} className="px-5 sm:px-0 lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-[20px] bg-paper p-5 shadow-[0_6px_28px_-14px_rgb(34_34_34/0.28)] ring-1 ring-line sm:p-7">
-              <ProductPurchase offeringId={f.id} vendorId={d.vendor.id} categoryId={f.category_id} config={cfg} leadDays={f.lead_time_days}
+              <ProductPurchase quantityLabel={f.kind === "subscription" ? (await getTranslations("packages"))("monthsLabel") : undefined} offeringId={f.id} vendorId={d.vendor.id} categoryId={f.category_id} config={cfg} leadDays={f.lead_time_days}
                 vatExempt={d.vendor.vat_exempt} ordersOpen={!!flag?.enabled} loggedIn={!!user} briefFields={briefFields}
                 nextPath={`/v/${d.vendor.slug}/${slug}`} />
             </div>
