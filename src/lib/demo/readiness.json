@@ -56,11 +56,11 @@
   "title": "אתר הבית ודף הנחיתה",
   "counts": {
    "done": 3,
-   "built": 0,
+   "built": 1,
    "partial": 8,
    "db": 0,
    "external": 0,
-   "missing": 8
+   "missing": 7
   },
   "total": 19
  },
@@ -302,12 +302,12 @@
   "id": "24",
   "title": "TUNNEL Super Admin",
   "counts": {
-   "done": 16,
+   "done": 19,
    "built": 6,
    "partial": 5,
    "db": 1,
    "external": 0,
-   "missing": 10
+   "missing": 7
   },
   "total": 38
  },
@@ -902,10 +902,10 @@
   "counts": {
    "done": 1,
    "built": 1,
-   "partial": 2,
+   "partial": 3,
    "db": 0,
    "external": 0,
-   "missing": 3
+   "missing": 2
   },
   "total": 7
  },

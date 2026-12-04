@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { SiteBanners } from "@/components/site/banner";
 import type { Locale } from "@/i18n/routing";
 import { buttonClass } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site/header";
@@ -55,6 +56,7 @@ export default async function CategoryPage({ params }: P) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={art} alt="" className="hidden w-full rounded-[20px] bg-cream p-3 md:block" />
           </div>
+          <SiteBanners placement="category" categoryId={category.id} locale={locale} className="mx-auto max-w-[1240px] px-5 pb-4 sm:px-8" />
           {siblings.length > 0 && (
             <nav aria-label={t("subcategories")} className="mx-auto max-w-[1240px] pb-4">
               <ul className="flex gap-2 overflow-x-auto px-5 pb-1 sm:px-8">

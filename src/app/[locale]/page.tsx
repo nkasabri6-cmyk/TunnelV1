@@ -13,6 +13,7 @@ import { categoryArt } from "@/lib/media";
 import { hasCampaigns, hasOutdoor } from "@/lib/data/features";
 import { createClient } from "@/lib/supabase/server";
 import { HomeFeed } from "@/components/feed/home-feed";
+import { SiteBanners } from "@/components/site/banner";
 
 const QUICK = ["business-cards", "logo", "landing-pages", "product-photography", "signs", "page-management"];
 
@@ -59,6 +60,8 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           )}
         </section>
 
+        <SiteBanners placement="home_top" locale={locale} className="mx-auto mt-6 max-w-[1240px] px-5 sm:px-8" />
+
         {/* Categories: illustration tiles on a very light backdrop, names under them */}
         <section aria-labelledby="cats" className="mx-auto mt-10 max-w-[1240px] px-5 sm:mt-14 sm:px-8">
           <div className="flex items-baseline justify-between gap-4">
@@ -94,6 +97,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           </Link>
         </section>
 
+        <SiteBanners placement="home_mid" locale={locale} className="mx-auto mt-12 max-w-[1240px] px-5 sm:px-8" />
         <HomeFeed locale={locale} />
 
         {/* Campaign Marketplace: one campaign, several businesses */}

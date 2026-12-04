@@ -1005,6 +1005,32 @@ begin
        where m.title = 'קונספט וקריאייטיב' and m.org_id = demo.org('gal-agency-demo')$s$;
     execute $s$select public.set_milestone_done(m.id, true) from public.project_milestones m where m.title = 'הפקת סרטון ובאנרים' and m.org_id = demo.org('gal-agency-demo')$s$;
   end if;
+  -- site content (M54): sample landing pages and a home banner, as TUNNEL's admins would set them up
+  if to_regclass('public.landing_pages') is not null then
+    perform set_config('tunnel.internal', 'on', true);
+    execute $s$delete from public.site_banners; delete from public.landing_pages$s$;
+    execute $s$insert into public.landing_pages(slug, kind, status, tone, title, intro, sections) values
+      ('open-a-business', 'solution', 'published', 'cassis',
+       '{"he":"פותחים עסק? כל המיתוג והשיווק במקום אחד","ar":"تفتحون عملًا؟ كل الهوية والتسويق في مكان واحد","en":"Opening a business? Branding and marketing in one place"}',
+       '{"he":"לוגו, כרטיסי ביקור, שלט, אתר ודף אינסטגרם — מעסקים שאושרו ב-TUNNEL, בהזמנה אחת או בבקשה להצעות.","ar":"شعار وبطاقات أعمال ولافتة وموقع وصفحة إنستغرام — من أعمال معتمدة في TUNNEL.","en":"Logo, business cards, a sign, a website and an Instagram page — from businesses approved on TUNNEL."}',
+       jsonb_build_array(
+         jsonb_build_object('type', 'text', 'body', jsonb_build_object('he', 'מתחילים מהבסיס: זהות חזותית ברורה, חומרי דפוס לפתיחה ושלט שרואים מהרחוב. אחר כך דף עסק ברשתות וקמפיין השקה.', 'ar', 'نبدأ من الأساس: هوية بصرية واضحة ومطبوعات للافتتاح ولافتة تُرى من الشارع.', 'en', 'Start with the basics: a clear visual identity, opening print and a sign people see from the street.')),
+         jsonb_build_object('type', 'categories', 'items', (select jsonb_agg(id) from public.categories where slug in ('graphic-design', 'print', 'signage', 'web-digital', 'social-media') and parent_id is null)),
+         jsonb_build_object('type', 'businesses', 'items', jsonb_build_array('graphic_designer', 'print_house', 'signage', 'social_manager')))),
+      ('print-houses', 'business_type', 'published', 'blue',
+       '{"he":"בתי דפוס ב-TUNNEL","ar":"المطابع في TUNNEL","en":"Print houses on TUNNEL"}',
+       '{"he":"חנות עם מחירון לפי כמות ונייר, הזמנות עם קבצים מוכנים להדפסה, הגהות ואישורים — ומערכת לניהול המכונות והחומרים.","ar":"متجر بتسعير حسب الكمية والورق وطلبات بملفات جاهزة للطباعة وإدارة الآلات والمواد.","en":"A store priced by quantity and paper, orders with print-ready files and proofs, and a system for machines and materials."}',
+       jsonb_build_array(jsonb_build_object('type', 'businesses', 'items', jsonb_build_array('print_house')))),
+      ('winter-deals', 'promotion', 'published', 'cream',
+       '{"he":"מבצעי החורף של העסקים","ar":"عروض الشتاء من الأعمال","en":"Winter deals from the businesses"}',
+       '{"he":"הנחות שהעסקים עצמם הגדירו — על הדפסה, צילום ושירותים דיגיטליים.","ar":"خصومات حدّدتها الأعمال نفسها.","en":"Discounts set by the businesses themselves."}',
+       jsonb_build_array(jsonb_build_object('type', 'deals')))$s$;
+    execute $s$insert into public.site_banners(placement, title, body, cta, href, tone, active, sort) values
+      ('home_top', '{"he":"פותחים עסק? מתחילים כאן","ar":"تفتحون عملًا؟ ابدأوا هنا","en":"Opening a business? Start here"}',
+       '{"he":"מיתוג, דפוס, שלט ודף עסק — מעסקים שאושרו.","ar":"هوية ومطبوعات ولافتة — من أعمال معتمدة.","en":"Branding, print, a sign and a business page — from approved businesses."}',
+       '{"he":"לכל הפרטים","ar":"التفاصيل","en":"See how"}', '/l/open-a-business', 'cassis', true, 0)$s$;
+    perform set_config('tunnel.internal', 'off', true);
+  end if;
   -- today's automatic outdoor reminders (M49), as the daily scheduler would queue them
   if to_regprocedure('public.outdoor_reminders_run(date)') is not null then perform public.outdoor_reminders_run(current_date); end if;
   update demo.marker set seeded_at = now(), seed_runs = seed_runs + 1;

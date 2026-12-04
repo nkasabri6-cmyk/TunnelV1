@@ -6,6 +6,7 @@ import { LocaleSwitcher } from "@/components/site/locale-switcher";
 import { SideNav } from "@/components/workspace/side-nav";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { requireStaff } from "@/lib/session";
+import { hasSiteContent } from "@/lib/site-content";
 import { hasAiConnections, hasApplications, hasEmailCenter, hasOutdoor, hasDisputes, hasPayments, hasStoreComplete, hasSuperAdmin, hasTrust } from "@/lib/data/features";
 
 export const metadata = { robots: { index: false } };
@@ -37,6 +38,7 @@ export default async function AdminLayout({ children, params }: { children: Reac
     ...(["super_admin", "admin", "finance"].includes(profile.platform_role) && (await hasDisputes()) ? [{ href: "/disputes", label: (await getTranslations("pay"))("adminDisputes"), icon: "support" }] : []),
     ...(["super_admin", "admin", "support"].includes(profile.platform_role) && (await hasEmailCenter()) ? [{ href: "/email", label: tem("nav"), icon: "email" }] : []),
     ...((await hasAiConnections()) ? [{ href: "/integrations", label: (await getTranslations("integrations"))("adminTitle"), icon: "flags" }] : []),
+    ...(["super_admin", "admin"].includes(profile.platform_role) && (await hasSiteContent()) ? [{ href: "/content", label: (await getTranslations("siteContent"))("adminNav"), icon: "promotions" }] : []),
     { href: "/commissions", label: t("commissions"), icon: "commissions" },
     { href: "/flags", label: t("flags"), icon: "flags" },
     { href: "/access", label: t("access"), icon: "access" },
