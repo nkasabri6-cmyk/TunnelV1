@@ -16,7 +16,7 @@ function orderError(message: string | undefined): string {
     ["not open", "notOpen"], ["brief incomplete", "briefIncomplete"], ["price unavailable", "priceChanged"],
     ["address required", "addressRequired"], ["own workspace", "ownWorkspace"], ["fulfillment not offered", "fulfillmentNotOffered"],
     ["no longer available", "unavailable"], ["vendor unavailable", "unavailable"], ["quote expired", "expired"],
-    ["note is required", "noteRequired"], ["transition not allowed", "notAllowed"], ["cannot quote", "cannotQuote"],
+    ["note is required", "noteRequired"], ["proof not approved", "proofNotApproved"], ["transition not allowed", "notAllowed"], ["cannot quote", "cannotQuote"],
     ["date in the past", "pastDate"], ["date unavailable", "dateTaken"], ["choose a date", "chooseDate"], ["cart is empty", "emptyCart"], ["forbidden", "forbidden"],
   ] as const) if (m.includes(needle)) return key;
   return "generic";

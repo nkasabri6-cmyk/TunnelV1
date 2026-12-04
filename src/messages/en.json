@@ -940,7 +940,8 @@
     "out_to_delivered": "Live — installed",
     "out_to_completed": "Campaign ended — close",
     "ful_installation": "On-site installation",
-    "cartEmptyBody": "Pick a product from a business, set it up and add it — you can buy from several businesses at once."
+    "cartEmptyBody": "Pick a product from a business, set it up and add it — you can buy from several businesses at once.",
+    "err_proofNotApproved": "Production can't start until the customer approves the latest proof."
   },
   "biz": {
     "noAccess": "Your role doesn't have access to this screen. Ask the workspace owner to update it.",
@@ -4027,7 +4028,8 @@
     "s_printing": "Printing",
     "d_printing": "Printing the ad.",
     "s_in_progress": "In progress",
-    "d_in_progress": "The business is working on it."
+    "d_in_progress": "The business is working on it.",
+    "e_proofNotApproved": "Production can't start until the customer approves the latest proof."
   },
   "sadmin": {
     "usersNav": "People",

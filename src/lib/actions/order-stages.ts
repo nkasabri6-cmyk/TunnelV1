@@ -16,7 +16,7 @@ export async function moveOrderStage(_: StageState, f: FormData): Promise<StageS
   const { error } = await supabase.rpc("set_order_stage", { p_order: p.data.order, p_stage: p.data.stage, p_note: p.data.note || null });
   if (error) {
     const m = error.message;
-    return { error: m.includes("cannot go back") ? "back" : m.includes("shipping") ? "shipping" : m.includes("forbidden") ? "forbidden" : m.includes("not in progress") ? "notInProgress" : "failed" };
+    return { error: m.includes("proof not approved") ? "proofNotApproved" : m.includes("cannot go back") ? "back" : m.includes("shipping") ? "shipping" : m.includes("forbidden") ? "forbidden" : m.includes("not in progress") ? "notInProgress" : "failed" };
   }
   revalidatePath("/", "layout");
   return { ok: "moved" };
