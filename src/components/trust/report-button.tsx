@@ -14,9 +14,9 @@ export function ReportButton({ kind, target, label }: { kind: "work" | "comment"
   const id = useId();
   if (state?.ok) return <p role="status" className="text-sm font-semibold text-ok" data-report-done={target}>{t(state.ok)}</p>;
   return (
-    <details className="group text-sm" data-report={kind}>
+    <details className="group max-w-full text-sm open:basis-full [&:not([open])>form]:hidden" data-report={kind}>
       <summary className="inline-flex cursor-pointer list-none items-center rounded-full px-2 py-1 font-semibold text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">{label ?? t("report")}</summary>
-      <form className="mt-2 grid max-w-sm gap-2 rounded-[14px] bg-sheet p-3 ring-1 ring-line"
+      <form className="mt-2 grid w-full max-w-sm gap-2 rounded-[14px] bg-sheet p-3 ring-1 ring-line"
         onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); start(async () => { run(fd); }); }}>
         <input type="hidden" name="kind" value={kind} /><input type="hidden" name="target" value={target} />
         <label htmlFor={`${id}-r`} className="font-semibold">{t("why")}</label>
