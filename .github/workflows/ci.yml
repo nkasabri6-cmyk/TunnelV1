@@ -101,6 +101,7 @@ jobs:
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/creative_network.py
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/operations.py
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/finance_center.py
+      - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/client_center.py
       # Payments (test provider, no money): card, bank transfer, refund, ledger, payout
       - run: psql -q -d tunnel_local -v ON_ERROR_STOP=1 -c "select demo.wipe(); select demo.seed();"
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/payments.py
@@ -108,7 +109,7 @@ jobs:
       - run: psql -q -d tunnel_local -v ON_ERROR_STOP=1 -c "select demo.wipe(); select demo.seed();"
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/order_flow.py
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef DEMO_AS="יוסי מזרחי" AUDIT_WIDTHS=320,390,768 python3 e2e/mobile_audit.py --pages /,/demo,/demo/s/print,/demo/status,/orders,/quotes,/request,/search,/favorites,/account,/cart,/messages,/c/print,/v/orly-print-demo,/v/orly-print-demo/business-cards,/app/almond-bakery-demo/support,/app/almond-bakery-demo/orders,/outdoor,/outdoor/campaign,/outdoor/campaigns,/outdoor/compare,/campaigns,/campaigns/new,/app/almond-bakery-demo/purchasing,/work,/work/collections,/app/almond-bakery-demo/integrations,/app/almond-bakery-demo/integrations/claude,/ai,/c/billboards,/notifications,/account/notifications,/demo/emails,/app/almond-bakery-demo/finance/settlements,/v/orly-print-demo,/v/maya-tal-demo/kit
-      - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef DEMO_AS="גל ברק" AUDIT_WIDTHS=320,390 python3 e2e/mobile_audit.py --pages /app/gal-agency-demo/finance,/app/gal-agency-demo/finance/receivables,/app/gal-agency-demo/finance/bills,/app/gal-agency-demo/finance/recurring,/app/gal-agency-demo/finance/budget,/app/gal-agency-demo/finance/cashflow,/app/gal-agency-demo/finance/reports
+      - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef DEMO_AS="גל ברק" AUDIT_WIDTHS=320,390 python3 e2e/mobile_audit.py --pages /app/gal-agency-demo/finance,/app/gal-agency-demo/finance/receivables,/app/gal-agency-demo/finance/bills,/app/gal-agency-demo/finance/recurring,/app/gal-agency-demo/finance/budget,/app/gal-agency-demo/finance/cashflow,/app/gal-agency-demo/finance/reports,/app/gal-agency-demo/clients/pipeline,/app/gal-agency-demo/clients/contracts
       - if: failure()
         uses: actions/upload-artifact@v4
         with: { name: e2e-screens, path: "/tmp/e2e-fail-*.png" }

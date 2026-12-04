@@ -6,6 +6,8 @@ import { Notice, StatusPill } from "@/components/ui/notice";
 import { CONTACT_KINDS, LEAD_STAGES } from "@/lib/data/biz";
 import { requireWorkspace } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
+import { ClientsNav } from "@/components/client-center/nav";
+import { hasClientCenter } from "@/lib/data/features";
 
 type Row = { id: string; kind: string; name: string; company: string | null; email: string | null; phone: string | null; lead_stage: string | null; source: string; tags: string[]; archived: boolean };
 
@@ -39,6 +41,7 @@ export default async function ClientsPage({ params, searchParams }: { params: Pr
         {can("clients.manage") && <Link href={`${base}/new?kind=${kind}`} className={buttonClass("primary")}>{t("newContact")}</Link>}
       </div>
       <p className="mt-3 max-w-[64ch] text-ink-soft">{t("clientsIntro")}</p>
+      {(await hasClientCenter()) && <ClientsNav slug={ws.slug} active="contacts" />}
 
       <nav className="mt-6 flex flex-wrap gap-2" aria-label={t("kind")}>
         {CONTACT_KINDS.map((k) => (

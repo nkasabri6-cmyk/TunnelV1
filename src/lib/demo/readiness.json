@@ -783,12 +783,12 @@
   "id": "Y3",
   "title": "Client Center",
   "counts": {
-   "done": 0,
+   "done": 8,
    "built": 0,
-   "partial": 4,
+   "partial": 3,
    "db": 0,
    "external": 0,
-   "missing": 7
+   "missing": 0
   },
   "total": 11
  },

@@ -9,6 +9,9 @@ import { archiveContact } from "@/lib/actions/biz";
 import { shekelFmt } from "@/lib/domain/documents";
 import { requireWorkspace } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
+import { ClientTabs } from "@/components/client-center/nav";
+import { ClientExtras } from "@/components/client-center/client-extras";
+import { hasClientCenter } from "@/lib/data/features";
 
 export default async function ContactPage({ params }: { params: Promise<{ locale: Locale; org: string; id: string }> }) {
   const { locale, org, id } = await params;
@@ -30,6 +33,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   const income = (fin.data ?? []).filter((f) => f.kind === "income").reduce((s, f) => s + f.amount, 0);
   const expense = (fin.data ?? []).filter((f) => f.kind === "expense").reduce((s, f) => s + f.amount, 0);
   const base = `/app/${ws.slug}`;
+  const center = await hasClientCenter();
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -51,6 +55,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
           )}
         </div>
       </div>
+      {center && <ClientTabs slug={ws.slug} id={c.id} active="details" />}
       {c.archived && <div className="mt-4"><Notice tone="warn">{t("archivedNotice")}</Notice></div>}
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_22rem]">
@@ -101,6 +106,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
           </section>
         </aside>
       </div>
+      {center && <ClientExtras orgId={ws.id} slug={ws.slug} contactId={c.id} can={can} locale={locale} />}
     </div>
   );
 }

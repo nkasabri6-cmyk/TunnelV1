@@ -126,6 +126,9 @@ begin
   if to_regclass('public.buyer_campaigns') is not null then
     execute 'delete from public.campaign_lines; delete from public.buyer_campaigns';
   end if;
+  if to_regclass('public.deals') is not null then
+    execute 'delete from public.portal_links; delete from public.plan_usage; delete from public.service_plans; delete from public.contracts; delete from public.deals; delete from public.contact_activities; delete from public.client_brands';
+  end if;
   if to_regclass('public.bills') is not null then
     execute 'delete from public.payment_reminders; delete from public.doc_payments; delete from public.bills; delete from public.budgets; delete from public.recurring_items';
   end if;
@@ -677,6 +680,53 @@ begin
         ($1, date_trunc('month', current_date)::date, 'expense', 'subcontractors', 200000), ($1, date_trunc('month', current_date)::date, 'expense', 'suppliers', 250000),
         ($1, date_trunc('month', current_date)::date, 'income', 'services', 2000000)
     $s$ using agency, c_shoes, demo.uid('agency_owner');
+  end if;
+
+  -- client center (M43): brands, pipeline, timeline, contracts (one up for renewal, one waiting for signature), retainer plan with usage
+  if to_regclass('public.deals') is not null then
+    perform set_config('tunnel.internal', 'on', true);
+    execute $s$
+      with b as (insert into public.client_brands(org_id, contact_id, name, colors, voice) values
+          ($1, $2, 'צעד', '{#1F3A5F,#F2B705}', 'צעיר, אנרגטי, בגובה העיניים. בלי סלנג מוגזם.'),
+          ($1, $2, 'צעד קידס', '{#FF6F61,#4ECDC4}', 'משפחתי ושמח, פונה להורים.') returning id, name),
+      k as (insert into public.contracts(org_id, contact_id, brand_id, title, terms, starts_on, ends_on, monthly_fee, auto_renew, renewal_notice_days, status,
+               terms_hash, sent_at, signed_at, signed_name, signed_meta, created_by)
+            select $1, $2, b.id, 'ריטיינר סושיאל — צעד 2026',
+              E'1. המשרד ינהל את עמודי האינסטגרם והפייסבוק של המותג "צעד".\n2. בכל חודש: 12 פוסטים, 4 ריילס ו-8 סטוריז.\n3. תשלום חודשי: 8,000 ₪ + מע״מ, עד ה-10 בכל חודש.\n4. תקציב המדיה משולם בנפרד ואינו חלק מהתשלום החודשי.\n5. כל צד רשאי לסיים בהודעה של 30 יום מראש.',
+              current_date - 335, current_date + 20, 800000, true, 30, 'signed',
+              encode(sha256(convert_to(E'1. המשרד ינהל את עמודי האינסטגרם והפייסבוק של המותג "צעד".\n2. בכל חודש: 12 פוסטים, 4 ריילס ו-8 סטוריז.\n3. תשלום חודשי: 8,000 ₪ + מע״מ, עד ה-10 בכל חודש.\n4. תקציב המדיה משולם בנפרד ואינו חלק מהתשלום החודשי.\n5. כל צד רשאי לסיים בהודעה של 30 יום מראש.', 'UTF8')), 'hex'),
+              now() - interval '340 days', now() - interval '336 days', 'רינת שגב', '{"via":"link"}', $3 from b where b.name = 'צעד' returning id, brand_id)
+      insert into public.service_plans(org_id, contact_id, brand_id, contract_id, title, monthly_fee, items, starts_on)
+      select $1, $2, k.brand_id, k.id, 'ריטיינר סושיאל — צעד', 800000,
+             '[{"key":"posts","label":"פוסטים","qty":12},{"key":"reels","label":"ריילס","qty":4},{"key":"stories","label":"סטוריז","qty":8}]', date_trunc('month', current_date - interval '335 days')::date
+      from k
+    $s$ using agency, c_shoes, demo.uid('agency_owner');
+    execute $s$
+      insert into public.plan_usage(org_id, plan_id, month, item_key, qty, status, note, approved_by_name, approved_at, created_by)
+      select $1, p.id, date_trunc('month', current_date)::date, x.k, x.q, x.s, x.n, x.a, case when x.a is not null then now() - interval '2 days' end, $2
+      from public.service_plans p, (values ('posts', 6::numeric, 'approved', 'פוסטים לשבוע 1–2', 'רינת שגב'), ('posts', 3, 'done', 'פוסטים לשבוע 3', null),
+                                          ('reels', 3, 'done', 'ריילס מבצע חורף', null), ('reels', 2, 'pending', 'ריילס נוספים לבקשת הלקוח', null),
+                                          ('stories', 5, 'approved', 'סטוריז השקה', 'רינת שגב')) x(k, q, s, n, a)
+      where p.org_id = $1 and p.title = 'ריטיינר סושיאל — צעד'
+    $s$ using agency, demo.uid('agency_owner');
+    execute $s$
+      insert into public.contracts(org_id, contact_id, title, terms, starts_on, ends_on, monthly_fee, created_by)
+      values ($1, $2, 'הקמת דף נחיתה לסניף החדש', E'1. אפיון, עיצוב ובנייה של דף נחיתה אחד לסניף החדש.\n2. שני סבבי תיקונים כלולים.\n3. מחיר: 6,500 ₪ + מע״מ, 50% מקדמה.\n4. מסירה עד 30 יום מאישור התוכן.', current_date + 3, current_date + 33, null, $3)
+    $s$ using agency, c_bakery, demo.uid('agency_owner');
+    execute $s$
+      insert into public.deals(org_id, contact_id, title, value, stage, expected_close, owner_id, created_by) values
+        ($1, $2, 'מיתוג ואתר למרפאה', 1350000, 'proposal', current_date + 12, $5, $5),
+        ($1, $3, 'ניהול סושיאל לסטודיו', 360000, 'new', current_date + 30, $5, $5),
+        ($1, $4, 'קמפיין פתיחה למוסך', 900000, 'negotiation', current_date + 5, $5, $5),
+        ($1, $6, 'ריטיינר קמפיינים 2027 — צעד', 9600000, 'negotiation', current_date + 18, $5, $5)
+    $s$ using agency, c_clinic, c_lead1, c_lead2, demo.uid('agency_owner'), c_shoes;
+    execute $s$
+      insert into public.contact_activities(org_id, contact_id, kind, body, happened_at, created_by) values
+        ($1, $2, 'meeting', 'פגישת סיכום חודש: מרוצים מהריילס, רוצים להגדיל תקציב מדיה בדצמבר.', now() - interval '6 days', $3),
+        ($1, $2, 'call', 'רינת ביקשה 2 ריילס נוספים למבצע — סוכם שיירשמו כחריגה.', now() - interval '2 days', $3),
+        ($1, $4, 'call', 'ד״ר עודה מבקש לראות דוגמאות של מרפאות נוספות לפני החלטה.', now() - interval '1 day', $3)
+    $s$ using agency, c_shoes, demo.uid('agency_owner'), c_clinic;
+    perform set_config('tunnel.internal', 'off', true);
   end if;
 
   -- ======================= Business OS: print house (order → project → tasks for each worker)

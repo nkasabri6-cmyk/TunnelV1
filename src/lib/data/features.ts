@@ -109,3 +109,10 @@ export const hasFinanceCenter = cache(async () => {
   const { error } = await supabase.from("bills").select("id").limit(1);
   return !error;
 });
+
+/** M43: Client center (pipeline, contracts, service plans, portal, client reports). */
+export const hasClientCenter = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("deals").select("id").limit(1);
+  return !error;
+});
