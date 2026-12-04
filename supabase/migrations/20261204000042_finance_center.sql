@@ -297,7 +297,7 @@ create policy recurring_write on public.recurring_items for all to authenticated
 grant select, insert, update, delete on public.recurring_items to authenticated;
 
 create or replace function public.recurring_step(p_every text)
-returns interval language sql immutable as $$
+returns interval language sql immutable set search_path = '' as $$
   select case p_every when 'quarter' then interval '3 months' when 'year' then interval '1 year' else interval '1 month' end;
 $$;
 
