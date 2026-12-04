@@ -26,6 +26,9 @@ import { hasPayments } from "@/lib/data/features";
 import { CustomerPayment } from "@/components/payments/sections";
 import { OrderStages } from "@/components/orders/order-stages";
 import { OrderVersions } from "@/components/orders/order-versions";
+import { OrderBrandFiles } from "@/components/brand/order-brand";
+import { ReviewPhotos } from "@/components/brand/review-photos";
+import { hasBrandCenter } from "@/lib/data/features";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -44,7 +47,7 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
     supabase.from("vendor_pages").select("logo_path").eq("org_id", o.vendor_org_id).maybeSingle(),
     supabase.from("file_assets").select("id,name,created_at").eq("entity_type", "order").eq("entity_id", id).eq("purpose", "proof").is("deleted_at", null).order("created_at", { ascending: false }),
     supabase.from("proof_decisions").select("file_id,decision,created_at").eq("order_id", id).order("created_at", { ascending: false }),
-    supabase.from("reviews").select("rating,body,vendor_reply").eq("order_id", id).maybeSingle(),
+    supabase.from("reviews").select("*").eq("order_id", id).maybeSingle(),
     supabase.from("order_events").select("id,to_status,note,created_at").eq("order_id", id).order("created_at", { ascending: false }).limit(30),
   ]);
   const t = await getTranslations("app");
@@ -169,6 +172,8 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
             {open && <div className="mt-4"><FileUploader target={{ orgId: o.buyer_org_id, entityType: "order", entityId: o.id }} purposes={["print_file", "reference", "general"]} /></div>}
           </section>
 
+          {(await hasBrandCenter()) && <OrderBrandFiles orderId={o.id} buyerOrgId={o.buyer_org_id} side="buyer" open={open} />}
+
           {/* Review */}
           {o.status === "completed" && (
             <section aria-labelledby="review" className="rounded-[20px] p-5 ring-1 ring-line">
@@ -178,6 +183,7 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
                   <Stars value={review.rating} label={ts("stars", { n: review.rating })} />
                   {review.body && <p className="whitespace-pre-line">{review.body}</p>}
                   {review.vendor_reply && <p className="border-s-[3px] border-wine ps-3 text-[0.95rem]"><span className="font-semibold">{ts("vendorReply")}:</span> {review.vendor_reply}</p>}
+                  {"photos" in review && <ReviewPhotos reviewId={review.id} orgId={o.buyer_org_id} photos={(review.photos as string[] | null) ?? []} />}
                 </div>
               ) : <div className="mt-3"><ReviewForm order={o.id} back={`/orders/${o.id}`} /></div>}
             </section>

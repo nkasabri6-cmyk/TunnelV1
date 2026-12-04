@@ -3,25 +3,11 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/lib/session";
-import { contentMatches, type AllowedMime } from "@/lib/files/rules";
-import { portfolioUrl } from "@/lib/data/portfolio";
+import { verifyImages } from "@/lib/media-verify";
 
 export type PortfolioState = { error?: string; ok?: string; bad?: string[] } | null;
 
 const IMAGE = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
-const MIME: Record<string, AllowedMime> = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
-
-/** Reads the first bytes of each uploaded image and removes anything that isn't really a JPEG/PNG/WebP. */
-async function verifyImages(paths: string[]) {
-  const bad: string[] = [];
-  for (const p of paths) {
-    const res = await fetch(portfolioUrl(p), { headers: { Range: "bytes=0-31" }, cache: "no-store", signal: AbortSignal.timeout(15000) }).catch(() => null);
-    const head = res && (res.ok || res.status === 206) ? new Uint8Array(await res.arrayBuffer()).slice(0, 32) : new Uint8Array();
-    if (!contentMatches(MIME[p.split(".").pop()!], head)) bad.push(p);
-  }
-  return bad;
-}
-
 export async function savePortfolioItem(input: {
   orgId: string; slug: string; id?: string; title: string; description?: string; categoryId?: string; clientName?: string; year?: number | null;
   images: string[]; published: boolean; videoUrl?: string; tags?: string[];

@@ -211,12 +211,12 @@
   "id": "17",
   "title": "Brand Center",
   "counts": {
-   "done": 0,
+   "done": 4,
    "built": 0,
-   "partial": 2,
+   "partial": 0,
    "db": 0,
    "external": 0,
-   "missing": 2
+   "missing": 0
   },
   "total": 4
  },
@@ -263,12 +263,12 @@
   "id": "21",
   "title": "ביקורות ואמינות",
   "counts": {
-   "done": 3,
+   "done": 4,
    "built": 1,
    "partial": 2,
    "db": 1,
    "external": 0,
-   "missing": 1
+   "missing": 0
   },
   "total": 8
  },
@@ -536,9 +536,9 @@
   "id": "X9",
   "title": "Marketing Hub ללקוחות",
   "counts": {
-   "done": 2,
+   "done": 4,
    "built": 5,
-   "partial": 9,
+   "partial": 7,
    "db": 0,
    "external": 0,
    "missing": 1

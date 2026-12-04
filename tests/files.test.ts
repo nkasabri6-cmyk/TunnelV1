@@ -55,3 +55,14 @@ describe("file rules", () => {
     expect(safeFileName("...hidden")).toBe("hidden");
   });
 });
+
+describe("brand fonts", () => {
+  it("accepts real font files and refuses renamed ones", () => {
+    expect(resolveMime("Brand.woff2", "")).toBe("font/woff2");
+    expect(resolveMime("Brand-Bold.otf", "application/octet-stream")).toBe("font/otf");
+    expect(contentMatches("font/woff2", new TextEncoder().encode("wOF2\x00\x01"))).toBe(true);
+    expect(contentMatches("font/otf", new TextEncoder().encode("OTTO\x00"))).toBe(true);
+    expect(contentMatches("font/ttf", new Uint8Array([0, 1, 0, 0, 0, 9]))).toBe(true);
+    expect(contentMatches("font/woff", new TextEncoder().encode("%PDF-1.4"))).toBe(false);
+  });
+});

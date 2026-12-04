@@ -11,6 +11,7 @@ export const ALLOWED_MIME = [
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "font/ttf", "font/otf", "font/woff", "font/woff2",
 ] as const;
 export type AllowedMime = (typeof ALLOWED_MIME)[number];
 
@@ -23,6 +24,7 @@ const BY_EXT: Record<string, AllowedMime> = {
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  ttf: "font/ttf", otf: "font/otf", woff: "font/woff", woff2: "font/woff2",
 };
 
 export function resolveMime(name: string, reported: string): AllowedMime | null {
@@ -74,6 +76,10 @@ export function contentMatches(mime: AllowedMime, head: Uint8Array): boolean {
       return text.includes("<svg") && !/<script|\son[a-z]+\s*=|javascript:/.test(text);
     }
     case "text/plain": case "text/csv": return !head.includes(0);
+    case "font/ttf": return starts(head, [0x00, 0x01, 0x00, 0x00]) || ascii(head, 0, 4) === "true";
+    case "font/otf": return ascii(head, 0, 4) === "OTTO";
+    case "font/woff": return ascii(head, 0, 4) === "wOFF";
+    case "font/woff2": return ascii(head, 0, 4) === "wOF2";
   }
 }
 

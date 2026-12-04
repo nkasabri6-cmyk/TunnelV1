@@ -29,7 +29,7 @@ import { storeFont } from "@/lib/fonts";
 import { shekel } from "@/lib/domain/pricing";
 import { videoEmbed } from "@/lib/domain/video";
 
-type Review = { id: string; rating: number; body: string | null; vendor_reply: string | null; created_at: string };
+type Review = { id: string; rating: number; body: string | null; vendor_reply: string | null; created_at: string; photos?: string[] };
 type StorePage = { gallery?: string[]; videos?: { url: string; title: string }[]; phone?: string | null; whatsapp?: string | null; city?: string | null; address?: string | null;
   hours?: Record<string, string>; font?: string | null; availability?: "open" | "busy" | "away"; away_until?: string | null; policies?: Record<string, string>; featured?: string[]; sections?: string[]; accent?: string | null; cover_path?: string | null; logo_path?: string | null };
 type Pkg = { id: string; title: string; description: string | null; price: number; items: { offering_id: string; qty: number }[]; cover_path: string | null };
@@ -57,7 +57,7 @@ export default async function VendorPage({ params }: P) {
   const tp = await getTranslations("portfolio");
   const [{ data: rating }, { data: rv }, user, { data: pf }] = await Promise.all([
     supabase.rpc("vendor_rating", { p_org: v.id }),
-    supabase.from("reviews").select("id,rating,body,vendor_reply,created_at").eq("vendor_org_id", v.id).eq("hidden", false).order("created_at", { ascending: false }).limit(20),
+    supabase.from("reviews").select("*").eq("vendor_org_id", v.id).eq("hidden", false).order("created_at", { ascending: false }).limit(20),
     getUser(),
     supabase.from("portfolio_items").select("*").eq("org_id", v.id).eq("published", true).order("sort").order("created_at", { ascending: false }).limit(24),
   ]);
@@ -268,6 +268,12 @@ export default async function VendorPage({ params }: P) {
                       <span className="text-sm text-ink-soft">{format.dateTime(new Date(r.created_at), { dateStyle: "medium" })} · {ts("verified")}</span>
                     </div>
                     {r.body && <p className="mt-2 whitespace-pre-line">{r.body}</p>}
+                    {(r.photos ?? []).length > 0 && (
+                      <ul className="mt-3 flex flex-wrap gap-2" data-testid="review-photo-list">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {(r.photos ?? []).map((ph) => <li key={ph}><img src={mediaUrl(ph)!} alt="" loading="lazy" className="size-24 rounded-[12px] object-cover ring-1 ring-line" /></li>)}
+                      </ul>
+                    )}
                     {r.vendor_reply && <p className="mt-3 border-s-[3px] border-wine ps-3 text-[0.95rem]"><span className="font-semibold">{ts("vendorReply")}:</span> {r.vendor_reply}</p>}
                     {canReport && <div className="mt-2"><ReportButton kind="review" target={r.id} /></div>}
                   </li>

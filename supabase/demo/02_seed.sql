@@ -977,6 +977,13 @@ begin
       union all
       select g.id, null, current_date - d, 20 + ((d * 11) % 29) from public.organizations g, generate_series(1, 30) d where g.slug = 'orly-print-demo' $s$;
   end if;
+  -- brand center (M51): the bakery's own brand (files are added by people, never invented here)
+  if to_regclass('public.brand_file_shares') is not null then
+    execute $s$insert into public.client_brands(org_id, name, colors, fonts, voice, guidelines)
+      select id, 'מאפיית השקד', array['#7A3E1D', '#F4E3C9', '#2B2B2B'], array['Rubik', 'Frank Ruhl Libre'], 'חם, משפחתי, בלי סימני קריאה',
+             'הלוגו תמיד על רקע בהיר. מרווח של חצי גובה הלוגו מכל צד. לא למתוח ולא לשנות צבעים.'
+        from public.organizations where slug = 'almond-bakery-demo'$s$;
+  end if;
   -- today's automatic outdoor reminders (M49), as the daily scheduler would queue them
   if to_regprocedure('public.outdoor_reminders_run(date)') is not null then perform public.outdoor_reminders_run(current_date); end if;
   update demo.marker set seeded_at = now(), seed_runs = seed_runs + 1;

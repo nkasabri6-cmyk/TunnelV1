@@ -158,3 +158,10 @@ export const hasOutdoorReminders = cache(async () => {
   const { error } = await supabase.from("outdoor_reminder_settings").select("org_id").limit(1);
   return !error;
 });
+
+/** M51 brand center (own brand, brand files, sharing on orders) and review photos. */
+export const hasBrandCenter = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("brand_file_shares").select("order_id").limit(1);
+  return !error;
+});

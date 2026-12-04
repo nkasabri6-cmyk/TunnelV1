@@ -9,7 +9,7 @@ type Row = { id: string; name: string; mime: string; size: number; purpose: stri
 
 const kindLabel = (mime: string) =>
   mime === "application/pdf" ? "PDF" : mime.startsWith("image/") ? mime.split("/")[1].replace("vnd.adobe.photoshop", "PSD").replace("svg+xml", "SVG").toUpperCase()
-    : mime.startsWith("video/") ? "VIDEO" : mime.startsWith("audio/") ? "AUDIO" : mime.includes("zip") ? "ZIP"
+    : mime.startsWith("font/") ? "FONT" : mime.startsWith("video/") ? "VIDEO" : mime.startsWith("audio/") ? "AUDIO" : mime.includes("zip") ? "ZIP"
     : mime.includes("postscript") ? "AI/EPS" : mime.includes("word") ? "DOCX" : mime.includes("sheet") ? "XLSX" : mime.includes("presentation") ? "PPTX" : "TXT";
 
 /** Files attached to an entity. Rows come through RLS, so only people allowed to see the entity get anything. */
