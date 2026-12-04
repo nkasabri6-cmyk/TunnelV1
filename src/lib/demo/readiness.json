@@ -31,10 +31,10 @@
   "counts": {
    "done": 3,
    "built": 1,
-   "partial": 7,
+   "partial": 8,
    "db": 0,
    "external": 0,
-   "missing": 2
+   "missing": 1
   },
   "total": 13
  },

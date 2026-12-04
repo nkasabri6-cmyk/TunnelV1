@@ -1,0 +1,12 @@
+{
+  "appId": "il.co.tunnel.app",
+  "appName": "TUNNEL",
+  "webDir": "www",
+  "server": {
+    "url": "https://tunnel-v1.vercel.app/he",
+    "cleartext": false,
+    "allowNavigation": ["tunnel-v1.vercel.app", "*.supabase.co"]
+  },
+  "android": { "backgroundColor": "#FFFFFF" },
+  "ios": { "backgroundColor": "#FFFFFF", "contentInset": "never" }
+}

@@ -39,6 +39,7 @@
     "node_modules",
     ".local-stack",
     "e2e",
-    "scripts"
+    "scripts",
+    "apps"
   ]
 }

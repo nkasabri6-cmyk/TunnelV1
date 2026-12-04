@@ -1,0 +1,19 @@
+{
+  "name": "tunnel-mobile",
+  "private": true,
+  "version": "0.1.0",
+  "description": "TUNNEL for iOS and Android — a native shell around the TUNNEL web app (Capacitor).",
+  "scripts": {
+    "sync": "cap sync",
+    "open:android": "cap open android",
+    "open:ios": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.0",
+    "@capacitor/core": "^7.4.0",
+    "@capacitor/ios": "^7.4.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.0"
+  }
+}

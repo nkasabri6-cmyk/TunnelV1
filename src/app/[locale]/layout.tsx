@@ -7,6 +7,7 @@ import { SITE_URL } from "@/lib/supabase/env";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { DemoDock } from "@/components/demo/demo-dock";
 import { getBrand } from "@/lib/brand";
+import { RegisterSW } from "@/components/pwa/register-sw";
 import "@fontsource-variable/rubik/wght.css";
 import "@fontsource/titan-one/latin-400.css";
 import "@fontsource-variable/oswald/wght.css";
@@ -47,6 +48,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   return (
     <html lang={locale} dir={dirFor(locale as Locale)} data-brand={brand.version}>
       <body className="min-h-dvh">
+        <RegisterSW />
         <NextIntlClientProvider>
           <DemoBanner />
           {children}
