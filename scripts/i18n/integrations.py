@@ -57,7 +57,7 @@ I = {
  "aiSteps1": ("צרו מפתח גישה כאן (בחרו \"קריאה בלבד\" או \"קריאה ופעולות\").", "أنشئوا مفتاح وصول هنا.", "Create an access key here (\"read only\" or \"read and act\")."),
  "aiSteps2": ("ב-Claude: הגדרות ← Connectors ← הוספת connector מותאם, והדביקו את הכתובת עם המפתח. ב-ChatGPT: הגדרות ← Connectors (מצב מפתחים) ← יצירה.", "في Claude: الإعدادات ← Connectors ← إضافة. في ChatGPT: الإعدادات ← Connectors.", "In Claude: Settings → Connectors → add a custom connector and paste the address with the key. In ChatGPT: Settings → Connectors (developer mode) → Create."),
  "aiSteps3": ("שאלו משהו כמו \"מה מחכה לי היום ב-TUNNEL?\". אחרי הקריאה הראשונה החיבור יסומן כמחובר.", "اسألوا: \"ما الذي ينتظرني اليوم في TUNNEL؟\".", "Ask something like \"what's waiting for me in TUNNEL today?\". After the first call the connection shows as connected."),
- "aiSteps4": ("בקשות רגישות (שינוי סטטוס הזמנה) מופיעות כאן לאישור — שום דבר לא משתנה בלי אדם.", "الطلبات الحساسة تظهر هنا للموافقة.", "Sensitive requests (order status changes) appear here for approval — nothing changes without a person."),
+ "aiSteps4": ("פעולות רגישות — שינוי סטטוס הזמנה, שליחת הצעת מחיר, בקשת הצעות ועדכון מוצר — מופיעות כאן לאישור. שום דבר כזה לא קורה בלי אדם.", "الطلبات الحساسة تظهر هنا للموافقة.", "Sensitive actions — order status changes, sending a quote, requesting quotes, updating a product — appear here for approval. None of them happens without a person."),
  "keys": ("מפתחות גישה", "مفاتيح الوصول", "Access keys"),
  "newKey": ("מפתח חדש", "مفتاح جديد", "New key"),
  "keyName": ("שם", "الاسم", "Name"),

@@ -788,22 +788,22 @@
 | 25.2 | מרכז חיבור חשבונות חיצוניים ל-Claude ו-ChatGPT (L855) | 🟢 | עמוד חיבור ל-Claude ול-ChatGPT: מה זה עושה, ערך, דרישות, שלבים, מפתחות, אישורים, יומן קריאות | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
 | 25.3 | מפתח API של המשתמש, על חשבונו (L857) | 🟢 | המשתמש משתמש במנוי ה-AI שלו; TUNNEL נותנת מפתח גישה שנשמר רק כ-hash (SHA-256), מוצג פעם אחת | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
 | 25.4 | API ושרת MCP מאובטחים לפעולות אמיתיות (L859) | 🟢 | שרת MCP (Streamable HTTP, JSON-RPC) ב-`/api/mcp`; כל קריאה עוברת דרך `mcp_call` ב-DB: בדיקת מפתח, הרשאות היוצר, הגבלת קצב, יומן | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
-| 25.5 | חיפוש מוצרים וספקים (L863) | 🟡 | — | כלי חיפוש מוצרים וספקים | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
-| 25.6 | יצירת בריפים (L864) | ⬜ | — | כלי MCP על אותן פונקציות מאובטחות | — | — | — |
-| 25.7 | יצירת הצעות מחיר (L865) | 🟡 | קריאת בקשות הצעת מחיר (`list_quote_requests`) | שליחת הצעה דרך הכלי (עם אישור) | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
-| 25.8 | פתיחת פרויקטים (L866) | ⬜ | — | כלי MCP על אותן פונקציות מאובטחות | — | — | — |
+| 25.5 | חיפוש מוצרים וספקים (L863) | 🟢 | `search_marketplace` — מוצרים ועסקים חיים, לפי טקסט וקטגוריה | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.6 | יצירת בריפים (L864) | 🟢 | `brief_questions` + `request_quote` (עם בריף מלא; נשלח רק אחרי אישור אדם) | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.7 | יצירת הצעות מחיר (L865) | 🟢 | `send_quote` לבקשה שהתקבלה — נשלח רק אחרי אישור אדם, בהרשאות המאשר | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.8 | פתיחת פרויקטים (L866) | 🟢 | `create_project` עם לקוח, תקציב ומשימות | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
 | 25.9 | יצירת משימות לעובדים (L867) | 🟢 | כלי `create_task` (מפתח 'פעולות' + הרשאת ניהול פרויקטים) | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
-| 25.10 | הכנת תוכניות שיווק (L868) | ⬜ | — | כלי MCP על אותן פונקציות מאובטחות | — | — | — |
-| 25.11 | יצירת טיוטות תוכן (L869) | ⬜ | — | כלי MCP על אותן פונקציות מאובטחות | — | — | — |
-| 25.12 | תזמון פוסטים (L870) | ⬜ | — | כלי MCP על אותן פונקציות מאובטחות | — | — | — |
-| 25.13 | ניתוח נתונים (L871) | ⬜ | — | כלי MCP על אותן פונקציות מאובטחות | — | — | — |
-| 25.14 | ניהול לקוחות (L872) | ⬜ | — | כלי MCP על אותן פונקציות מאובטחות | — | — | — |
+| 25.10 | הכנת תוכניות שיווק (L868) | 🟢 | תוכנית שיווק נשמרת כפרויקט עם משימות (`create_project`) | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.11 | יצירת טיוטות תוכן (L869) | 🟢 | `draft_social_post` — טיוטה בלבד בלוח הסושיאל; פרסום רק ע״י אדם | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.12 | תזמון פוסטים (L870) | 🟢 | תאריך ושעה לטיוטה; אישור ופרסום ע״י אדם | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.13 | ניתוח נתונים (L871) | 🟢 | `sales_report` — הכנסות/הוצאות לפי חודש, רווחיות לפי פרויקט, מכירות 30 יום | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.14 | ניהול לקוחות (L872) | 🟢 | `list_clients`, `create_client` | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
 | 25.15 | בדיקת הזמנות (L873) | 🟢 | כלים `list_orders`, `get_order`, `workspace_summary` | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
-| 25.16 | ניהול מוצרים (L874) | ⬜ | — | כלי MCP על אותן פונקציות מאובטחות | — | — | — |
-| 25.17 | קריאת דוחות (L875) | 🟡 | תמונת מצב (`workspace_summary`) | דוחות כספיים דרך הכלי | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 25.16 | ניהול מוצרים (L874) | 🟢 | `list_products`, `update_product` (באישור) | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.17 | קריאת דוחות (L875) | 🟢 | `workspace_summary`, `sales_report` | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
 | 25.18 | ניהול פעולות עסקיות לפי הרשאות (L876) | 🟢 | כל כלי רץ בהרשאות מי שיצר את המפתח; מפתח 'קריאה בלבד' או 'פעולות' | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
 | 25.19 | לא רק קריאה; אישור לפעולות רגישות (L878) | 🟢 | שינוי סטטוס הזמנה מבוקש ע״י ה-AI ומבוצע רק אחרי אישור אדם ב-TUNNEL, בהרשאות המאשר | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
-| 25.20 | הפרדה בין MCP/OAuth לבין מפתח API (L880) | ⬜ | — | — | — | — | — |
+| 25.20 | הפרדה בין MCP/OAuth לבין מפתח API (L880) | 🟢 | MCP עם מפתח לכל חיבור ובהרשאות היוצר; מפתח API זהה משמש גם לכל לקוח MCP אחר; ניתוק = ביטול מפתח | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
 | 25.21 | לא להניח שמנוי כולל API (L880) | 🟢 | הסבר במסך ובעמוד השיווק: נדרש מנוי Claude/ChatGPT של המשתמש; TUNNEL לא מריצה AI בתשלום | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
 | 25.22 | מסכי חיבור, דרישות, בדיקה, סטטוס, ניתוק, הרשאות (L882) | 🟢 | מסכי חיבור: דרישות, שלבים, יצירת מפתח, סטטוס אמיתי, ביטול, הרשאות, אישורים ויומן | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
 | 25.23 | המערכת עובדת מלא בלי חיבור (L884) | ✅ | — | — | — | — | — |
@@ -1261,12 +1261,12 @@
 | מזהה | הדרישה | סטטוס | מה נבנה | מה חסר / להשלמה | נבדק | חיצוני | אסמכתא / חפיפה |
 |---|---|---|---|---|---|---|---|
 | X23.1 | אין AI פנימי/API בתשלום/קרדיטים (X517–X521) | ✅ | — | — | ביקורת קוד | — | ↔ 25.1 |
-| X23.2 | התחברות דרך חשבון Claude/ChatGPT של המשתמש (X523) | ⬜ | — | — | — | 🔌 | ↔ 25.2 |
-| X23.3 | MCP ו-API מאובטחים לפעולות אמיתיות (X525) | ⬜ | — | — | — | — | ↔ 25.4 |
-| X23.4 | פעולות: לקוחות, משימות, פרויקטים, הצעות, מוצרים, ניתוח מכירות ורווחיות, קטלוג, דוחות, תוכן, תזמון, חיפוש שלטים, קמפיינים, השוואת שטחים, תפוסה, משימות התקנה (X529–X544) | ⬜ | — | — | — | — | ↔ 25.5–25.18 |
-| X23.5 | אישור לפעולות רגישות (X546) | ⬜ | — | — | — | — | ↔ 25.19 |
-| X23.6 | הרשאות, הפרדה בין חברות, יומן פעילות (X548) | ⬜ | — | — | — | — | — |
-| X23.7 | לא להציג חיבור כפעיל לפני בדיקה (X550) | ⬜ | — | — | — | — | ↔ 26.16 |
+| X23.2 | התחברות דרך חשבון Claude/ChatGPT של המשתמש (X523) | 🟡 | חיבור דרך connector מותאם ב-Claude/ChatGPT עם כתובת ומפתח | OAuth (התחברות בלחיצה בלי להדביק מפתח) | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | 🔌 | ↔ 25.2 |
+| X23.3 | MCP ו-API מאובטחים לפעולות אמיתיות (X525) | 🟢 | MCP מאובטח: מפתחות hash, הגבלת קצב, הרשאות, יומן | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | ↔ 25.4 |
+| X23.4 | פעולות: לקוחות, משימות, פרויקטים, הצעות, מוצרים, ניתוח מכירות ורווחיות, קטלוג, דוחות, תוכן, תזמון, חיפוש שלטים, קמפיינים, השוואת שטחים, תפוסה, משימות התקנה (X529–X544) | 🟢 | לקוחות, משימות, פרויקטים, הצעות, בקשות הצעה, מוצרים, דוח מכירות ורווחיות, חיפוש, תוכן ותזמון (טיוטות) | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | ↔ 25.5–25.18 |
+| X23.5 | אישור לפעולות רגישות (X546) | 🟢 | שינוי סטטוס, הצעת מחיר, בקשת הצעות ועדכון מוצר — רק באישור אדם | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | ↔ 25.19 |
+| X23.6 | הרשאות, הפרדה בין חברות, יומן פעילות (X548) | 🟢 | כל מפתח שייך לסביבת עבודה אחת; הרשאות היוצר; יומן קריאות ויומן ביקורת | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| X23.7 | לא להציג חיבור כפעיל לפני בדיקה (X550) | 🟢 | 'מחובר' רק אחרי קריאה אמיתית מוצלחת | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | ↔ 26.16 |
 
 ## X24. Super Admin (X552–X587)
 
@@ -1734,6 +1734,7 @@
 
 | תאריך | שינוי |
 |---|---|
+| 2026-12-04 | Claude/ChatGPT — פעולות עסקיות אמיתיות (M40, דמו בלבד): 13 כלים חדשים (חיפוש, בריפים, לקוחות, פרויקטים ותוכניות, מוצרים, דוח מכירות, לוח סושיאל, טיוטות פוסטים); הצעות מחיר, בקשות הצעה ועדכון מוצר רק באישור אדם |
 | 2026-12-04 | רשת קריאייטיבית (M39, דמו בלבד): פיד עבודות, דף עבודה, הערכות, מעקב, אוספים, תגובות, קרדיטים באישור, 'להזמין שירות דומה' |
 | 2026-12-04 | מרכז שיווק וסושיאל (M38, דמו בלבד): לוח, עורך עם טקסט ותצוגה לכל רשת, אישור לקוח בקישור פרטי, יומן פרסום ידני, תוצאות ידניות מסומנות, דוחות; חשבונות לא מוצגים כמחוברים בלי API |
 | 2026-12-04 | מרכז חיבורים + Claude/ChatGPT דרך MCP (M36, דמו בלבד): מפתחות hash, כלים אמיתיים בהרשאות, פעולות רגישות באישור אדם, יומן; עמוד שיווק `/ai`. גופני מותג: Rubik + Titan One + Oswald (v2), ו-16 גופנים לעיצוב חנות (M37), הכול מאוחסן בשרת |

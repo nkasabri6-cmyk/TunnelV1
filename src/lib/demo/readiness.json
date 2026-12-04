@@ -316,11 +316,11 @@
   "title": "Claude & ChatGPT — ללא עלויות AI",
   "counts": {
    "done": 3,
-   "built": 9,
-   "partial": 3,
+   "built": 21,
+   "partial": 0,
    "db": 0,
    "external": 0,
-   "missing": 9
+   "missing": 0
   },
   "total": 24
  },
@@ -602,11 +602,11 @@
   "title": "Claude & ChatGPT — חיבור חיצוני בלבד",
   "counts": {
    "done": 1,
-   "built": 0,
-   "partial": 0,
+   "built": 5,
+   "partial": 1,
    "db": 0,
    "external": 0,
-   "missing": 6
+   "missing": 0
   },
   "total": 7
  },

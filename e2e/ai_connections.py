@@ -84,6 +84,16 @@ with sync_playwright() as p:
     pg.goto(f"{BASE}/he/app/orly-print-demo/tasks?view=team", wait_until="networkidle")
     seen(pg.get_by_text("לשלוח הדמיה ללקוח " + num), "AI task visible in Business OS")
 
+    # ---------------- more real actions (M40)
+    sm = rpc(secret, "tools/call", {"name": "search_marketplace", "arguments": {"q": "כרטיסי"}}).json()["result"]
+    ok(not sm.get("isError") and len(sm["structuredContent"]["items"]) >= 1, "marketplace search")
+    pr = rpc(secret, "tools/call", {"name": "create_project", "arguments": {"title": "תוכנית שיווק לרבעון", "tasks": [{"title": "קמפיין פליירים"}, {"title": "פוסטים לחגים"}]}}).json()["result"]
+    ok(pr["structuredContent"]["tasks"] == 2, "project with plan tasks")
+    up = rpc(secret, "tools/call", {"name": "update_product", "arguments": {"product_id": "00000000-0000-0000-0000-000000000000", "status": "draft"}}).json()["result"]
+    ok(up.get("isError"), "unknown product refused")
+    pg.goto(f"{BASE}/he/app/orly-print-demo/projects", wait_until="networkidle")
+    seen(pg.get_by_text("תוכנית שיווק לרבעון"), "AI project visible in Business OS")
+
     # ---------------- revoke ends access
     pg.goto(S + "/claude", wait_until="networkidle")
     pg.get_by_test_id("keys").get_by_role("button", name="ביטול").first.click()

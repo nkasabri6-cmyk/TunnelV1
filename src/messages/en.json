@@ -3094,7 +3094,7 @@
     "aiSteps1": "Create an access key here (\"read only\" or \"read and act\").",
     "aiSteps2": "In Claude: Settings → Connectors → add a custom connector and paste the address with the key. In ChatGPT: Settings → Connectors (developer mode) → Create.",
     "aiSteps3": "Ask something like \"what's waiting for me in TUNNEL today?\". After the first call the connection shows as connected.",
-    "aiSteps4": "Sensitive requests (order status changes) appear here for approval — nothing changes without a person.",
+    "aiSteps4": "Sensitive actions — order status changes, sending a quote, requesting quotes, updating a product — appear here for approval. None of them happens without a person.",
     "keys": "Access keys",
     "newKey": "New key",
     "keyName": "Name",
