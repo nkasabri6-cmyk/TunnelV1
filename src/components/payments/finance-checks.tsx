@@ -20,7 +20,7 @@ export async function FinanceChecks({ vendor }: { vendor: string | null }) {
   const issues = (rec ?? []) as Issue[];
   const m = (a: number) => <span dir="ltr">{shekel(Number(a), locale)}</span>;
   return (
-    <div className="mt-8 grid gap-6">
+    <div className="mt-8 grid min-w-0 gap-6 [&>*]:min-w-0">
       <section className="rounded-[var(--radius-panel)] bg-sheet p-5 ring-1 ring-line" data-testid="reconcile">
         <h2 className="text-lg font-bold">{t("reconcile")}</h2>
         {issues.length === 0 ? <p className="mt-2 font-semibold text-ok">{t("reconcileOk")}</p> : (
@@ -37,7 +37,7 @@ export async function FinanceChecks({ vendor }: { vendor: string | null }) {
           </>
         )}
       </section>
-      <section className="rounded-[var(--radius-panel)] bg-sheet p-5 ring-1 ring-line" data-testid="pay-report">
+      <section className="min-w-0 rounded-[var(--radius-panel)] bg-sheet p-5 ring-1 ring-line" data-testid="pay-report">
         <h2 className="text-lg font-bold">{t("report")}</h2>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">

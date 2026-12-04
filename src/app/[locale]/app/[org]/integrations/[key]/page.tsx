@@ -67,7 +67,7 @@ export default async function IntegrationPage({ params }: { params: Promise<{ lo
         <section className="rounded-[var(--radius-panel)] bg-sheet p-5 ring-1 ring-line" data-testid="keys">
           <h2 className="text-lg font-bold">{t("keys")}</h2>
           <p className="mt-1 text-sm text-ink-soft">{t("privacyNote")}</p>
-          <dl className="mt-3 grid gap-1 text-sm"><dt className="font-semibold">{t("endpoint")}</dt><dd><code dir="ltr" className="select-all rounded bg-mist px-2 py-1">{endpoint}</code> <span className="text-ink-soft">{t("endpointHeader")}</span></dd></dl>
+          <dl className="mt-3 grid gap-1 text-sm"><dt className="font-semibold">{t("endpoint")}</dt><dd><code dir="ltr" className="select-all break-all rounded bg-mist px-2 py-1">{endpoint}</code> <span className="text-ink-soft">{t("endpointHeader")}</span></dd></dl>
           {ks.length === 0 ? <p className="mt-3 text-ink-soft">{t("noKeys")}</p> : (
             <ul className="mt-3 divide-y divide-line">
               {ks.map((k) => (
@@ -85,10 +85,10 @@ export default async function IntegrationPage({ params }: { params: Promise<{ lo
           <h3 className="mt-5 font-bold">{t("newKey")}</h3>
           <IntForm action={createKey} submit={t("create")} className="mt-2 grid gap-3" testId="new-key" endpoint={endpoint}>
             <input type="hidden" name="org" value={ws.id} /><input type="hidden" name="client" value={client} />
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-3 [&>*]:min-w-0">
               <TextField name="name" label={t("keyName")} required minLength={2} maxLength={60} defaultValue={t(`n_${key}`)} />
               <label className="grid gap-1.5 font-semibold">{t("keyScope")}
-                <select name="scope" className="h-11 rounded-[var(--radius-field)] border border-line bg-sheet px-3 font-normal"><option value="read">{t("sc_read")}</option><option value="act">{t("sc_act")}</option></select></label>
+                <select name="scope" className="h-11 w-full min-w-0 rounded-[var(--radius-field)] border border-line bg-sheet px-3 font-normal"><option value="read">{t("sc_read")}</option><option value="act">{t("sc_act")}</option></select></label>
               <TextField name="days" type="number" min={1} max={365} defaultValue="90" label={t("keyDays")} required />
             </div>
           </IntForm>
@@ -104,10 +104,10 @@ export default async function IntegrationPage({ params }: { params: Promise<{ lo
   }
 
   return (
-    <div className="mx-auto grid max-w-4xl gap-6">
+    <div className="mx-auto grid min-w-0 max-w-4xl gap-6 [&>*]:min-w-0">
       <div>
         <Link href={`/app/${ws.slug}/integrations`} className="text-sm font-semibold text-tunnel underline">{t("title")}</Link>
-        <div className="mt-2 flex flex-wrap items-center gap-3"><h1 className="display text-5xl text-tunnel">{t(`n_${key}`)}</h1>
+        <div className="mt-2 flex flex-wrap items-center gap-3"><h1 className="display break-words text-[clamp(2.2rem,8vw,3rem)] text-tunnel">{t(`n_${key}`)}</h1>
           <span className={`rounded-full px-3 py-1 text-sm font-semibold ${pill[st.status]}`} data-testid="int-status" data-status={st.status}>{item.availability === "platform" && st.status === "unavailable" ? t("av_platform") : t(`st_${st.status}`)}</span></div>
       </div>
       <section className="grid gap-4 rounded-[var(--radius-panel)] bg-sheet p-5 ring-1 ring-line sm:grid-cols-2">

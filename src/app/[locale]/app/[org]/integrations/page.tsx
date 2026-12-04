@@ -29,8 +29,8 @@ export default async function Integrations({ params }: { params: Promise<{ local
             {INTEGRATIONS.filter((i) => i.group === g).map((i) => (
               <li key={i.key}>
                 <Link href={`/app/${ws.slug}/integrations/${i.key}`} className="grid h-full gap-2 rounded-[var(--radius-panel)] bg-sheet p-5 ring-1 ring-line hover:ring-ink" data-integration={i.key}>
-                  <span className="flex items-start justify-between gap-2"><b className="text-lg">{t(`n_${i.key}`)}</b>
-                    <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${pill[st[i.key].status]}`} data-status={st[i.key].status}>
+                  <span className="flex flex-wrap items-start justify-between gap-2"><b className="text-lg">{t(`n_${i.key}`)}</b>
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${pill[st[i.key].status]}`} data-status={st[i.key].status}>
                       {i.availability === "platform" && st[i.key].status === "unavailable" ? t("av_platform") : t(`st_${st[i.key].status}`)}</span></span>
                   <span className="text-sm text-ink-soft">{t(`w_${i.key}`)}</span>
                 </Link>

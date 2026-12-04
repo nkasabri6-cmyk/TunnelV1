@@ -30,7 +30,7 @@ export default async function Settlements({ params }: { params: Promise<{ locale
   const money = (a: number) => <span dir="ltr">{shekel(a, locale)}</span>;
   const tiles: [string, number][] = [["available", sum(["available"])], ["pendingTotal", sum(["pending", "in_payout"])], ["paidTotal", sum(["paid"])], ...(due ? [["commissionDue", due] as [string, number]] : [])];
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto min-w-0 max-w-6xl">
       <Link href={`/app/${ws.slug}/finance`} className="text-sm font-semibold text-tunnel hover:underline">{(await getTranslations("modules"))("finance")}</Link>
       <h1 className="mt-3 display text-4xl text-tunnel">{t("ledgerTitle")}</h1>
       <p className="mt-2 max-w-[70ch] text-ink-soft">{t("ledgerSub")}</p>
