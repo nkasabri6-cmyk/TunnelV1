@@ -7,7 +7,7 @@ export function ShareButton({ title }: { title: string }) {
   const t = useTranslations("app");
   const [copied, setCopied] = useState(false);
   return (
-    <button type="button" className="inline-flex h-9 items-center gap-1.5 rounded-full bg-paper px-3.5 text-sm font-semibold ring-1 ring-line hover:ring-ink"
+    <button type="button" data-share className="inline-flex h-9 items-center gap-1.5 rounded-full bg-paper px-3.5 text-sm font-semibold ring-1 ring-line hover:ring-ink"
       onClick={async () => {
         const url = location.href.split("#")[0];
         try {

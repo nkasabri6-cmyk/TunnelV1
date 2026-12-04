@@ -144,3 +144,10 @@ export const hasPackages = cache(async () => {
   const { error } = await supabase.from("offerings").select("package_terms").limit(1);
   return !error;
 });
+
+/** M48 trust and safety: reports, moderation queue, conversation blocking. Signed-in people only. */
+export const hasTrust = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("conversation_blocks").select("org_id").limit(1);
+  return !error;
+});

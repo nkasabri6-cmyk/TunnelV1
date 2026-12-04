@@ -141,6 +141,9 @@ begin
   if to_regclass('public.jobs') is not null then
     execute 'delete from public.time_entries where job_id is not null; delete from public.job_resources; delete from public.job_crew; delete from public.jobs; delete from public.resources; delete from public.media_kits';
   end if;
+  if to_regclass('public.content_reports') is not null then
+    execute 'delete from public.content_reports';
+  end if;
   if to_regclass('public.org_follows') is not null then
     execute 'delete from public.work_comments; delete from public.work_likes; delete from public.work_saves; delete from public.work_collections; delete from public.work_credits; delete from public.org_follows';
   end if;

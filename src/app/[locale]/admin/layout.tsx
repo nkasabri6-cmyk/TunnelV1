@@ -6,7 +6,7 @@ import { LocaleSwitcher } from "@/components/site/locale-switcher";
 import { SideNav } from "@/components/workspace/side-nav";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { requireStaff } from "@/lib/session";
-import { hasAiConnections, hasApplications, hasEmailCenter, hasOutdoor, hasDisputes, hasPayments, hasStoreComplete, hasSuperAdmin } from "@/lib/data/features";
+import { hasAiConnections, hasApplications, hasEmailCenter, hasOutdoor, hasDisputes, hasPayments, hasStoreComplete, hasSuperAdmin, hasTrust } from "@/lib/data/features";
 
 export const metadata = { robots: { index: false } };
 
@@ -30,6 +30,7 @@ export default async function AdminLayout({ children, params }: { children: Reac
     ...((await hasStoreComplete()) ? [{ href: "/stores", label: (await getTranslations("storeAdmin"))("storesTitle"), icon: "store" }] : []),
     { href: "/support", label: ts("allTickets"), icon: "support" },
     { href: "/reviews", label: ts("moderation"), icon: "reviews" },
+    ...(["super_admin", "admin", "support", "moderator"].includes(profile.platform_role) && (await hasTrust()) ? [{ href: "/reports", label: (await getTranslations("trust"))("adminNav"), icon: "support" }] : []),
     ...(["super_admin", "admin", "finance"].includes(profile.platform_role) ? [{ href: "/revenue", label: tr("nav"), icon: "revenue" }] : []),
     ...((await hasOutdoor()) ? [{ href: "/outdoor", label: tor("nav"), icon: "outdoor" }] : []),
     ...(["super_admin", "admin", "finance"].includes(profile.platform_role) && (await hasPayments()) ? [{ href: "/payouts", label: (await getTranslations("pay"))("payouts"), icon: "revenue" }] : []),

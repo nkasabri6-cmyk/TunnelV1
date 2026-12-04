@@ -6,9 +6,11 @@ import type { Locale } from "@/i18n/routing";
 import { SiteHeader } from "@/components/site/header";
 import { buttonClass } from "@/components/ui/button";
 import { FollowButton, LikeButton, NetForm } from "@/components/network/buttons";
+import { ShareButton } from "@/components/store/share-button";
+import { ReportButton } from "@/components/trust/report-button";
 import { addComment, hideComment, saveWork } from "@/lib/actions/network";
 import { getCategoryTree } from "@/lib/data/catalog";
-import { hasCreativeNetwork } from "@/lib/data/features";
+import { hasCreativeNetwork, hasTrust } from "@/lib/data/features";
 import { localName } from "@/lib/domain/localized";
 import { videoEmbed } from "@/lib/domain/video";
 import { mediaUrl } from "@/lib/media";
@@ -50,6 +52,7 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: L
   const org = meta.org;
   const c = (counts ?? { followers: 0, works: 0, following: false }) as { followers: number; works: number; following: boolean };
   const owner = meta.owner;
+  const trust = !!user && (await hasTrust());
   const category = tree.flatMap((x) => [x, ...x.children]).find((x) => x.id === w.category_id);
   const login = `/login?next=${encodeURIComponent(`/work/${id}`)}`;
   const hasOffer = ((offers ?? []) as unknown[]).length > 0;
@@ -68,6 +71,7 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: L
           <div className="flex flex-wrap items-center gap-2">
             <LikeButton item={w.id} liked={meta.liked} count={meta.likes} signedIn={!!user} loginHref={login} />
             {!owner && <FollowButton org={org.id} following={!!c.following} signedIn={!!user} loginHref={login} />}
+            <ShareButton title={w.title} />
           </div>
         </header>
 
@@ -91,6 +95,7 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: L
                   <li key={m.id} className={`rounded-[14px] p-3 ${m.hidden ? "bg-mist opacity-60" : "bg-cream"}`}>
                     <p className="text-sm"><b>{m.author}</b> · <span className="text-ink-soft">{format.dateTime(new Date(m.at), { dateStyle: "medium" })}</span></p>
                     <p className="mt-1 whitespace-pre-line" dir="auto">{m.body}</p>
+                    {trust && !owner && !m.hidden && <ReportButton kind="comment" target={m.id} />}
                     {owner && <NetForm action={hideComment} submit={m.hidden ? "↺" : t("hide")} variant="ghost" className="mt-1 flex"><input type="hidden" name="id" value={m.id} /><input type="hidden" name="hidden" value={String(!m.hidden)} /></NetForm>}
                   </li>
                 ))}
@@ -110,6 +115,7 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: L
               <Link href={orderHref} className={`${buttonClass("primary")} mt-4 w-full`} data-testid="order-similar">{t("orderSimilar")}</Link>
               <Link href={`/v/${org.slug}`} className="mt-2 block text-center text-sm font-semibold text-tunnel underline">{t("toStore", { name: org.name })}</Link>
             </div>
+            {trust && !owner && <div data-testid="report-work"><ReportButton kind="work" target={w.id} /></div>}
             {meta.credits.length > 0 && (
               <div className="rounded-[20px] p-5 ring-1 ring-line" data-testid="credits"><h2 className="font-bold">{t("credits")}</h2>
                 <ul className="mt-2 grid gap-1 text-sm">{meta.credits.map((x) => <li key={x.slug}><Link href={`/v/${x.slug}`} className="font-semibold hover:underline">{x.name}</Link> · {x.role}</li>)}</ul></div>

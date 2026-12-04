@@ -22,7 +22,8 @@ import { ViewCounter } from "@/components/store/manager";
 import { PackageRequest } from "@/components/store/package-request";
 import { PackageBuy } from "@/components/store/package-buy";
 import type { BriefField } from "@/components/orders/brief-form";
-import { hasCreativeNetwork, hasStoreComplete, hasStoreManager } from "@/lib/data/features";
+import { hasCreativeNetwork, hasStoreComplete, hasStoreManager, hasTrust } from "@/lib/data/features";
+import { ReportButton } from "@/components/trust/report-button";
 import { FollowButton } from "@/components/network/buttons";
 import { storeFont } from "@/lib/fonts";
 import { shekel } from "@/lib/domain/pricing";
@@ -65,6 +66,8 @@ export default async function VendorPage({ params }: P) {
   const score = ((rating ?? []) as { avg: number | null; count: number }[])[0];
   const reviews = (rv ?? []) as Review[];
   const allMine = user ? await getMyWorkspaces() : [];
+  const canReport = !!user && (await hasTrust());
+  const trust = canReport && !allMine.some((w) => w.id === v.id);
   const mine = allMine.filter((w) => w.id !== v.id).map((w) => ({ id: w.id, name: w.name }));
   const network = (await hasCreativeNetwork()) ? ((await supabase.rpc("org_social_counts", { p_org: v.id })).data as { followers: number; works: number; appreciations: number; following: boolean } | null) : null;
   const tn = await getTranslations("network");
@@ -151,6 +154,7 @@ export default async function VendorPage({ params }: P) {
               {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-full px-3.5 text-sm font-semibold text-paper" style={{ background: "#1f8f4e" }}>{t("pubWhatsapp")}</a>}
               <ShareButton title={v.name} />
               {network && !allMine.some((w) => w.id === v.id) && <FollowButton org={v.id} following={network.following} signedIn={!!user} loginHref={`/login?next=${encodeURIComponent(`/v/${v.slug}`)}`} />}
+              {trust && <div className="self-center" data-testid="report-business"><ReportButton kind="business" target={v.id} /></div>}
               {network && <span className="self-center text-sm text-ink-soft" data-testid="store-followers">{tn("followers", { n: network.followers })} · {tn("likes", { n: network.appreciations })}</span>}
             </div>
           </div>
@@ -265,6 +269,7 @@ export default async function VendorPage({ params }: P) {
                     </div>
                     {r.body && <p className="mt-2 whitespace-pre-line">{r.body}</p>}
                     {r.vendor_reply && <p className="mt-3 border-s-[3px] border-wine ps-3 text-[0.95rem]"><span className="font-semibold">{ts("vendorReply")}:</span> {r.vendor_reply}</p>}
+                    {canReport && <div className="mt-2"><ReportButton kind="review" target={r.id} /></div>}
                   </li>
                 ))}
               </ul>

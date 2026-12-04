@@ -18,10 +18,10 @@
   "counts": {
    "done": 2,
    "built": 1,
-   "partial": 8,
+   "partial": 9,
    "db": 1,
    "external": 0,
-   "missing": 3
+   "missing": 2
   },
   "total": 15
  },
@@ -29,12 +29,12 @@
   "id": "3",
   "title": "מבנה הפלטפורמה",
   "counts": {
-   "done": 3,
+   "done": 4,
    "built": 1,
    "partial": 8,
    "db": 0,
    "external": 0,
-   "missing": 1
+   "missing": 0
   },
   "total": 13
  },
@@ -81,12 +81,12 @@
   "id": "7",
   "title": "מנוע מסחר ומכירת מוצרים",
   "counts": {
-   "done": 4,
+   "done": 5,
    "built": 8,
    "partial": 6,
    "db": 0,
    "external": 0,
-   "missing": 1
+   "missing": 0
   },
   "total": 19
  },
@@ -120,12 +120,12 @@
   "id": "10",
   "title": "מנוע הזמנות והצעות מחיר",
   "counts": {
-   "done": 1,
-   "built": 6,
-   "partial": 3,
+   "done": 6,
+   "built": 8,
+   "partial": 2,
    "db": 0,
    "external": 0,
-   "missing": 7
+   "missing": 1
   },
   "total": 17
  },
@@ -133,12 +133,12 @@
   "id": "11",
   "title": "TUNNEL Social",
   "counts": {
-   "done": 2,
-   "built": 4,
-   "partial": 3,
+   "done": 5,
+   "built": 5,
+   "partial": 5,
    "db": 3,
    "external": 0,
-   "missing": 7
+   "missing": 1
   },
   "total": 19
  },
@@ -146,12 +146,12 @@
   "id": "12",
   "title": "TUNNEL Business OS",
   "counts": {
-   "done": 11,
-   "built": 2,
-   "partial": 8,
+   "done": 13,
+   "built": 4,
+   "partial": 11,
    "db": 2,
    "external": 0,
-   "missing": 8
+   "missing": 1
   },
   "total": 31
  },
@@ -161,10 +161,10 @@
   "counts": {
    "done": 0,
    "built": 0,
-   "partial": 9,
+   "partial": 11,
    "db": 0,
    "external": 0,
-   "missing": 2
+   "missing": 0
   },
   "total": 11
  },
@@ -199,11 +199,11 @@
   "title": "Marketing Center",
   "counts": {
    "done": 1,
-   "built": 2,
-   "partial": 2,
+   "built": 3,
+   "partial": 5,
    "db": 0,
    "external": 0,
-   "missing": 16
+   "missing": 12
   },
   "total": 21
  },
@@ -213,10 +213,10 @@
   "counts": {
    "done": 0,
    "built": 0,
-   "partial": 0,
+   "partial": 2,
    "db": 0,
    "external": 0,
-   "missing": 4
+   "missing": 2
   },
   "total": 4
  },
@@ -224,12 +224,12 @@
   "id": "18",
   "title": "ניהול פרויקטים ושיתוף פעולה",
   "counts": {
-   "done": 5,
-   "built": 0,
-   "partial": 2,
+   "done": 8,
+   "built": 2,
+   "partial": 4,
    "db": 0,
    "external": 0,
-   "missing": 9
+   "missing": 2
   },
   "total": 16
  },
@@ -237,12 +237,12 @@
   "id": "19",
   "title": "צ׳אטים ותקשורת",
   "counts": {
-   "done": 4,
-   "built": 3,
+   "done": 5,
+   "built": 4,
    "partial": 2,
    "db": 0,
    "external": 0,
-   "missing": 6
+   "missing": 4
   },
   "total": 15
  },
@@ -264,11 +264,11 @@
   "title": "ביקורות ואמינות",
   "counts": {
    "done": 3,
-   "built": 0,
+   "built": 1,
    "partial": 2,
    "db": 1,
    "external": 0,
-   "missing": 2
+   "missing": 1
   },
   "total": 8
  },
@@ -278,10 +278,10 @@
   "counts": {
    "done": 8,
    "built": 10,
-   "partial": 4,
+   "partial": 5,
    "db": 0,
    "external": 0,
-   "missing": 3
+   "missing": 2
   },
   "total": 25
  },
@@ -291,10 +291,10 @@
   "counts": {
    "done": 11,
    "built": 1,
-   "partial": 2,
+   "partial": 3,
    "db": 0,
    "external": 0,
-   "missing": 2
+   "missing": 1
   },
   "total": 16
  },
@@ -302,12 +302,12 @@
   "id": "24",
   "title": "TUNNEL Super Admin",
   "counts": {
-   "done": 11,
-   "built": 5,
-   "partial": 3,
+   "done": 16,
+   "built": 6,
+   "partial": 5,
    "db": 1,
    "external": 0,
-   "missing": 18
+   "missing": 10
   },
   "total": 38
  },
@@ -341,12 +341,12 @@
   "id": "27",
   "title": "התראות ומיילים",
   "counts": {
-   "done": 0,
-   "built": 0,
+   "done": 2,
+   "built": 2,
    "partial": 1,
    "db": 0,
    "external": 0,
-   "missing": 5
+   "missing": 1
   },
   "total": 6
  },
@@ -368,11 +368,11 @@
   "title": "אבטחה ותשתיות",
   "counts": {
    "done": 7,
-   "built": 1,
+   "built": 3,
    "partial": 8,
    "db": 0,
    "external": 1,
-   "missing": 6
+   "missing": 4
   },
   "total": 23
  },
@@ -393,12 +393,12 @@
   "id": "31",
   "title": "בדיקות ואיכות",
   "counts": {
-   "done": 5,
+   "done": 8,
    "built": 2,
-   "partial": 6,
+   "partial": 7,
    "db": 0,
    "external": 0,
-   "missing": 7
+   "missing": 3
   },
   "total": 20
  },
@@ -460,10 +460,10 @@
   "counts": {
    "done": 13,
    "built": 0,
-   "partial": 5,
+   "partial": 6,
    "db": 0,
    "external": 0,
-   "missing": 4
+   "missing": 3
   },
   "total": 22
  },
@@ -471,12 +471,12 @@
   "id": "X4",
   "title": "חנויות ספקים",
   "counts": {
-   "done": 2,
+   "done": 3,
    "built": 5,
-   "partial": 3,
+   "partial": 4,
    "db": 3,
    "external": 0,
-   "missing": 7
+   "missing": 5
   },
   "total": 20
  },
@@ -486,10 +486,10 @@
   "counts": {
    "done": 8,
    "built": 1,
-   "partial": 11,
+   "partial": 12,
    "db": 0,
    "external": 0,
-   "missing": 2
+   "missing": 1
   },
   "total": 22
  },
@@ -536,12 +536,12 @@
   "id": "X9",
   "title": "Marketing Hub ללקוחות",
   "counts": {
-   "done": 1,
-   "built": 1,
-   "partial": 0,
+   "done": 2,
+   "built": 5,
+   "partial": 9,
    "db": 0,
    "external": 0,
-   "missing": 15
+   "missing": 1
   },
   "total": 17
  },
@@ -550,11 +550,11 @@
   "title": "Business OS — השלמה",
   "counts": {
    "done": 9,
-   "built": 1,
-   "partial": 9,
+   "built": 2,
+   "partial": 11,
    "db": 1,
    "external": 0,
-   "missing": 5
+   "missing": 2
   },
   "total": 25
  },
@@ -575,12 +575,12 @@
   "id": "X12",
   "title": "TUNNEL Outdoor — שלטי חוצות",
   "counts": {
-   "done": 22,
-   "built": 20,
-   "partial": 1,
+   "done": 24,
+   "built": 23,
+   "partial": 5,
    "db": 0,
    "external": 0,
-   "missing": 17
+   "missing": 8
   },
   "total": 60
  },
@@ -693,11 +693,11 @@
   "title": "אבטחה, הרשאות ופרטיות",
   "counts": {
    "done": 7,
-   "built": 1,
+   "built": 2,
    "partial": 6,
    "db": 0,
    "external": 0,
-   "missing": 4
+   "missing": 3
   },
   "total": 18
  },

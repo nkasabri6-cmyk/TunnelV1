@@ -61,7 +61,7 @@ export async function addComment(_: NetState, f: FormData): Promise<NetState> {
   if (!body.success) return { error: "short" };
   const supabase = await createClient();
   const { error } = await supabase.from("work_comments").insert({ item_id: item.data, user_id: u.id, body: body.data });
-  if (error) return { error: "failed" };
+  if (error) return { error: error.message.includes("too many") ? "tooMany" : error.message.includes("duplicate comment") ? "duplicate" : "failed" };
   refresh(); return { ok: "commented" };
 }
 

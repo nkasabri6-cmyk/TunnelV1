@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PackageBox } from "@/components/store/package-box";
+import { ReportButton } from "@/components/trust/report-button";
+import { hasTrust } from "@/lib/data/features";
 import type { PackageTerms } from "@/lib/domain/package-terms";
 import { Link } from "@/i18n/navigation";
 import { dealFor, publicDeals } from "@/lib/data/deals";
@@ -95,6 +97,7 @@ export default async function ProductPage({ params }: P) {
               </ul>
               {(() => { const pt = f.package_terms as PackageTerms | null | undefined; return pt?.items?.length ? <PackageBox terms={pt} /> : null; })()}
               {f.description && <div lang={f.content_locale} className="mt-6 max-w-[65ch] whitespace-pre-line leading-relaxed">{f.description}</div>}
+              {user && (await hasTrust()) && <div className="mt-3" data-testid="report-offering"><ReportButton kind="offering" target={f.id} /></div>}
               <ol className="mt-8 grid gap-3 sm:grid-cols-3">
                 {(["step1", "step2", "step3"] as const).map((k, i) => (
                   <li key={k} className="flex gap-3 border-t border-line pt-3">

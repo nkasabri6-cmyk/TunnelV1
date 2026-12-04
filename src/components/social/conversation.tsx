@@ -6,6 +6,10 @@ import { Inbox } from "@/components/social/inbox";
 import { LiveRefresh } from "@/components/social/live-refresh";
 import { MessageForm } from "@/components/social/forms";
 import { getUser } from "@/lib/session";
+import { hasTrust } from "@/lib/data/features";
+import { blockConversation } from "@/lib/actions/trust";
+import { ReportButton } from "@/components/trust/report-button";
+import { TrustForm } from "@/components/trust/trust-form";
 import { createClient } from "@/lib/supabase/server";
 
 type Msg = { id: string; sender_id: string; sender_org_id: string; body: string; created_at: string };
@@ -31,6 +35,11 @@ export async function ConversationView({ ws, id, locale, base, orderHref }: {
   const name = new Map(((names ?? []) as { id: string; name: string }[]).map((n) => [n.id, n.name]));
   const others = orgIds.filter((o) => o !== ws.id).map((o) => name.get(o) ?? "—").join(", ");
   const t = await getTranslations("social");
+  const tt = await getTranslations("trust");
+  const trust = await hasTrust();
+  const { data: blocks } = trust ? await supabase.from("conversation_blocks").select("org_id").eq("conversation_id", id) : { data: [] };
+  const iBlocked = (blocks ?? []).some((b) => b.org_id === ws.id);
+  const theyBlocked = (blocks ?? []).some((b) => b.org_id !== ws.id);
   const format = await getFormatter();
   const toOrder = conv.order_id ? (orderHref ? orderHref(conv.order_id) : `/app/${ws.slug}/orders/${conv.order_id}`) : null;
 
@@ -49,6 +58,15 @@ export async function ConversationView({ ws, id, locale, base, orderHref }: {
             {t(`kind_${conv.kind}`)} · {conv.kind === "order" ? <span dir="ltr">{conv.subject}</span> : conv.subject}
             {toOrder && <> · <Link href={toOrder} className="font-semibold text-tunnel hover:underline">{t("openOrder")}</Link></>}
           </p>
+          {trust && (
+            <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="conv-safety">
+              <TrustForm action={blockConversation} submit={iBlocked ? tt("unblock") : tt("block")} variant="ghost">
+                <input type="hidden" name="conv" value={id} /><input type="hidden" name="org" value={ws.id} /><input type="hidden" name="block" value={String(!iBlocked)} />
+              </TrustForm>
+              <ReportButton kind="conversation" target={id} />
+            </div>
+          )}
+          {iBlocked && <p className="mt-2 rounded-[12px] bg-mist px-3 py-2 text-sm" data-testid="blocked-by-me">{tt("youBlocked")}</p>}
         </header>
 
         <ol className="flex flex-1 flex-col gap-3 px-4 py-5 sm:px-5" aria-live="polite">
@@ -67,7 +85,7 @@ export async function ConversationView({ ws, id, locale, base, orderHref }: {
         </ol>
 
         <div className="sticky bottom-0 rounded-b-[var(--radius-panel)] border-t border-line bg-sheet px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5">
-          <MessageForm conv={id} org={ws.id} slug={ws.slug} />
+          {theyBlocked ? <p className="py-2 text-sm font-semibold text-ink-soft" data-testid="blocked-by-them">{tt("theyBlocked")}</p> : <MessageForm conv={id} org={ws.id} slug={ws.slug} />}
         </div>
       </section>
       <LiveRefresh table="messages" filter={`conversation_id=eq.${id}`} />
