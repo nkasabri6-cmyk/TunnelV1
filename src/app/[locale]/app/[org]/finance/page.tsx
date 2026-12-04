@@ -1,7 +1,8 @@
 import { israelToday } from "@/lib/domain/dates";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { hasPayments } from "@/lib/data/features";
+import { hasFinanceCenter, hasPayments } from "@/lib/data/features";
+import { FinanceNav } from "@/components/finance/nav";
 import type { Locale } from "@/i18n/routing";
 import { EntryForm } from "@/components/biz/forms";
 import { Notice, StatusPill } from "@/components/ui/notice";
@@ -12,7 +13,7 @@ import { requireWorkspace } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
 type Month = { month: string; income: number; expenses: number; profit: number };
-type Entry = { id: string; kind: "income" | "expense"; amount: number; vat: number; entry_date: string; category: string; description: string | null; source: string; contacts: { name: string } | null; projects: { title: string } | null };
+type Entry = { id: string; kind: "income" | "expense"; amount: number; vat: number; entry_date: string; category: string; description: string | null; source: string; is_media?: boolean; contacts: { name: string } | null; projects: { title: string } | null };
 type Prof = { project_id: string; title: string; status: string; budget: number | null; income: number; expenses: number; profit: number; minutes: number };
 
 const PERIODS = { "3": 3, "6": 6, "12": 12 } as const;
@@ -31,9 +32,10 @@ export default async function FinancePage({ params, searchParams }: { params: Pr
   const [y, mo] = to.split("-").map(Number);
   const from = new Date(Date.UTC(y, mo - 1 - months + 1, 1)).toISOString().slice(0, 10);
   const supabase = await createClient();
+  const center = await hasFinanceCenter();
   const [sum, entries, prof, contacts, projects] = await Promise.all([
     supabase.rpc("finance_summary", { p_org: ws.id, p_from: from, p_to: to }),
-    supabase.from("finance_entries").select("id,kind,amount,vat,entry_date,category,description,source,contacts(name),projects(title)")
+    supabase.from("finance_entries").select(`id,kind,amount,vat,entry_date,category,description,source,${center ? "is_media," : ""}contacts(name),projects(title)`)
       .eq("org_id", ws.id).gte("entry_date", from).order("entry_date", { ascending: false }).order("created_at", { ascending: false }).limit(300),
     supabase.rpc("project_profitability", { p_org: ws.id }),
     can("clients.view") ? getContactOptions(ws.id) : Promise.resolve([]),
@@ -52,7 +54,8 @@ export default async function FinancePage({ params, searchParams }: { params: Pr
   const margin = totalIn ? Math.round((profit / totalIn) * 100) : null;
   const max = Math.max(1, ...series.flatMap((r) => [r.income, r.expenses]));
   const rows = (entries.data ?? []) as unknown as Entry[];
-  const byCat = Object.entries(rows.filter((r) => r.kind === "expense").reduce<Record<string, number>>((a, r) => ({ ...a, [r.category]: (a[r.category] ?? 0) + r.amount }), {}))
+  const tf = center ? await getTranslations("fin") : null;
+  const byCat = Object.entries(rows.filter((r) => r.kind === "expense" && !r.is_media).reduce<Record<string, number>>((a, r) => ({ ...a, [r.category]: (a[r.category] ?? 0) + r.amount }), {}))
     .sort((a, b) => b[1] - a[1]);
   const profRows = ((prof.data ?? []) as Prof[]).filter((p) => p.income || p.expenses || p.minutes);
   const money = (a: number) => shekelFmt(a, locale);
@@ -68,13 +71,14 @@ export default async function FinancePage({ params, searchParams }: { params: Pr
         </nav>
       </div>
       <p className="mt-3 max-w-[70ch] text-ink-soft">{t("financeIntro")}</p>
+      {center && <FinanceNav slug={ws.slug} active="overview" />}
       {(await hasPayments()) && <Link href={`${base}/settlements`} className="mt-3 inline-block font-semibold text-tunnel underline">{(await getTranslations("pay"))("ledgerTitle")}</Link>}
 
-      <section className="mt-8 grid gap-6 rounded-[var(--radius-panel)] bg-tunnel p-6 text-paper lg:grid-cols-[18rem_1fr] lg:p-8">
+      <section className="mt-8 grid gap-6 rounded-[var(--radius-panel)] bg-tunnel p-6 text-paper lg:grid-cols-[18rem_1fr] lg:p-8 [&>*]:min-w-0">
         <div className="grid content-between gap-6">
           <div>
             <p className="text-paper/70">{t("netProfit")}</p>
-            <p className={`mt-1 text-5xl font-extrabold tabular-nums ${profit < 0 ? "text-[#ffb4ab]" : ""}`}>{money(profit)}</p>
+            <p className={`mt-1 text-4xl font-extrabold tabular-nums sm:text-5xl ${profit < 0 ? "text-[#ffb4ab]" : ""}`}>{money(profit)}</p>
             {margin !== null && <p className="mt-1 text-paper/70">{t("margin", { pct: margin })}</p>}
           </div>
           <dl className="grid grid-cols-2 gap-4 text-sm">
@@ -105,6 +109,8 @@ export default async function FinancePage({ params, searchParams }: { params: Pr
                   <span className="min-w-0">
                     <span className="font-semibold">{e.description || t(`cat_${e.category}`)}</span>
                     {e.source === "marketplace" && <span className="ms-2 align-middle"><StatusPill status="pending">TUNNEL</StatusPill></span>}
+                    {tf && e.source !== "manual" && e.source !== "marketplace" && <span className="ms-2 rounded-full bg-ink/5 px-2 py-0.5 align-middle text-xs">{tf(`src_${e.source}`)}</span>}
+                    {tf && e.is_media && <span className="ms-2 rounded-full bg-sky px-2 py-0.5 align-middle text-xs text-tunnel">{tf("media")}</span>}
                     <span className="block truncate text-sm text-ink-soft">
                       {format.dateTime(new Date(e.entry_date), { day: "numeric", month: "short" })} · {t(`cat_${e.category}`)}{e.contacts && ` · ${e.contacts.name}`}{e.projects && ` · ${e.projects.title}`}
                     </span>
@@ -127,7 +133,7 @@ export default async function FinancePage({ params, searchParams }: { params: Pr
           {can("finance.manage") && (
             <section aria-labelledby="add">
               <h2 id="add" className="text-2xl font-extrabold">{t("addEntry")}</h2>
-              <div className="mt-4"><EntryForm orgId={ws.id} categories={FINANCE_CATEGORIES} contacts={contacts.map((c) => ({ id: c.id, label: contactLabel(c) }))} projects={projects.map((p) => ({ id: p.id, label: p.title }))} /></div>
+              <div className="mt-4"><EntryForm media={center} orgId={ws.id} categories={FINANCE_CATEGORIES} contacts={contacts.map((c) => ({ id: c.id, label: contactLabel(c) }))} projects={projects.map((p) => ({ id: p.id, label: p.title }))} /></div>
             </section>
           )}
           {byCat.length > 0 && (

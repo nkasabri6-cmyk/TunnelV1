@@ -10,7 +10,7 @@ import { docTotals, shekelFmt, type DocLine } from "@/lib/domain/documents";
 type Opt = { id: string; label: string };
 export type DocValues = {
   id?: string; kind: "quote" | "work_order" | "invoice_record"; client_id: string | null; project_id: string | null; status: string;
-  issue_date: string; valid_until: string | null; items: DocLine[]; discount: number; vat_exempt: boolean; notes: string | null; external_ref: string | null;
+  issue_date: string; valid_until: string | null; due_date?: string | null; items: DocLine[]; discount: number; vat_exempt: boolean; notes: string | null; external_ref: string | null;
 };
 
 /** Line items are edited in shekels; the server stores agorot and recomputes totals in the DB (this preview mirrors that rule). */
@@ -34,6 +34,7 @@ export function DocumentEditor({ orgId, orgSlug, value, clients, projects }: { o
         id: value.id, org_id: orgId, org_slug: orgSlug, kind: value.kind,
         client_id: (form.get("client_id") as string) || null, project_id: (form.get("project_id") as string) || null,
         status: form.get("status") as string, issue_date: form.get("issue_date") as string, valid_until: (form.get("valid_until") as string) || null,
+        ...(form.get("due_date") ? { due_date: form.get("due_date") as string } : {}),
         items: parsed.filter((l) => l.description), discount: Math.round((Number(discount) || 0) * 100), vat_exempt: vatExempt,
         notes: (form.get("notes") as string) ?? "", external_ref: (form.get("external_ref") as string) ?? "",
       });
@@ -58,6 +59,7 @@ export function DocumentEditor({ orgId, orgSlug, value, clients, projects }: { o
         </SelectField>
         <TextField name="issue_date" type="date" label={t("issueDate")} required defaultValue={value.issue_date} />
         {value.kind === "quote" && <TextField name="valid_until" type="date" label={t("validUntil")} defaultValue={value.valid_until ?? ""} />}
+        {value.kind === "invoice_record" && value.due_date !== undefined && <TextField name="due_date" type="date" label={t("dueDate")} defaultValue={value.due_date ?? ""} />}
         {value.kind === "invoice_record" && <TextField name="external_ref" dir="ltr" label={t("externalRef")} hint={t("externalRefHint")} maxLength={80} defaultValue={value.external_ref ?? ""} />}
       </div>
 

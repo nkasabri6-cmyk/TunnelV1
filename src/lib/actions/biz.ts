@@ -23,7 +23,7 @@ async function db() {
 }
 const fail = (message?: string): BizState => ({
   error: /another workspace|not a member/.test(message ?? "") ? "crossWorkspace" : /row-level security|forbidden/.test(message ?? "") ? "forbidden"
-    : /invalid document line/.test(message ?? "") ? "badLine" : "generic",
+    : /invalid document line/.test(message ?? "") ? "badLine" : /below payments/.test(message ?? "") ? "belowPayments" : "generic",
 });
 const done = (ok = "saved"): BizState => { revalidatePath("/", "layout"); return { ok }; };
 
@@ -131,13 +131,13 @@ export async function logTime(_: BizState, form: FormData): Promise<BizState> {
 const line = z.object({ description: z.string().trim().min(1).max(300), qty: z.number().positive().max(1000000), unit_price: z.number().min(0).max(100000000) });
 export async function saveDocument(input: {
   id?: string; org_id: string; org_slug: string; kind: "quote" | "work_order" | "invoice_record"; client_id: string | null; project_id: string | null;
-  status: string; issue_date: string; valid_until: string | null; items: { description: string; qty: number; unit_price: number }[];
+  status: string; issue_date: string; valid_until: string | null; due_date?: string; items: { description: string; qty: number; unit_price: number }[];
   discount: number; vat_exempt: boolean; notes: string; external_ref: string;
 }): Promise<BizState> {
   const p = z.object({
     id: z.uuid().optional(), org_id: uuid, org_slug: z.string(), kind: z.enum(["quote", "work_order", "invoice_record"]),
     client_id: z.uuid().nullable(), project_id: z.uuid().nullable(), status: z.enum(["draft", "sent", "accepted", "rejected", "paid", "cancelled"]),
-    issue_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), valid_until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+    issue_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), valid_until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(), due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     items: z.array(line).min(1).max(100), discount: z.number().int().min(0), vat_exempt: z.boolean(), notes: z.string().max(4000), external_ref: z.string().max(80),
   }).safeParse(input);
   if (!p.success) return { error: "validation" };
@@ -168,7 +168,7 @@ export async function addEntry(_: BizState, form: FormData): Promise<BizState> {
   const { vat_included, amount, entry_date, ...rest } = p.data;
   void amount;
   const { error } = await supabase.from("finance_entries").insert({ ...rest, amount: net, vat: vat_included ? gross - net : 0, created_by: user.id,
-    ...(entry_date ? { entry_date } : {}) });
+    ...(entry_date ? { entry_date } : {}), ...(form.get("is_media") === "on" ? { is_media: true } : {}) });
   if (error) return fail(error.message);
   return done("added");
 }

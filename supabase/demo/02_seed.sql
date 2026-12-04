@@ -126,6 +126,9 @@ begin
   if to_regclass('public.buyer_campaigns') is not null then
     execute 'delete from public.campaign_lines; delete from public.buyer_campaigns';
   end if;
+  if to_regclass('public.bills') is not null then
+    execute 'delete from public.payment_reminders; delete from public.doc_payments; delete from public.bills; delete from public.budgets; delete from public.recurring_items';
+  end if;
   if to_regclass('public.jobs') is not null then
     execute 'delete from public.time_entries where job_id is not null; delete from public.job_resources; delete from public.job_crew; delete from public.jobs; delete from public.resources; delete from public.media_kits';
   end if;
@@ -633,6 +636,48 @@ begin
     (agency, 'expense', 120000, current_date - 6, 'subcontractors', 'צלם לריילס', null, p1, null, demo.uid('agency_owner')),
     (agency, 'expense', 25000, current_date - 20, 'software', 'מנויי תוכנה', null, null, null, demo.uid('agency_owner')),
     (agency, 'expense', 450000, current_date - 25, 'rent', 'שכירות משרד', null, null, null, demo.uid('agency_owner'));
+
+  -- finance center (M42): collection, supplier bills, recurring items, budgets, media pass-through
+  if to_regclass('public.bills') is not null then
+    execute $s$
+      with inv as (
+        insert into public.biz_documents(org_id, kind, client_id, project_id, status, issue_date, items, created_by) values
+          ($1, 'invoice_record', $2, $4, 'sent', current_date - 45, '[{"description":"קמפיין חורף — שלב ראשון","qty":1,"unit_price":1000000}]', $5),
+          ($1, 'invoice_record', $3, null, 'sent', current_date - 10, '[{"description":"עיצוב תפריט וחלונות לסניף","qty":1,"unit_price":400000}]', $5)
+        returning id, client_id)
+      insert into public.doc_payments(org_id, document_id, amount, paid_on, method, reference, created_by)
+      select $1, id, 590000, current_date - 10, 'bank_transfer', 'העברה 4471', $5 from inv where client_id = $2
+    $s$ using agency, c_shoes, c_bakery, p1, demo.uid('agency_owner');
+    execute $s$
+      insert into public.payment_reminders(org_id, document_id, channel, note, created_by)
+      select $1, d.id, 'phone', 'רינת אמרה שהיתרה תועבר בסוף החודש', $2 from public.biz_documents d
+      where d.org_id = $1 and d.kind = 'invoice_record' and d.status = 'sent' and d.issue_date = current_date - 45
+    $s$ using agency, demo.uid('agency_owner');
+    execute $s$
+      with s as (insert into public.contacts(org_id, kind, name, company, email, created_by)
+                 values ($1, 'subcontractor', 'טל אורן', 'עריכת וידאו — פרילנס', 'tal-editor@example.test', $2) returning id),
+           o as (select id from public.contacts where org_id = $1 and kind = 'supplier' limit 1)
+      insert into public.bills(org_id, supplier_id, description, reference, amount, vat, issue_date, due_date, status, paid_on, method, category, project_id, is_media, created_by)
+      select $1, (select id from o), 'רול-אפים להשקה — 6 יח׳', '30112', 90000, 16200, current_date - 3, current_date + 7, 'open', null::date, null::text, 'suppliers', $3, false, $2
+      union all select $1, (select id from s), 'עריכת 8 ריילס', '57', 150000, 0, current_date - 32, current_date - 2, 'open', null, null, 'subcontractors', $3, false, $2
+      union all select $1, null, 'Meta Ads — תקציב מדיה רשת צעד', 'FBADS-1188', 2000000, 0, current_date - 6, current_date - 6, 'paid', current_date - 6, 'credit_card', 'advertising', $3, true, $2
+    $s$ using agency, demo.uid('agency_owner'), p1;
+    execute $s$
+      insert into public.finance_entries(org_id, kind, amount, vat, entry_date, category, description, contact_id, project_id, is_media, created_by)
+      values ($1, 'income', 2500000, 0, current_date - 8, 'advertising', 'תקציב מדיה מרשת צעד — חורף', $2, $3, true, $4)
+    $s$ using agency, c_shoes, p1, demo.uid('agency_owner');
+    execute $s$
+      insert into public.recurring_items(org_id, kind, title, amount, category, contact_id, every, next_date, is_subscription, issue_document, created_by) values
+        ($1, 'expense', 'שכירות משרד', 450000, 'rent', null, 'month', (date_trunc('month', current_date) + interval '1 month')::date, false, false, $3),
+        ($1, 'expense', 'Adobe Creative Cloud — צוות', 25000, 'software', null, 'month', current_date + 5, true, false, $3),
+        ($1, 'expense', 'Canva Pro', 6000, 'software', null, 'month', current_date + 12, true, false, $3),
+        ($1, 'income', 'ריטיינר חודשי — רשת צעד', 800000, 'services', $2, 'month', current_date + 10, false, true, $3);
+      insert into public.budgets(org_id, month, kind, category, amount) values
+        ($1, date_trunc('month', current_date)::date, 'expense', 'rent', 450000), ($1, date_trunc('month', current_date)::date, 'expense', 'software', 30000),
+        ($1, date_trunc('month', current_date)::date, 'expense', 'subcontractors', 200000), ($1, date_trunc('month', current_date)::date, 'expense', 'suppliers', 250000),
+        ($1, date_trunc('month', current_date)::date, 'income', 'services', 2000000)
+    $s$ using agency, c_shoes, demo.uid('agency_owner');
+  end if;
 
   -- ======================= Business OS: print house (order → project → tasks for each worker)
   perform demo.act('print_owner');

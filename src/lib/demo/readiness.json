@@ -146,9 +146,9 @@
   "id": "12",
   "title": "TUNNEL Business OS",
   "counts": {
-   "done": 10,
+   "done": 11,
    "built": 2,
-   "partial": 9,
+   "partial": 8,
    "db": 2,
    "external": 0,
    "missing": 8
@@ -549,9 +549,9 @@
   "id": "X10",
   "title": "Business OS — השלמה",
   "counts": {
-   "done": 8,
+   "done": 9,
    "built": 1,
-   "partial": 10,
+   "partial": 9,
    "db": 1,
    "external": 0,
    "missing": 5
@@ -770,12 +770,12 @@
   "id": "Y2",
   "title": "Financial Center",
   "counts": {
-   "done": 0,
+   "done": 10,
    "built": 0,
    "partial": 3,
    "db": 0,
    "external": 0,
-   "missing": 11
+   "missing": 1
   },
   "total": 14
  },

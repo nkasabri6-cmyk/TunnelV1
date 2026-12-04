@@ -132,8 +132,8 @@ export function TimeForm({ orgId, projectId, projects }: { orgId: string; projec
 }
 
 // ------------------------------------------------------------------ finance
-export function EntryForm({ orgId, categories, contacts, projects }: {
-  orgId: string; categories: { income: readonly string[]; expense: readonly string[] }; contacts: Opt[]; projects: Opt[];
+export function EntryForm({ orgId, categories, contacts, projects, media }: {
+  media?: boolean; orgId: string; categories: { income: readonly string[]; expense: readonly string[] }; contacts: Opt[]; projects: Opt[];
 }) {
   const t = useTranslations("biz");
   return (
@@ -156,6 +156,12 @@ export function EntryForm({ orgId, categories, contacts, projects }: {
         <input type="checkbox" name="vat_included" defaultChecked className="size-4 accent-tunnel" />
         {t("vatIncluded")}
       </label>
+      {media && (
+        <label className="flex items-start gap-2 text-[0.95rem]">
+          <input type="checkbox" name="is_media" className="mt-1 size-4 accent-tunnel" />
+          <span>{t("isMedia")}<span className="block text-sm text-ink-soft">{t("isMediaHint")}</span></span>
+        </label>
+      )}
       <TextField name="description" label={t("description")} maxLength={500} />
     </ActionForm>
   );

@@ -102,3 +102,10 @@ export const hasOperations = cache(async () => {
   const { error } = await supabase.from("jobs").select("id").limit(1);
   return !error;
 });
+
+/** M42: Finance center (collection, bills, recurring, budgets, cash flow, reports). */
+export const hasFinanceCenter = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("bills").select("id").limit(1);
+  return !error;
+});
