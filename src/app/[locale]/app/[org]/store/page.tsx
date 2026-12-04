@@ -7,7 +7,7 @@ import { TextArea, TextField } from "@/components/ui/field";
 import { buttonClass } from "@/components/ui/button";
 import { GalleryEditor, ImagePicker, PackageItems, ProductOrder, SectionsEditor, StoreForm } from "@/components/store/manager";
 import { addCollection, deleteCollection, deletePackage, savePackage, savePage, saveVideos, setCollectionItems, setProductOrder } from "@/lib/actions/store";
-import { hasStoreManager } from "@/lib/data/features";
+import { hasStoreComplete, hasStoreManager } from "@/lib/data/features";
 import { shekel } from "@/lib/domain/pricing";
 import { israelToday } from "@/lib/domain/dates";
 import { requireWorkspace } from "@/lib/session";
@@ -17,7 +17,7 @@ const TABS = ["page", "media", "products", "packages", "performance", "quality"]
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 const SECTIONS = ["featured", "collections", "products", "packages", "gallery", "videos", "portfolio", "reviews", "about"];
 const card = "rounded-[var(--radius-panel)] bg-sheet p-5 ring-1 ring-line";
-type Page = { tagline: string | null; about: string | null; service_areas: string[] | null; website: string | null; logo_path: string | null; cover_path: string | null;
+type Page = { availability?: "open" | "busy" | "away"; away_until?: string | null; policies?: Record<string, string>; tagline: string | null; about: string | null; service_areas: string[] | null; website: string | null; logo_path: string | null; cover_path: string | null;
   gallery: string[]; videos: { url: string; title: string }[]; phone: string | null; whatsapp: string | null; city: string | null; address: string | null;
   hours: Record<string, string>; featured: string[]; sections: string[]; accent: string | null };
 type Pkg = { id: string; title: string; description: string | null; price: number; items: { offering_id: string; qty: number }[]; active: boolean; starts_at: string | null; ends_at: string | null };
@@ -36,6 +36,7 @@ export default async function StoreManager({ params, searchParams }: { params: P
     supabase.from("offerings").select("id, title, status, cover_path, price_from, sort").eq("org_id", ws.id).neq("status", "archived").order("sort").order("created_at"),
     supabase.rpc("store_quality", { p_org: ws.id }),
   ]);
+  const complete = await hasStoreComplete();
   const page = (pageRow ?? { gallery: [], videos: [], hours: {}, featured: [], sections: SECTIONS }) as Page;
   const products = (offerings ?? []) as { id: string; title: string; status: string; cover_path: string | null; price_from: number | null }[];
   const q = quality as { score: number; missing: string[]; rating: number | null; reviews: number } | null;
@@ -73,6 +74,27 @@ export default async function StoreManager({ params, searchParams }: { params: P
                   ))}
                 </div>
               </fieldset>
+              {complete && (
+                <fieldset className="grid gap-3 rounded-[16px] bg-cream p-4" data-testid="availability">
+                  <legend className="sr-only">{t("availability")}</legend>
+                  <p className="font-semibold">{t("availability")}</p>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <select name="availability" defaultValue={page.availability ?? "open"} aria-label={t("availability")} className="h-11 rounded-[var(--radius-field)] border border-line bg-paper px-3">
+                      {(["open", "busy", "away"] as const).map((k) => <option key={k} value={k}>{t(`av_${k}`)}</option>)}
+                    </select>
+                    <TextField name="away_until" type="date" label={t("awayUntil")} defaultValue={page.away_until ?? ""} />
+                  </div>
+                </fieldset>
+              )}
+              {complete && (
+                <fieldset className="grid gap-3" data-testid="policies">
+                  <legend className="font-semibold">{t("policies")}</legend>
+                  <p className="text-sm text-ink-soft">{t("policiesHint")}</p>
+                  {(["cancellation", "changes", "delivery", "files", "returns"] as const).map((k) => (
+                    <TextArea key={k} name={`pol_${k}`} label={t(`pol_${k}`)} defaultValue={page.policies?.[k] ?? ""} maxLength={1200} rows={2} />
+                  ))}
+                </fieldset>
+              )}
               <label className="flex items-center gap-3 font-semibold">{t("accent")}
                 <input type="color" name="accent" defaultValue={page.accent ?? "#2f3ab5"} className="h-10 w-16 rounded-lg border border-line" /></label>
               <SectionsEditor initial={page.sections ?? SECTIONS} all={SECTIONS} />
@@ -227,6 +249,8 @@ export default async function StoreManager({ params, searchParams }: { params: P
     );
   } else if (tab === "performance") {
     const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+    const { data: cust } = complete ? await supabase.rpc("store_customer_stats", { p_org: ws.id, p_days: 30 }) : { data: null };
+    const cs = cust as { new: number; returning: number; customers: number; repeat_all_time: number } | null;
     const [{ data: views }, { data: orders }, { count: favs }, { count: rfqs }] = await Promise.all([
       supabase.from("store_views").select("offering_id, day, views").eq("org_id", ws.id).gte("day", since),
       supabase.from("orders").select("id, subtotal, status, order_items(offering_id, title, price)").eq("vendor_org_id", ws.id).gte("created_at", since),
@@ -252,6 +276,18 @@ export default async function StoreManager({ params, searchParams }: { params: P
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="perf">
           {tiles.map(([k, val]) => <div key={k} className={card}><dt className="text-sm text-ink-soft">{t(k)}</dt><dd className="mt-1 text-2xl font-extrabold">{val}</dd></div>)}
         </dl>
+        {cs && (
+          <section className={card} data-testid="customers">
+            <h2 className="text-lg font-bold">{t("custTitle")}</h2>
+            <dl className="mt-3 grid grid-cols-3 gap-3">
+              <div><dt className="text-sm text-ink-soft">{t("newCustomers")}</dt><dd className="text-2xl font-extrabold">{cs.new}</dd></div>
+              <div><dt className="text-sm text-ink-soft">{t("returningCustomers")}</dt><dd className="text-2xl font-extrabold">{cs.returning}</dd></div>
+              <div><dt className="text-sm text-ink-soft">{t("repeatAll")}</dt><dd className="text-2xl font-extrabold">{cs.repeat_all_time}</dd></div>
+            </dl>
+            {cs.customers > 0 && <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-mist" aria-hidden><span className="bg-tunnel" style={{ width: `${(cs.new / cs.customers) * 100}%` }} /><span className="bg-sky" style={{ width: `${(cs.returning / cs.customers) * 100}%` }} /></div>}
+            <p className="mt-3 text-xs text-ink-soft">{t("custNote")}</p>
+          </section>
+        )}
         <section className={card}>
           <h2 className="text-lg font-bold">{t("viewsChart")}</h2>
           {totalViews === 0 ? <p className="mt-3 text-ink-soft">{t("noData")}</p> : (

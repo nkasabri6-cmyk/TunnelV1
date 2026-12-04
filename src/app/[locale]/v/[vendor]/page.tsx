@@ -20,14 +20,17 @@ import { createClient } from "@/lib/supabase/server";
 import { portfolioUrl, type PortfolioItem } from "@/lib/data/portfolio";
 import { ViewCounter } from "@/components/store/manager";
 import { PackageRequest } from "@/components/store/package-request";
-import { hasStoreManager } from "@/lib/data/features";
+import { PackageBuy } from "@/components/store/package-buy";
+import type { BriefField } from "@/components/orders/brief-form";
+import { hasStoreComplete, hasStoreManager } from "@/lib/data/features";
 import { shekel } from "@/lib/domain/pricing";
 import { videoEmbed } from "@/lib/domain/video";
 
 type Review = { id: string; rating: number; body: string | null; vendor_reply: string | null; created_at: string };
 type StorePage = { gallery?: string[]; videos?: { url: string; title: string }[]; phone?: string | null; whatsapp?: string | null; city?: string | null; address?: string | null;
-  hours?: Record<string, string>; featured?: string[]; sections?: string[]; accent?: string | null; cover_path?: string | null; logo_path?: string | null };
+  hours?: Record<string, string>; availability?: "open" | "busy" | "away"; away_until?: string | null; policies?: Record<string, string>; featured?: string[]; sections?: string[]; accent?: string | null; cover_path?: string | null; logo_path?: string | null };
 type Pkg = { id: string; title: string; description: string | null; price: number; items: { offering_id: string; qty: number }[]; cover_path: string | null };
+const POLICIES = ["cancellation", "changes", "delivery", "files", "returns"] as const;
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 const ALL_SECTIONS = ["featured", "collections", "products", "packages", "gallery", "videos", "portfolio", "reviews", "about"];
 
@@ -76,6 +79,20 @@ export default async function VendorPage({ params }: P) {
     .map((c) => ({ id: c.id, name: c.translations?.[locale] || c.name, items: [...c.store_collection_items].sort((a, b) => a.sort - b.sort).map((x) => byId.get(x.offering_id)).filter((x): x is (typeof items)[number] => !!x) }))
     .filter((c) => c.items.length);
   const pkgs = (pkgRows ?? []) as Pkg[];
+  // bundles bought straight to the cart (M33): shared questions and the real saving against the items' own prices
+  const complete = pro && pkgs.length > 0 && (await hasStoreComplete());
+  const pkgExtra = new Map<string, { fields: BriefField[]; separate: number | null }>();
+  if (complete) await Promise.all(pkgs.map(async (p) => {
+    const [{ data: f }, prices] = await Promise.all([
+      supabase.rpc("package_brief_fields", { p_package: p.id }),
+      Promise.all(p.items.map(async (i) => {
+        const { data: sel } = await supabase.rpc("package_selection", { p_offering: i.offering_id, p_qty: i.qty });
+        const { data: r } = await supabase.rpc("price_offering", { p_offering: i.offering_id, p_sel: sel });
+        return (r as { ok?: boolean; total?: number } | null)?.ok ? Number((r as { total: number }).total) : null;
+      })),
+    ]);
+    pkgExtra.set(p.id, { fields: (f ?? []) as BriefField[], separate: prices.every((x) => x != null) ? prices.reduce((a: number, x) => a + (x as number), 0) : null });
+  }));
   const gallery = sp.gallery ?? [];
   const videos = (sp.videos ?? []).map((x) => ({ ...x, embed: videoEmbed(x.url) })).filter((x) => x.embed);
   const order = (sp.sections?.length ? sp.sections : ALL_SECTIONS).filter((k) => ALL_SECTIONS.includes(k));
@@ -113,6 +130,10 @@ export default async function VendorPage({ params }: P) {
               {score && Number(score.count) > 0 && (
                 <li><a href="#reviews" className="inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline"><IconStar className="size-4" />{Number(score.avg).toFixed(1)}
                   <span className="font-normal text-ink-soft">({ts("reviewsCount", { count: Number(score.count) })})</span></a></li>
+              )}
+              {sp.availability && sp.availability !== "open" && (
+                <li data-testid="store-availability" className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${sp.availability === "away" ? "bg-wine-tint text-wine" : "bg-accent text-on-accent"}`}>
+                  {t(`av_${sp.availability}`)}{sp.availability === "away" && sp.away_until ? ` · ${t("awayUntilShort", { date: format.dateTime(new Date(sp.away_until), { dateStyle: "medium" }) })}` : ""}</li>
               )}
               <li className="text-ink-soft">{types}</li>
               {((v.page?.service_areas?.length ?? 0) > 0 || sp.city) && <li className="inline-flex items-center gap-1 text-ink-soft"><IconPin className="size-4" />{[sp.city, ...(v.page?.service_areas ?? [])].filter(Boolean).join(" · ")}</li>}
@@ -167,7 +188,19 @@ export default async function VendorPage({ params }: P) {
                       </div>
                       <ul className="text-sm">{p.items.map((i) => <li key={i.offering_id}>• {byId.get(i.offering_id)?.title ?? "—"} × {i.qty}</li>)}</ul>
                       <p className="text-2xl font-extrabold"><span dir="ltr">{shekel(p.price, locale)}</span> <span className="text-sm font-normal text-ink-soft">{t("plusVat")}</span></p>
-                      <PackageRequest pkg={p.id} workspaces={mine} loginHref={`/login?next=${encodeURIComponent(`/v/${v.slug}#packages`)}`} signedIn={!!user} />
+                      {(() => {
+                        const x = pkgExtra.get(p.id);
+                        const login = `/login?next=${encodeURIComponent(`/v/${v.slug}#packages`)}`;
+                        const request = <PackageRequest pkg={p.id} workspaces={mine} loginHref={login} signedIn={!!user} />;
+                        if (!x || x.separate == null) return request;
+                        return (
+                          <>
+                            {x.separate > p.price && <p className="text-sm font-semibold text-ok" data-testid="pkg-saving">{t("pkgSave", { amount: shekel(x.separate - p.price, locale) })}</p>}
+                            <PackageBuy pkg={p.id} fields={x.fields} signedIn={!!user} loginHref={login} />
+                            <details className="text-sm"><summary className="cursor-pointer text-ink-soft">{t("pkgOr")} {t("requestPackage")}</summary><div className="mt-2">{request}</div></details>
+                          </>
+                        );
+                      })()}
                     </li>
                   ))}
                 </ul>
@@ -235,6 +268,14 @@ export default async function VendorPage({ params }: P) {
               {v.page?.about && <p className="mt-3 max-w-[62ch] whitespace-pre-line text-ink-soft">{v.page.about}</p>}
               {v.page?.website && (<a href={v.page.website} rel="noopener noreferrer nofollow" target="_blank" className="mt-3 inline-block font-semibold text-tunnel underline underline-offset-4" dir="ltr">{v.page.website.replace(/^https?:\/\//, "")}</a>)}
               <p className="mt-4 text-sm text-ink-soft">{v.vat_exempt ? t("exemptNote") : t("vatNote")}</p>
+              {sp.policies && Object.values(sp.policies).some(Boolean) && (
+                <section className="mt-6" data-testid="store-policies">
+                  <h3 className="font-bold">{t("policies")}</h3>
+                  <dl className="mt-2 grid gap-3 text-sm">
+                    {POLICIES.filter((k) => sp.policies?.[k]).map((k) => <div key={k}><dt className="font-semibold">{t(`pol_${k}`)}</dt><dd className="mt-0.5 whitespace-pre-line text-ink-soft">{sp.policies![k]}</dd></div>)}
+                  </dl>
+                </section>
+              )}
               {(sp.address || Object.keys(hours).length > 0) && (
                 <div className="mt-6 grid gap-4 sm:grid-cols-2">
                   {sp.address && <p className="flex items-start gap-2"><IconPin className="mt-0.5 size-4 shrink-0" />{sp.address}</p>}

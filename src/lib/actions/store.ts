@@ -42,12 +42,26 @@ export async function savePage(_: StoreState, f: FormData): Promise<StoreState> 
     if (v && !/^\d{2}:\d{2}-\d{2}:\d{2}$/.test(v)) return { error: "validation" };
     if (v) hours[day] = v;
   }
+  // availability and policies (M33) are sent only by pages that have them
+  const extra: Record<string, unknown> = {};
+  if (f.has("availability")) {
+    const av = z.enum(["open", "busy", "away"]).safeParse(f.get("availability"));
+    const until = String(f.get("away_until") ?? "");
+    if (!av.success || (until && !/^\d{4}-\d{2}-\d{2}$/.test(until))) return { error: "validation" };
+    extra.availability = av.data; extra.away_until = av.data === "away" && until ? until : null;
+    const policies: Record<string, string> = {};
+    for (const k of ["cancellation", "changes", "delivery", "files", "returns"]) {
+      const v = String(f.get(`pol_${k}`) ?? "").trim().slice(0, 1200);
+      if (v) policies[k] = v;
+    }
+    extra.policies = policies;
+  }
   const sections = String(f.get("sections") ?? "").split(",").filter((s): s is (typeof SECTIONS)[number] => (SECTIONS as readonly string[]).includes(s));
   const supabase = await createClient();
   const { error } = await supabase.from("vendor_pages").upsert({
     org_id: org.data, tagline: d.tagline || null, about: d.about || null, phone: d.phone || null, whatsapp: d.whatsapp.replace(/^\+/, "") || null,
     city: d.city || null, address: d.address || null, website: d.website || null, accent: d.accent || null, hours, sections: [...new Set(sections)],
-    service_areas: d.areas.split(",").map((a) => a.trim()).filter(Boolean).slice(0, 20),
+    service_areas: d.areas.split(",").map((a) => a.trim()).filter(Boolean).slice(0, 20), ...extra,
   }, { onConflict: "org_id" });
   return fail(error) ?? done(org.data);
 }
@@ -188,4 +202,20 @@ export async function trackView(org: string, offering?: string) {
   if (!uuid.safeParse(org).success || (offering && !uuid.safeParse(offering).success)) return;
   const supabase = await createClient();
   await supabase.rpc("track_store_view", { p_org: org, p_offering: offering ?? null });
+}
+
+/** A whole store bundle into the cart: fixed quantities, default options, one brief for every item. */
+export async function addPackageToCart(input: { pkg: string; brief: unknown }): Promise<StoreState> {
+  if (!(await getUser())) return { error: "signIn" };
+  const pkg = uuid.safeParse(input.pkg);
+  const brief = z.record(z.string(), z.union([z.string().max(2000), z.number(), z.array(z.string().max(200)).max(30)])).safeParse(input.brief ?? {});
+  if (!pkg.success || !brief.success) return { error: "validation" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("add_package_to_cart", { p_package: pkg.data, p_brief: brief.data });
+  if (error) {
+    const m = error.message;
+    return { error: m.includes("own store") ? "ownStore" : m.includes("brief incomplete") ? "brief" : m.includes("not available") || m.includes("no longer") || m.includes("price unavailable") ? "unavailable" : "saveFailed" };
+  }
+  revalidatePath("/cart");
+  return { ok: true };
 }

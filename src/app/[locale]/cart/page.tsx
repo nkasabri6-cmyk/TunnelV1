@@ -28,7 +28,7 @@ export default async function CartPage({ params, searchParams }: { params: Promi
   const profile = await requireProfile(locale, "/cart");
   const t = await getTranslations("orders");
   const supabase = await createClient();
-  const { data } = await supabase.from("cart_items").select("id,selection,offering_id,offerings(title,slug,org_id,fulfillment,shipping_fee,cover_path)")
+  const { data } = await supabase.from("cart_items").select("*, offerings(title,slug,org_id,fulfillment,shipping_fee,cover_path)")
     .eq("user_id", profile.id).order("created_at");
   const items = ((data ?? []) as unknown as Item[]).filter((i) => i.offerings);
   const priced = await Promise.all(items.map(async (i) => ({ i, r: (await supabase.rpc("price_offering", { p_offering: i.offering_id, p_sel: i.selection })).data as
@@ -39,10 +39,11 @@ export default async function CartPage({ params, searchParams }: { params: Promi
   const { data: flag } = await supabase.from("feature_flags").select("enabled").eq("key", "marketplace.orders").maybeSingle();
   const promos = await hasPromotions();
   const { data: discData } = promos && items.length ? await supabase.rpc("cart_discounts") : { data: [] };
-  const disc = new Map(((discData ?? []) as { vendor: string; discount: number; title: string; code: string | null }[]).map((d) => [d.vendor, d]));
+  const disc = new Map(((discData ?? []) as { vendor: string; discount: number; title: string; code: string | null; package?: string | null }[]).map((d) => [d.vendor, d]));
   const { data: coupons } = promos && items.length ? await supabase.from("cart_coupons").select("vendor_org_id,code") : { data: [] };
   const coupon = new Map(((coupons ?? []) as { vendor_org_id: string; code: string }[]).map((c) => [c.vendor_org_id, c.code]));
   const tp = await getTranslations("promo");
+  const ts = await getTranslations("store");
   const buyers = (await getMyWorkspaces()).filter((w) => can(w, "orders.purchase") && !vendorIds.includes(w.id));
   const ful = (["pickup", "shipping", "digital"] as const).filter((f) => items.every((i) => i.offerings!.fulfillment?.[f]));
   const valid = priced.every((p) => p.r?.ok);
@@ -70,7 +71,7 @@ export default async function CartPage({ params, searchParams }: { params: Promi
                           <img src={mediaUrl(i.offerings!.cover_path) ?? categoryArt("print")} alt="" className="size-16 shrink-0 rounded-[12px] bg-cream object-cover" />
                         <span className="grid min-w-0">
                           <Link href={`/v/${vname.get(v)?.slug}/${i.offerings!.slug}`} className="font-bold hover:text-tunnel">{i.offerings!.title}</Link>
-                          <span className="text-sm text-ink-soft">{t("qty", { count: i.selection.quantity ?? 1 })}</span>
+                          <span className="text-sm text-ink-soft">{t("qty", { count: i.selection.quantity ?? 1 })}{(i as { package_id?: string | null }).package_id ? <span className="ms-2 rounded-full bg-sky px-2 py-0.5 text-xs font-semibold text-cassis">{ts("pkgInCart")}</span> : null}</span>
                         </span>
                         </span>
                         <span className="flex items-center gap-3">
@@ -85,7 +86,7 @@ export default async function CartPage({ params, searchParams }: { params: Promi
                     const d = disc.get(v)!;
                     const exempt = !!priced.find((p) => p.i.offerings!.org_id === v)?.r?.vat_exempt;
                     return <p className="flex items-center justify-between gap-3 rounded-[12px] bg-wine-tint px-3 py-2 text-[0.95rem] font-semibold text-wine">
-                      <span>{tp("discountLine", { title: d.title })}</span><span dir="ltr">−{shekel(withVat(d.discount, exempt), locale)}</span></p>;
+                      <span>{d.package ? ts("pkgPriceLine", { title: d.title }) : tp("discountLine", { title: d.title })}</span><span dir="ltr">−{shekel(withVat(d.discount, exempt), locale)}</span></p>;
                   })()}
                   {promos && <CouponForm vendor={v} code={coupon.get(v) ?? null} vendorName={vname.get(v)?.name ?? ""} />}
                 </div>

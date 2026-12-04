@@ -82,8 +82,8 @@
   "title": "מנוע מסחר ומכירת מוצרים",
   "counts": {
    "done": 4,
-   "built": 7,
-   "partial": 7,
+   "built": 8,
+   "partial": 6,
    "db": 0,
    "external": 0,
    "missing": 1
@@ -472,8 +472,8 @@
   "title": "חנויות ספקים",
   "counts": {
    "done": 2,
-   "built": 4,
-   "partial": 4,
+   "built": 5,
+   "partial": 3,
    "db": 3,
    "external": 0,
    "missing": 7
@@ -823,11 +823,11 @@
   "title": "Growth Center",
   "counts": {
    "done": 0,
-   "built": 0,
-   "partial": 3,
+   "built": 1,
+   "partial": 4,
    "db": 0,
    "external": 0,
-   "missing": 6
+   "missing": 4
   },
   "total": 9
  },

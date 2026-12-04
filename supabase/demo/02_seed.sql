@@ -738,6 +738,15 @@ begin
                jsonb_build_object('offering_id', (select id from public.offerings where org_id = g.id and slug = 'stickers'), 'qty', 200)),
              '/demo-assets/products/business-cards.svg', 1
         from public.organizations g where g.slug = 'orly-print-demo' $s$;
+    if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'vendor_pages' and column_name = 'policies') then
+      execute $s$
+        update public.vendor_pages set policies = jsonb_build_object(
+          'cancellation', 'אפשר לבטל בלי עלות עד שמאשרים הדפסה. אחרי אישור הקובץ — ההזמנה נכנסת לייצור ואי אפשר לבטל.',
+          'files', 'מקבלים PDF ביחס 1:1 עם 3 מ״מ גלישה. שולחים הדמיה לאישור לפני כל הדפסה.',
+          'delivery', 'איסוף מהסטודיו בחיפה בימים א׳–ה׳. משלוח לכל הארץ תוך 2–4 ימי עסקים.',
+          'returns', 'פגם בהדפסה — מדפיסים מחדש בלי עלות. טעות בקובץ שאושר אינה מכוסה.')
+         where org_id = (select id from public.organizations where slug = 'orly-print-demo') $s$;
+    end if;
     execute $s$
       insert into public.store_views(org_id, offering_id, day, views)
       select o.org_id, o.id, current_date - d, 3 + ((d * 7 + length(o.slug) * 3) % 17)

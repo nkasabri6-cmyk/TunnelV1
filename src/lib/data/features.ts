@@ -53,3 +53,10 @@ export const hasCampaigns = cache(async () => {
   const { error } = await supabase.from("buyer_campaigns").select("id").limit(1);
   return !error;
 });
+
+/** M33: bundles to cart, availability, policies, customer stats, admin store quality. */
+export const hasStoreComplete = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("vendor_pages").select("availability").limit(1);
+  return !error;
+});
