@@ -363,3 +363,17 @@ export async function addPlayReport(_: SiteState, form: FormData): Promise<SiteS
   revalidatePath("/", "layout");
   return { ok: true };
 }
+
+/** Automatic reminders for this outdoor company (M49): on/off and how many days ahead. */
+export async function saveOutdoorReminders(_: SiteState, form: FormData): Promise<SiteState> {
+  const n = (k: string) => Number(form.get(k));
+  const p = z.object({ org: z.uuid(), artwork: z.number().int().min(1).max(30), starts: z.number().int().min(1).max(30), ends: z.number().int().min(1).max(60) })
+    .safeParse({ org: String(form.get("org") ?? ""), artwork: n("artwork"), starts: n("starts"), ends: n("ends") });
+  if (!p.success) return { error: "validation", result: { field: String(p.error.issues[0]?.path[0] ?? "") } };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_outdoor_reminders", { p_org: p.data.org, p_enabled: form.get("enabled") === "on",
+    p_artwork: p.data.artwork, p_starts: p.data.starts, p_ends: p.data.ends, p_late: form.get("late") === "on" });
+  if (error) return { error: dbErrorKey(error.message) };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

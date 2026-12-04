@@ -151,3 +151,10 @@ export const hasTrust = cache(async () => {
   const { error } = await supabase.from("conversation_blocks").select("org_id").limit(1);
   return !error;
 });
+
+/** M49 automatic outdoor reminders. */
+export const hasOutdoorReminders = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("outdoor_reminder_settings").select("org_id").limit(1);
+  return !error;
+});

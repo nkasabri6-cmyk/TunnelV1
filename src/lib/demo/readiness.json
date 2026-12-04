@@ -575,12 +575,12 @@
   "id": "X12",
   "title": "TUNNEL Outdoor — שלטי חוצות",
   "counts": {
-   "done": 24,
+   "done": 25,
    "built": 23,
-   "partial": 5,
+   "partial": 6,
    "db": 0,
    "external": 0,
-   "missing": 8
+   "missing": 6
   },
   "total": 60
  },

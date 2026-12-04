@@ -977,6 +977,8 @@ begin
       union all
       select g.id, null, current_date - d, 20 + ((d * 11) % 29) from public.organizations g, generate_series(1, 30) d where g.slug = 'orly-print-demo' $s$;
   end if;
+  -- today's automatic outdoor reminders (M49), as the daily scheduler would queue them
+  if to_regprocedure('public.outdoor_reminders_run(date)') is not null then perform public.outdoor_reminders_run(current_date); end if;
   update demo.marker set seeded_at = now(), seed_runs = seed_runs + 1;
   return jsonb_build_object('organizations', (select count(*) from public.organizations), 'offerings', (select count(*) from public.offerings),
     'orders', (select count(*) from public.orders), 'quote_requests', (select count(*) from public.quote_requests),

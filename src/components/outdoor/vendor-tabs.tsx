@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 
-const TABS = ["", "/proposals", "/proofs", "/calendar", "/pricing", "/landowners", "/screens", "/issues", "/reports", "/import"] as const;
-const KEY: Record<string, string> = { "": "tabInventory", "/proposals": "tabProposals", "/proofs": "tabProofs", "/calendar": "tabCalendar", "/pricing": "tabPricing", "/landowners": "tabLandowners", "/screens": "tabScreens", "/issues": "tabIssues", "/reports": "tabReports", "/import": "tabImport" };
+const TABS = ["", "/proposals", "/proofs", "/calendar", "/pricing", "/landowners", "/screens", "/issues", "/reports", "/reminders", "/import"] as const;
+const KEY: Record<string, string> = { "": "tabInventory", "/proposals": "tabProposals", "/proofs": "tabProofs", "/calendar": "tabCalendar", "/pricing": "tabPricing", "/landowners": "tabLandowners", "/screens": "tabScreens", "/issues": "tabIssues", "/reports": "tabReports", "/reminders": "tabReminders", "/import": "tabImport" };
 
 /** Section tabs of the Outdoor module in the Business Center. */
 export async function OutdoorTabs({ slug, active, manage, orders = manage }: { slug: string; active: string; manage: boolean; orders?: boolean }) {
