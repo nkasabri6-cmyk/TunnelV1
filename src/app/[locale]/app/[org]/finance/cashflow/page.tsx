@@ -35,7 +35,7 @@ export default async function CashflowPage({ params, searchParams }: { params: P
   const tab = (on: boolean) => `inline-flex h-9 items-center rounded-full px-4 text-sm font-semibold ${on ? "bg-ink text-paper" : "hover:bg-ink/5"}`;
   return (
     <div className="mx-auto max-w-7xl">
-      <h1 className="display text-5xl text-tunnel">{t("cashflowTitle")}</h1>
+      <h1 className="display text-4xl text-tunnel [overflow-wrap:anywhere] sm:text-5xl">{t("cashflowTitle")}</h1>
       <p className="mt-3 max-w-[70ch] text-ink-soft">{t("cashflowIntro")}</p>
       <FinanceNav slug={ws.slug} active="cashflow" />
       <div className="mt-8 flex flex-wrap items-end justify-between gap-4">

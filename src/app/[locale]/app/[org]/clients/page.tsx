@@ -37,7 +37,7 @@ export default async function ClientsPage({ params, searchParams }: { params: Pr
   return (
     <div className="mx-auto max-w-6xl">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="display text-5xl text-tunnel">{t("clientsTitle")}</h1>
+        <h1 className="display text-4xl text-tunnel [overflow-wrap:anywhere] sm:text-5xl">{t("clientsTitle")}</h1>
         {can("clients.manage") && <Link href={`${base}/new?kind=${kind}`} className={buttonClass("primary")}>{t("newContact")}</Link>}
       </div>
       <p className="mt-3 max-w-[64ch] text-ink-soft">{t("clientsIntro")}</p>

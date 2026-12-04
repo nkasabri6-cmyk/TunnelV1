@@ -34,7 +34,7 @@ export default async function ContractsPage({ params }: { params: Promise<{ loca
   const money = (a: number) => shekelFmt(a, locale);
   return (
     <div className="mx-auto max-w-6xl">
-      <h1 className="display text-5xl text-tunnel">{t("contractsTitle")}</h1>
+      <h1 className="display text-4xl text-tunnel [overflow-wrap:anywhere] sm:text-5xl">{t("contractsTitle")}</h1>
       <p className="mt-3 max-w-[70ch] text-ink-soft">{t("contractsIntro")}</p>
       <ClientsNav slug={ws.slug} active="contracts" />
 

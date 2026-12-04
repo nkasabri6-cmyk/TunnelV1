@@ -41,7 +41,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="font-semibold text-ink-soft">{t(`kind_${c.kind}`)}{c.lead_stage ? ` · ${t(`stage_${c.lead_stage}`)}` : ""}</p>
-          <h1 className="display text-5xl text-tunnel">{c.name}</h1>
+          <h1 className="display text-4xl text-tunnel [overflow-wrap:anywhere] sm:text-5xl">{c.name}</h1>
           {c.company && <p className="mt-1 text-xl">{c.company}</p>}
         </div>
         <div className="flex flex-wrap gap-2">

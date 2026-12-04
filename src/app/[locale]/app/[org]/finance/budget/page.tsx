@@ -36,7 +36,7 @@ export default async function BudgetPage({ params, searchParams }: { params: Pro
   const totals = (k: "income" | "expense") => rows.filter((r) => r.kind === k).reduce((a, r) => ({ b: a.b + Number(r.budget), a: a.a + Number(r.actual) }), { b: 0, a: 0 });
   return (
     <div className="mx-auto max-w-7xl">
-      <h1 className="display text-5xl text-tunnel">{t("budgetTitle")}</h1>
+      <h1 className="display text-4xl text-tunnel [overflow-wrap:anywhere] sm:text-5xl">{t("budgetTitle")}</h1>
       <p className="mt-3 max-w-[70ch] text-ink-soft">{t("budgetIntro")}</p>
       <FinanceNav slug={ws.slug} active="budget" />
       <div className="mt-8 flex flex-wrap items-center gap-3">

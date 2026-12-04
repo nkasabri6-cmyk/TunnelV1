@@ -43,7 +43,7 @@ export default async function BillsPage({ params, searchParams }: { params: Prom
   const tab = (on: boolean) => `inline-flex h-9 items-center rounded-full px-4 text-sm font-semibold ${on ? "bg-ink text-paper" : "hover:bg-ink/5"}`;
   return (
     <div className="mx-auto max-w-7xl">
-      <h1 className="display text-5xl text-tunnel">{t("billsTitle")}</h1>
+      <h1 className="display text-4xl text-tunnel [overflow-wrap:anywhere] sm:text-5xl">{t("billsTitle")}</h1>
       <p className="mt-3 max-w-[70ch] text-ink-soft">{t("billsIntro")}</p>
       <FinanceNav slug={ws.slug} active="bills" />
       <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_24rem] [&>*]:min-w-0">

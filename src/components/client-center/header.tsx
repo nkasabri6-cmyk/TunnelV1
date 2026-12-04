@@ -20,7 +20,7 @@ export async function ClientHeader({ slug, c, active }: { slug: string; c: Clien
   return (
     <div className="print:hidden">
       <Link href={`/app/${slug}/clients?kind=${c.kind}`} className="text-sm font-semibold text-tunnel hover:underline">{t("backToContacts")}</Link>
-      <h1 className="display mt-3 text-5xl text-tunnel">{c.name}</h1>
+      <h1 className="display mt-3 text-4xl text-tunnel [overflow-wrap:anywhere] sm:text-5xl">{c.name}</h1>
       {c.company && <p className="mt-1 text-xl">{c.company}</p>}
       <ClientTabs slug={slug} id={c.id} active={active} />
     </div>

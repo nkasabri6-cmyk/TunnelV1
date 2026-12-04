@@ -41,7 +41,7 @@ export default async function RecurringPage({ params }: { params: Promise<{ loca
   const manage = can("finance.manage");
   return (
     <div className="mx-auto max-w-7xl">
-      <h1 className="display text-5xl text-tunnel">{t("recurringTitle")}</h1>
+      <h1 className="display text-4xl text-tunnel [overflow-wrap:anywhere] sm:text-5xl">{t("recurringTitle")}</h1>
       <p className="mt-3 max-w-[70ch] text-ink-soft">{t("recurringIntro")}</p>
       <FinanceNav slug={ws.slug} active="recurring" />
 

@@ -45,7 +45,7 @@ export default async function PipelinePage({ params }: { params: Promise<{ local
   const day = (d: string) => format.dateTime(new Date(d), { day: "numeric", month: "short", timeZone: "UTC" });
   return (
     <div className="mx-auto max-w-[96rem]">
-      <h1 className="display text-5xl text-tunnel">{t("pipelineTitle")}</h1>
+      <h1 className="display text-4xl text-tunnel [overflow-wrap:anywhere] sm:text-5xl">{t("pipelineTitle")}</h1>
       <p className="mt-3 max-w-[70ch] text-ink-soft">{t("pipelineIntro")}</p>
       <ClientsNav slug={ws.slug} active="pipeline" />
       <section className="mt-8 grid gap-4 sm:grid-cols-3 [&>*]:min-w-0" data-testid="pipeline-summary">

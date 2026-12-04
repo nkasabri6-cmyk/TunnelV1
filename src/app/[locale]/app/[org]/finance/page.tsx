@@ -65,7 +65,7 @@ export default async function FinancePage({ params, searchParams }: { params: Pr
   return (
     <div className="mx-auto max-w-7xl">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="display text-5xl text-tunnel">{t("financeTitle")}</h1>
+        <h1 className="display text-4xl text-tunnel [overflow-wrap:anywhere] sm:text-5xl">{t("financeTitle")}</h1>
         <nav className="flex gap-1" aria-label={t("period")}>
           {Object.keys(PERIODS).map((k) => <Link key={k} href={`${base}?months=${k}`} className={tab(Number(k) === months)}>{t("lastMonths", { n: Number(k) })}</Link>)}
         </nav>

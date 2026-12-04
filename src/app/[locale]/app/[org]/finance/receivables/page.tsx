@@ -36,7 +36,7 @@ export default async function ReceivablesPage({ params }: { params: Promise<{ lo
   const manage = can("finance.manage");
   return (
     <div className="mx-auto max-w-7xl">
-      <h1 className="display text-5xl text-tunnel">{t("receivablesTitle")}</h1>
+      <h1 className="display text-4xl text-tunnel [overflow-wrap:anywhere] sm:text-5xl">{t("receivablesTitle")}</h1>
       <p className="mt-3 max-w-[70ch] text-ink-soft">{t("receivablesIntro")}</p>
       <FinanceNav slug={ws.slug} active="receivables" />
 

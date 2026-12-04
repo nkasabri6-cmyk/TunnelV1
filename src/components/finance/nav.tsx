@@ -9,7 +9,7 @@ export async function FinanceNav({ slug, active }: { slug: string; active: FinTa
   const t = await getTranslations("fin");
   const base = `/app/${slug}/finance`;
   return (
-    <nav aria-label={t("navLabel")} className="-mx-1 mt-5 flex gap-1 overflow-x-auto px-1 pb-1" data-testid="finance-nav">
+    <nav aria-label={t("navLabel")} className="mt-5 flex max-w-full gap-1 overflow-x-auto pb-1" data-testid="finance-nav">
       {TABS.map((k) => (
         <Link key={k} href={k === "overview" ? base : `${base}/${k}`} aria-current={k === active ? "page" : undefined}
           className={`inline-flex h-9 shrink-0 items-center rounded-full px-4 text-sm font-semibold ${k === active ? "bg-tunnel text-paper" : "bg-sheet ring-1 ring-line hover:bg-ink/5"}`}>
