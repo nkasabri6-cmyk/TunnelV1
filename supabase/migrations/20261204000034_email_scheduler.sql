@@ -7,8 +7,8 @@
 
 -- Local and CI Postgres have neither extension: there the function exists and the schedule is skipped.
 do $x$ begin
-  if exists (select 1 from pg_available_extensions where name = 'pg_net') then create extension if not exists pg_net; end if;
-  if exists (select 1 from pg_available_extensions where name = 'pg_cron') then create extension if not exists pg_cron; end if;
+  if exists (select 1 from pg_available_extensions where name = 'pg_net') then create extension if not exists pg_net with schema extensions; end if;
+  if exists (select 1 from pg_available_extensions where name = 'pg_cron') then create extension if not exists pg_cron with schema pg_catalog; end if;
 end $x$;
 
 /** One tick: call the dispatch endpoint if it is configured. Returns the pg_net request id, or null. */
