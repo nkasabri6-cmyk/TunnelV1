@@ -12,6 +12,8 @@ import { setProjectMember } from "@/lib/actions/biz";
 import { TASK_COLUMNS, contactLabel, getContactOptions, getMembers } from "@/lib/data/biz";
 import { minutesFmt, shekelFmt } from "@/lib/domain/documents";
 import { requireWorkspace } from "@/lib/session";
+import { openProjectChat } from "@/lib/actions/team-chat";
+import { hasTeamChat } from "@/lib/data/features";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function ProjectPage({ params }: { params: Promise<{ locale: Locale; org: string; id: string }> }) {
@@ -58,7 +60,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ locale
             {p.due_date && <> · {t("dueOn", { date: format.dateTime(new Date(p.due_date), { dateStyle: "medium" }) })}</>}
           </p>
         </div>
+        <div className="flex flex-wrap gap-2">
+        {(await hasTeamChat()) && (
+          <form action={openProjectChat}><input type="hidden" name="project" value={p.id} /><input type="hidden" name="slug" value={ws.slug} />
+            <button className={buttonClass("quiet", "sm")} data-testid="project-chat">{(await getTranslations("teamChat"))("projectChat")}</button></form>
+        )}
         {can("orders.manage") && <Link href={`${base}/documents/new?kind=quote&project=${p.id}${p.client_id ? `&client=${p.client_id}` : ""}`} className={buttonClass("quiet", "sm")}>{t("newQuote")}</Link>}
+        </div>
       </header>
 
       <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-panel)] bg-line md:grid-cols-4">

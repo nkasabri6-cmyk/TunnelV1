@@ -165,3 +165,10 @@ export const hasBrandCenter = cache(async () => {
   const { error } = await supabase.from("brand_file_shares").select("order_id").limit(1);
   return !error;
 });
+
+/** M52 internal team chat. */
+export const hasTeamChat = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("team_channels").select("id").limit(1);
+  return !error;
+});

@@ -8,7 +8,7 @@ import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { WORKSPACE_MODULES, canOpen, type ModuleGroup } from "@/lib/domain/modules";
 import { getMyWorkspaces, isStaff, requireWorkspace } from "@/lib/session";
 import { signOut } from "@/lib/actions/auth";
-import { hasAiConnections, hasCampaigns, hasOperations, hasBrandCenter, hasSocialCenter, hasOutdoor, hasPromotions, hasStoreManager } from "@/lib/data/features";
+import { hasAiConnections, hasCampaigns, hasOperations, hasBrandCenter, hasTeamChat, hasSocialCenter, hasOutdoor, hasPromotions, hasStoreManager } from "@/lib/data/features";
 
 export default async function WorkspaceLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string; org: string }> }) {
   const { org } = await params;
@@ -28,7 +28,8 @@ export default async function WorkspaceLayout({ children, params }: { children: 
   const socialCenter = await hasSocialCenter();
   const operations = await hasOperations();
   const brandCenter = await hasBrandCenter();
-  const open = WORKSPACE_MODULES.filter((m) => canOpen(m, can, ws.business_types) && ((m.key !== "operations" && m.key !== "mediaKit") || operations) && (m.key !== "promotions" || promos) && (m.key !== "outdoor" || outdoor) && (m.key !== "store" || store) && (m.key !== "purchasing" || purchasing) && (m.key !== "integrations" || integrations) && (m.key !== "social" || socialCenter) && (m.key !== "brand" || brandCenter));
+  const teamChat = await hasTeamChat();
+  const open = WORKSPACE_MODULES.filter((m) => canOpen(m, can, ws.business_types) && ((m.key !== "operations" && m.key !== "mediaKit") || operations) && (m.key !== "promotions" || promos) && (m.key !== "outdoor" || outdoor) && (m.key !== "store" || store) && (m.key !== "purchasing" || purchasing) && (m.key !== "integrations" || integrations) && (m.key !== "social" || socialCenter) && (m.key !== "brand" || brandCenter) && (m.key !== "teamChat" || teamChat));
   const groups = (["work", "business", "market", "admin"] as ModuleGroup[])
     .map((g) => ({ label: tm(`group_${g}`), items: open.filter((m) => m.group === g).map((m) => ({ href: m.href, label: tm(m.key), icon: m.key })) }))
     .filter((g) => g.items.length);

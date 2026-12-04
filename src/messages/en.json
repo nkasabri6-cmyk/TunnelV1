@@ -174,7 +174,8 @@
     "social": "Marketing & Social",
     "operations": "Operations",
     "mediaKit": "Media kit",
-    "brand": "Brand center"
+    "brand": "Brand center",
+    "teamChat": "Team chat"
   },
   "planned": {
     "orders": "Orders",
@@ -4316,5 +4317,31 @@
     "e_upload": "Upload failed.",
     "e_badImage": "That file isn't a valid image.",
     "e_tooLate": "Photos can be added up to 30 days after the review."
+  },
+  "teamChat": {
+    "title": "Team chat",
+    "channels": "Channels",
+    "projects": "Projects",
+    "general": "general",
+    "newChannel": "New channel",
+    "channelName": "Channel name",
+    "create": "Create channel",
+    "message": "Write a message…",
+    "send": "Send",
+    "attach": "Attach a file",
+    "you": "You",
+    "removedFile": "File removed",
+    "empty": "No messages yet. Write the first one.",
+    "generalHint": "Everyone in the workspace sees this channel.",
+    "topicHint": "A topic channel for everyone in the workspace.",
+    "projectHint": "Only the people on this project see this channel.",
+    "privacy": "The chat is internal to the team. Customers and suppliers don't see it.",
+    "projectChat": "Project chat",
+    "e_empty": "Write a message.",
+    "e_tooMany": "Too many messages in a minute. Wait a moment.",
+    "e_failed": "The message wasn't sent. Try again.",
+    "e_name": "Write a channel name.",
+    "e_duplicate": "A channel with this name exists.",
+    "e_forbidden": "Not allowed."
   }
 }

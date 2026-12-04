@@ -984,6 +984,13 @@ begin
              'הלוגו תמיד על רקע בהיר. מרווח של חצי גובה הלוגו מכל צד. לא למתוח ולא לשנות צבעים.'
         from public.organizations where slug = 'almond-bakery-demo'$s$;
   end if;
+  -- team chat (M52): a short morning thread in the agency's general channel
+  if to_regclass('public.team_channels') is not null then
+    perform demo.act('agency_owner');
+    execute $s$select public.send_team_message(public.team_general_channel(demo.org('gal-agency-demo')), 'בוקר טוב! היום סוגרים את הפוסטים של צעד לשבוע הבא.')$s$;
+    perform demo.act('agency_employee');
+    execute $s$select public.send_team_message(public.team_general_channel(demo.org('gal-agency-demo')), 'עליי. אעלה טיוטות עד הצהריים.')$s$;
+  end if;
   -- today's automatic outdoor reminders (M49), as the daily scheduler would queue them
   if to_regprocedure('public.outdoor_reminders_run(date)') is not null then perform public.outdoor_reminders_run(current_date); end if;
   update demo.marker set seeded_at = now(), seed_runs = seed_runs + 1;

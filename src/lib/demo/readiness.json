@@ -146,12 +146,12 @@
   "id": "12",
   "title": "TUNNEL Business OS",
   "counts": {
-   "done": 13,
+   "done": 14,
    "built": 4,
    "partial": 11,
    "db": 2,
    "external": 0,
-   "missing": 1
+   "missing": 0
   },
   "total": 31
  },
@@ -237,12 +237,12 @@
   "id": "19",
   "title": "צ׳אטים ותקשורת",
   "counts": {
-   "done": 5,
+   "done": 7,
    "built": 4,
    "partial": 2,
    "db": 0,
    "external": 0,
-   "missing": 4
+   "missing": 2
   },
   "total": 15
  },
@@ -549,12 +549,12 @@
   "id": "X10",
   "title": "Business OS — השלמה",
   "counts": {
-   "done": 9,
+   "done": 11,
    "built": 2,
    "partial": 11,
    "db": 1,
    "external": 0,
-   "missing": 2
+   "missing": 0
   },
   "total": 25
  },
@@ -796,12 +796,12 @@
   "id": "Y4",
   "title": "Operations Center",
   "counts": {
-   "done": 1,
+   "done": 2,
    "built": 0,
    "partial": 4,
    "db": 0,
    "external": 0,
-   "missing": 5
+   "missing": 4
   },
   "total": 10
  },
