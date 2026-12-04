@@ -277,11 +277,11 @@
   "title": "תשלומים ומודל הכנסות",
   "counts": {
    "done": 8,
-   "built": 8,
-   "partial": 5,
+   "built": 10,
+   "partial": 4,
    "db": 0,
    "external": 0,
-   "missing": 4
+   "missing": 3
   },
   "total": 25
  },
@@ -303,9 +303,9 @@
   "title": "TUNNEL Super Admin",
   "counts": {
    "done": 2,
-   "built": 3,
+   "built": 4,
    "partial": 3,
-   "db": 3,
+   "db": 2,
    "external": 0,
    "missing": 27
   },

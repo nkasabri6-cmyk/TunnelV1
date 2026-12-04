@@ -16,6 +16,10 @@ function errorKey(msg: string) {
   if (msg.includes("reason")) return "reason";
   if (msg.includes("paid out")) return "paidOut";
   if (msg.includes("forbidden")) return "forbidden";
+  if (msg.includes("already open")) return "disputeOpen";
+  if (msg.includes("nothing paid")) return "nothing";
+  if (msg.includes("closed")) return "disputeClosed";
+  if (msg.includes("document number")) return "docNumber";
   return "failed";
 }
 const refresh = () => revalidatePath("/", "layout");
@@ -89,4 +93,74 @@ export async function markPayout(_: PayState, f: FormData): Promise<PayState> {
   if (error) return { error: errorKey(error.message) };
   refresh();
   return { ok: "confirmed" };
+}
+
+const shekels = (v: FormDataEntryValue | null) => { const n = Number(String(v ?? "").replace(",", ".")); return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : null; };
+
+/** Customer: open a dispute on a paid order (TUNNEL holds no money — the business's payout for it is frozen). */
+export async function openDispute(_: PayState, f: FormData): Promise<PayState> {
+  if (!(await getUser())) return { error: "forbidden" };
+  const order = uuid.safeParse(f.get("order"));
+  const reason = z.enum(["not_delivered", "not_as_described", "quality", "double_charge", "other"]).safeParse(f.get("reason"));
+  const details = z.string().trim().min(10).max(2000).safeParse(f.get("details"));
+  const amount = shekels(f.get("amount"));
+  if (!order.success || !reason.success) return { error: "failed" };
+  if (!details.success) return { error: "details" };
+  if (!amount) return { error: "amount" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("open_dispute", { p_order: order.data, p_reason: reason.data, p_details: details.data, p_amount: amount });
+  if (error) return { error: errorKey(error.message) };
+  refresh(); return { ok: "disputeOpened" };
+}
+
+/** Business: answer a dispute, optionally refunding (the business returns the money itself). */
+export async function replyDispute(_: PayState, f: FormData): Promise<PayState> {
+  if (!(await getUser())) return { error: "forbidden" };
+  const id = uuid.safeParse(f.get("dispute")); const reply = z.string().trim().min(2).max(2000).safeParse(f.get("reply"));
+  if (!id.success) return { error: "failed" };
+  if (!reply.success) return { error: "reason" };
+  const raw = String(f.get("refund") ?? "").trim();
+  const amount = raw ? shekels(raw) : null;
+  if (raw && !amount) return { error: "amount" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("reply_dispute", { p_dispute: id.data, p_reply: reply.data, p_refund: amount });
+  if (error) return { error: errorKey(error.message) };
+  refresh(); return { ok: amount ? "disputeRefunded" : "disputeReplied" };
+}
+
+/** Customer: withdraw the dispute or ask TUNNEL to decide. */
+export async function disputeAction(_: PayState, f: FormData): Promise<PayState> {
+  if (!(await getUser())) return { error: "forbidden" };
+  const id = uuid.safeParse(f.get("dispute")); const action = z.enum(["withdraw", "escalate"]).safeParse(f.get("action"));
+  if (!id.success || !action.success) return { error: "failed" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("dispute_customer_action", { p_dispute: id.data, p_action: action.data });
+  if (error) return { error: errorKey(error.message) };
+  refresh(); return { ok: action.data === "withdraw" ? "disputeWithdrawn" : "disputeEscalated" };
+}
+
+/** TUNNEL finance: decide — refund an amount or reject with a written reason. */
+export async function resolveDispute(_: PayState, f: FormData): Promise<PayState> {
+  if (!(await getUser())) return { error: "forbidden" };
+  const id = uuid.safeParse(f.get("dispute")); const note = z.string().trim().min(5).max(2000).safeParse(f.get("note"));
+  if (!id.success) return { error: "failed" };
+  if (!note.success) return { error: "reason" };
+  const raw = String(f.get("refund") ?? "").trim();
+  const amount = raw ? shekels(raw) : 0;
+  if (raw && !amount) return { error: "amount" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("resolve_dispute", { p_dispute: id.data, p_refund: amount ?? 0, p_note: note.data });
+  if (error) return { error: errorKey(error.message) };
+  refresh(); return { ok: amount ? "disputeRefunded" : "disputeRejected" };
+}
+
+/** Business: record the credit note its accounting provider issued for a refund (TUNNEL issues no tax documents). */
+export async function creditNote(_: PayState, f: FormData): Promise<PayState> {
+  if (!(await getUser())) return { error: "forbidden" };
+  const id = uuid.safeParse(f.get("refund")); const status = z.enum(["awaiting_provider", "issued", "not_required"]).safeParse(f.get("status"));
+  if (!id.success || !status.success) return { error: "failed" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_credit_note", { p_refund: id.data, p_status: status.data, p_ref: String(f.get("ref") ?? "").slice(0, 60) });
+  if (error) return { error: errorKey(error.message) };
+  refresh(); return { ok: "creditSaved" };
 }

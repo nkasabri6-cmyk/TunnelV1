@@ -3,6 +3,7 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { hasPayments } from "@/lib/data/features";
+import { FinanceChecks } from "@/components/payments/finance-checks";
 import { shekel } from "@/lib/domain/pricing";
 import { requireWorkspace } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
@@ -67,6 +68,7 @@ export default async function Settlements({ params }: { params: Promise<{ locale
           ))}
         </ul>
       )}
+      <FinanceChecks vendor={ws.id} />
     </div>
   );
 }

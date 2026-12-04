@@ -60,3 +60,10 @@ export const hasStoreComplete = cache(async () => {
   const { error } = await supabase.from("vendor_pages").select("availability").limit(1);
   return !error;
 });
+
+/** M35: disputes, credit-note tracking, reconciliation, finance report. */
+export const hasDisputes = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("payment_disputes").select("id").limit(1);
+  return !error;
+});

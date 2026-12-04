@@ -6,6 +6,7 @@ import { TextField } from "@/components/ui/field";
 import { PayForm } from "@/components/payments/pay-form";
 import { createPayout, markPayout } from "@/lib/actions/payments";
 import { hasPayments } from "@/lib/data/features";
+import { FinanceChecks } from "@/components/payments/finance-checks";
 import { shekel } from "@/lib/domain/pricing";
 import { requireStaff } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
@@ -76,6 +77,7 @@ export default async function Payouts({ params }: { params: Promise<{ locale: Lo
           ))}
         </ul>
       )}
+      <FinanceChecks vendor={null} />
     </div>
   );
 }

@@ -54,6 +54,42 @@ S = {
  "e_reason": ("צריך סיבה.", "السبب مطلوب.", "A reason is needed."), "e_paidOut": ("הכסף כבר הועבר לעסק — ההחזר מטופל ע״י כספים ב-TUNNEL.", "حُوّل المال للعمل — يعالج الاسترداد فريق المالية.", "Already paid out — TUNNEL finance handles this refund."),
  "e_failed": ("הפעולה נכשלה.", "فشلت العملية.", "That didn't work."),
 }
+# M35: disputes, credit notes, reconciliation, report
+S.update({
+ "ev_dispute_opened": ("נפתחה מחלוקת", "فُتح نزاع", "Dispute opened"), "ev_dispute_resolved_refund": ("המחלוקת נסגרה בהחזר", "أُغلق النزاع باسترداد", "Dispute closed with a refund"),
+ "ev_dispute_rejected": ("המחלוקת נדחתה", "رُفض النزاع", "Dispute rejected"), "ev_dispute_withdrawn": ("המחלוקת בוטלה", "سُحب النزاع", "Dispute withdrawn"),
+ "disputes": ("מחלוקות", "النزاعات", "Disputes"), "disputeOpen": ("יש בעיה עם ההזמנה או התשלום?", "هل هناك مشكلة في الطلب أو الدفع؟", "Problem with this order or payment?"),
+ "disputeHint": ("העסק יקבל את הפנייה ויוכל להחזיר כסף. אם לא תגיעו להסכמה — TUNNEL יחליט. עד ההחלטה הכסף של ההזמנה לא מועבר לעסק.", "سيتلقى العمل الطلب ويمكنه الاسترداد. إن لم تتفقا — يقرر TUNNEL. حتى القرار لا يُحوَّل مال الطلب للعمل.", "The business gets your request and can refund. If you don't agree, TUNNEL decides. Until then the order's money isn't paid out to the business."),
+ "disputeReason": ("מה הבעיה?", "ما المشكلة؟", "What's wrong?"), "disputeDetails": ("פרטים", "التفاصيل", "Details"), "disputeAmount": ("סכום מבוקש (₪)", "المبلغ المطلوب (₪)", "Amount requested (₪)"),
+ "upTo": ("עד {amount}", "حتى {amount}", "Up to {amount}"), "disputeSubmit": ("פתיחת מחלוקת", "فتح نزاع", "Open dispute"),
+ "dr_not_delivered": ("לא סופק", "لم يُسلَّم", "Not delivered"), "dr_not_as_described": ("לא כמו שהוזמן", "ليس كما طُلب", "Not as ordered"), "dr_quality": ("בעיית איכות", "مشكلة جودة", "Quality problem"),
+ "dr_double_charge": ("חיוב כפול", "خصم مزدوج", "Charged twice"), "dr_other": ("אחר", "أخرى", "Other"),
+ "ds_open": ("פתוחה", "مفتوح", "Open"), "ds_vendor_replied": ("העסק השיב", "ردّ العمل", "Business replied"), "ds_escalated": ("ממתינה להחלטת TUNNEL", "بانتظار قرار TUNNEL", "Waiting for TUNNEL's decision"),
+ "ds_resolved_refund": ("הוחזר כסף", "تم الاسترداد", "Refunded"), "ds_rejected": ("נדחתה", "رُفض", "Rejected"), "ds_withdrawn": ("בוטלה", "سُحب", "Withdrawn"),
+ "vendorReply": ("תשובת העסק", "رد العمل", "Business's reply"), "decision": ("החלטה", "القرار", "Decision"),
+ "escalate": ("לבקש החלטה מ-TUNNEL", "طلب قرار من TUNNEL", "Ask TUNNEL to decide"), "withdraw": ("ביטול המחלוקת", "سحب النزاع", "Withdraw dispute"),
+ "disputeReply": ("שליחת תשובה", "إرسال الرد", "Send reply"), "disputeReplyLabel": ("תשובה ללקוח", "الرد على العميل", "Reply to the customer"),
+ "disputeRefundOptional": ("החזר כספי (₪, לא חובה)", "استرداد (₪، اختياري)", "Refund (₪, optional)"),
+ "heldNote": ("כל עוד המחלוקת פתוחה, הכסף של ההזמנה לא נכלל בהעברה הבאה.", "طالما النزاع مفتوح لا يُشمل مال الطلب في التحويل التالي.", "While the dispute is open, this order's money isn't included in the next payout."),
+ "disputeOpened": ("המחלוקת נפתחה. העסק קיבל הודעה.", "فُتح النزاع وأُبلغ العمل.", "Dispute opened. The business was notified."), "disputeReplied": ("התשובה נשלחה.", "أُرسل الرد.", "Reply sent."),
+ "disputeRefunded": ("ההחזר נרשם והמחלוקת נסגרה.", "سُجّل الاسترداد وأُغلق النزاع.", "Refund recorded and dispute closed."), "disputeRejected": ("המחלוקת נדחתה עם נימוק.", "رُفض النزاع مع التعليل.", "Dispute rejected with a reason."),
+ "disputeWithdrawn": ("המחלוקת בוטלה.", "سُحب النزاع.", "Dispute withdrawn."), "disputeEscalated": ("הבקשה הועברה ל-TUNNEL.", "أُحيل الطلب إلى TUNNEL.", "Sent to TUNNEL to decide."),
+ "e_disputeOpen": ("כבר יש מחלוקת פתוחה להזמנה הזו.", "يوجد نزاع مفتوح لهذا الطلب.", "There's already an open dispute on this order."), "e_disputeClosed": ("המחלוקת כבר נסגרה.", "النزاع مغلق.", "This dispute is already closed."),
+ "e_details": ("כתבו לפחות 10 תווים.", "اكتب 10 أحرف على الأقل.", "Write at least 10 characters."), "e_docNumber": ("צריך מספר מסמך.", "رقم المستند مطلوب.", "A document number is needed."),
+ "creditNotes": ("זיכויים", "إشعارات الدائن", "Credit notes"), "creditHint": ("TUNNEL לא מפיקה מסמכי מס. רשמו כאן את מספר הזיכוי שהפיקה מערכת הנהלת החשבונות שלכם.", "لا يصدر TUNNEL مستندات ضريبية. سجّل هنا رقم الإشعار من نظام المحاسبة لديك.", "TUNNEL issues no tax documents. Record the credit note number from your accounting system here."),
+ "cn_awaiting_provider": ("ממתין לזיכוי ממערכת החשבונות", "بانتظار الإشعار من المحاسبة", "Waiting for your accounting credit note"), "cn_issued": ("זיכוי הופק", "صدر الإشعار", "Credit note issued"), "cn_not_required": ("לא נדרש", "غير مطلوب", "Not required"),
+ "creditRef": ("מספר זיכוי", "رقم الإشعار", "Credit note number"), "creditSave": ("שמירה", "حفظ", "Save"), "creditSaved": ("נשמר.", "تم الحفظ.", "Saved."),
+ "report": ("דוח תשלומים", "تقرير المدفوعات", "Payments report"), "month": ("חודש", "الشهر", "Month"), "r_payments": ("תשלומים", "مدفوعات", "Payments"), "r_collected": ("נגבה", "حُصّل", "Collected"),
+ "r_refunded": ("הוחזר", "أُعيد", "Refunded"), "r_commission": ("עמלה + מע״מ", "عمولة + ضريبة", "Commission + VAT"), "r_net": ("נטו לעסק", "الصافي للعمل", "Net to business"), "r_disputes": ("מחלוקות", "نزاعات", "Disputes"),
+ "reconcile": ("התאמת תשלומים", "مطابقة المدفوعات", "Payment reconciliation"), "reconcileOk": ("הכול מתאים: תשלומים, החזרים, סטטוסים ושורות ההתחשבנות.", "كل شيء متطابق.", "Everything matches: payments, refunds, statuses and settlement lines."),
+ "reconcileIssues": ("נמצאו {n} פערים לבדיקה", "وُجدت {n} فروقات", "{n} mismatches to check"), "expected": ("צפוי", "متوقع", "Expected"), "actual": ("בפועל", "فعلي", "Actual"),
+ "k_overpaid": ("שולם יותר מסכום ההזמנה", "دُفع أكثر من قيمة الطلب", "Paid more than the order total"), "k_refunds_mismatch": ("סכום ההחזרים לא תואם", "مجموع الاستردادات غير متطابق", "Refunds don't add up"),
+ "k_status_mismatch": ("סטטוס תשלום לא תואם", "حالة الدفع غير متطابقة", "Payment status doesn't match"), "k_settlement_mismatch": ("שורת התחשבנות לא תואמת", "سطر التسوية غير متطابق", "Settlement line doesn't match"),
+ "k_settlement_missing": ("חסרה שורת התחשבנות", "سطر التسوية مفقود", "Settlement line missing"),
+ "adminDisputes": ("מחלוקות", "النزاعات", "Disputes"), "adminDisputesSub": ("מחלוקות פתוחות ומחלוקות שהועברו להחלטה. החזר עובר במסלול ההחזרים הרגיל; דחייה מחייבת נימוק.", "النزاعات المفتوحة والمحالة للقرار.", "Open and escalated disputes. A refund uses the normal refund path; a rejection needs a reason."),
+ "resolveNote": ("נימוק ההחלטה (נשלח ללקוח)", "سبب القرار (يُرسل للعميل)", "Reason for the decision (sent to the customer)"), "resolveRefund": ("החזר (₪) — השאירו ריק לדחייה", "استرداد (₪) — اتركه فارغًا للرفض", "Refund (₪) — leave empty to reject"),
+ "resolve": ("החלטה", "قرار", "Decide"), "noDisputes": ("אין מחלוקות פתוחות.", "لا نزاعات مفتوحة.", "No open disputes."), "closedDisputes": ("נסגרו לאחרונה", "أُغلقت مؤخرًا", "Recently closed"),
+})
 for i, loc in enumerate(["he", "ar", "en"]):
     p = pathlib.Path(f"src/messages/{loc}.json"); d = json.loads(p.read_text())
     d["pay"] = {k: v[i] for k, v in S.items()}

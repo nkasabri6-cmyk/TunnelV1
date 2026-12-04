@@ -124,6 +124,8 @@ with sync_playwright() as p:
     be("דנה לוי")
     pg.goto(f"{BASE}/v/orly-print-demo#packages", wait_until="networkidle")
     card = pg.get_by_test_id("store-packages").locator("li", has_text="חבילת אירוע")
+    if card.locator("summary").count():  # bundles that can be bought outright keep "request" one click away
+        card.locator("summary").first.click()
     card.get_by_label("הערה לעסק (לא חובה)").fill("לאירוע ב-20 לחודש")
     card.get_by_role("button", name="בקשת החבילה").click()
     seen(card.get_by_text("הבקשה נשלחה לעסק."), "bundle requested")

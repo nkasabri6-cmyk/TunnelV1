@@ -1,7 +1,7 @@
 """Strings for Store Manager completion (M33): bundles to cart, availability, policies, customers, admin quality. Run: python3 scripts/i18n/store2.py"""
 import json, pathlib
 STORE = {
- "addPackage": ("הוספת החבילה לסל", "إضافة الحزمة إلى السلة", "Add bundle to cart"), "pkgOr": ("או", "أو", "or"),
+ "buyPackage": ("הוספת החבילה לסל", "إضافة الحزمة إلى السلة", "Add bundle to cart"), "pkgOr": ("או", "أو", "or"),
  "pkgBriefTitle": ("כמה פרטים לחבילה", "بعض التفاصيل للحزمة", "A few details for the bundle"), "pkgAdded": ("החבילה בסל.", "الحزمة في السلة.", "Bundle is in your cart."), "toCart": ("לסל", "إلى السلة", "Go to cart"),
  "pkgSave": ("חיסכון של {amount} לעומת קנייה בנפרד", "توفير {amount} مقارنة بالشراء المنفصل", "Save {amount} vs buying separately"),
  "pkgInCart": ("חלק מחבילה", "جزء من حزمة", "Part of a bundle"), "pkgPriceLine": ("מחיר חבילה: {title}", "سعر الحزمة: {title}", "Bundle price: {title}"),

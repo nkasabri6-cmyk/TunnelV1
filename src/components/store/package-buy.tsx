@@ -17,7 +17,7 @@ export function PackageBuy({ pkg, fields, signedIn, loginHref }: { pkg: string; 
   const [show, setShow] = useState(false);
   const [msg, setMsg] = useState<{ ok?: boolean; error?: string } | null>(null);
   const [pending, start] = useTransition();
-  if (!signedIn) return <Link href={loginHref} className={buttonClass("primary")}>{t("addPackage")}</Link>;
+  if (!signedIn) return <Link href={loginHref} className={buttonClass("primary")}>{t("buyPackage")}</Link>;
   if (msg?.ok) return (
     <p role="status" className="flex flex-wrap items-center gap-3 rounded-[14px] bg-ok/10 p-3 font-semibold text-ok">
       {t("pkgAdded")} <Link href="/cart" className={buttonClass("primary", "sm")}>{t("toCart")}</Link>
@@ -37,7 +37,7 @@ export function PackageBuy({ pkg, fields, signedIn, loginHref }: { pkg: string; 
           <BriefForm fields={fields} value={brief} onChange={setBrief} errors={show ? errs : []} />
         </fieldset>
       )}
-      <Button type="button" onClick={() => (!open && fields.length ? setOpen(true) : submit())} disabled={pending} aria-busy={pending}>{t("addPackage")}</Button>
+      <Button type="button" onClick={() => (!open && fields.length ? setOpen(true) : submit())} disabled={pending} aria-busy={pending}>{t("buyPackage")}</Button>
       {msg?.error && <p role="alert" className="text-sm text-bad">{t.has(`e_${msg.error}`) ? t(`e_${msg.error}`) : t("e_saveFailed")}</p>}
     </div>
   );
