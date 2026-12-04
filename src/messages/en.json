@@ -4118,5 +4118,24 @@
     "e_slug": "Invalid id.",
     "e_validation": "A field isn't valid.",
     "e_failed": "That didn't work."
+  },
+  "versions": {
+    "title": "Versions and revision rounds",
+    "roundsOf": "{used} of {included} revision rounds",
+    "roundsUsed": "{used, plural, one {1 revision round} other {# revision rounds}}",
+    "extraBuyer": "You've used more revision rounds than included — extra changes may cost more, depending on the business.",
+    "extraVendor": "The customer is past the included rounds — you can quote for extra changes.",
+    "version": "Version {n}",
+    "waiting": "Waiting for a decision",
+    "d_approved": "Approved",
+    "d_changes": "Changes requested",
+    "finals": "Final files",
+    "includedTitle": "Included revision rounds",
+    "includedLabel": "Revision rounds included in the price",
+    "includedHint": "Shown to the customer before ordering and on the order. Leave empty if not relevant.",
+    "save": "Save",
+    "saved": "Saved.",
+    "error": "Couldn't save.",
+    "includedChip": "{n, plural, =0 {No revision rounds} one {1 revision round included} other {# revision rounds included}}"
   }
 }

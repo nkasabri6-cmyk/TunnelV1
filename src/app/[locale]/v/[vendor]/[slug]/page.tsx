@@ -89,6 +89,7 @@ export default async function ProductPage({ params }: P) {
               <ul className="mt-5 flex flex-wrap gap-2 text-sm">
                 <li className="inline-flex h-9 items-center gap-1.5 rounded-full bg-mist px-3"><IconClock className="size-4" />{t("leadDays", { count: f.lead_time_days })}</li>
                 {ful && <li className="inline-flex h-9 items-center gap-1.5 rounded-full bg-mist px-3"><IconTruck className="size-4" />{ful}</li>}
+                {typeof f.revisions === "number" && <li className="inline-flex h-9 items-center gap-1.5 rounded-full bg-mist px-3" data-testid="revisions-chip">{(await getTranslations("versions"))("includedChip", { n: f.revisions })}</li>}
               </ul>
               {f.description && <div lang={f.content_locale} className="mt-6 max-w-[65ch] whitespace-pre-line leading-relaxed">{f.description}</div>}
               <ol className="mt-8 grid gap-3 sm:grid-cols-3">

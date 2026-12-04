@@ -21,6 +21,7 @@ import { createClient } from "@/lib/supabase/server";
 import { hasPayments } from "@/lib/data/features";
 import { CustomerPayment, VendorPayment } from "@/components/payments/sections";
 import { OrderStages } from "@/components/orders/order-stages";
+import { OrderVersions } from "@/components/orders/order-versions";
 
 type Order = { id: string; number: string; status: OrderStatus; buyer_org_id: string; vendor_org_id: string; buyer_user_id: string; fulfillment: string;
   shipping_address: Record<string, string> | null; buyer_note: string | null; subtotal: number; discount?: number; shipping: number; vat: number; vat_exempt: boolean;
@@ -94,6 +95,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
             </ul>
           </section>
           {side === "vendor" && <OrderWork ws={ws} order={o} locale={locale} canManage={can("projects.manage")} />}
+          <OrderVersions order={o.id} side={side} />
           <section aria-labelledby="files">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="files" className="text-xl font-extrabold">{tf("title")}</h2>

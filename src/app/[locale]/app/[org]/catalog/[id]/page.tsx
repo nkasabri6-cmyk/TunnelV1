@@ -3,6 +3,8 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { OfferingEditor } from "@/components/catalog/offering-editor";
+import { RevisionsForm } from "@/components/orders/revisions-form";
+import { hasVersions } from "@/lib/data/features";
 import { BlockDayForm, BookingSettings } from "@/components/booking/settings";
 import { unblockDay } from "@/lib/actions/booking";
 import { hasBooking } from "@/lib/data/features";
@@ -58,6 +60,12 @@ export default async function EditOffering({ params }: { params: Promise<{ local
           shipping_fee: f.shipping_fee, translations: f.translations ?? {}, config: cfg,
         }}
       />
+      {f.kind !== "physical" && (await hasVersions()) && (
+        <section aria-labelledby="revs" className="mt-10 rounded-[20px] bg-paper p-5 ring-1 ring-line">
+          <h2 id="revs" className="text-xl font-extrabold">{(await getTranslations("versions"))("includedTitle")}</h2>
+          <div className="mt-3"><RevisionsForm id={f.id} value={f.revisions ?? null} /></div>
+        </section>
+      )}
       {booking && cfg.pricing.mode !== "quote" && (
         <section aria-labelledby="booking" className="mt-10 grid gap-6 rounded-[20px] bg-paper p-5 ring-1 ring-line lg:grid-cols-2">
           <div>

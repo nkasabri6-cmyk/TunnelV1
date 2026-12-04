@@ -646,6 +646,11 @@ begin
     (agency, 'expense', 25000, current_date - 20, 'software', 'מנויי תוכנה', null, null, null, demo.uid('agency_owner')),
     (agency, 'expense', 450000, current_date - 25, 'rent', 'שכירות משרד', null, null, null, demo.uid('agency_owner'));
 
+  -- versions (M46): products that include revision rounds
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'offerings' and column_name = 'revisions') then
+    execute $s$ update public.offerings set revisions = 2 where slug in ('logo', 'copy-pack') and org_id in (select id from public.organizations where slug in ('nour-design-demo', 'wordsmith-demo')) $s$;
+  end if;
+
   -- finance center (M42): collection, supplier bills, recurring items, budgets, media pass-through
   if to_regclass('public.bills') is not null then
     execute $s$

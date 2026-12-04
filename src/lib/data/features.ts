@@ -130,3 +130,10 @@ export const hasSuperAdmin = cache(async () => {
   const { error } = await supabase.from("profiles").select("suspended_at").limit(1);
   return !error;
 });
+
+/** M46: versions and revision rounds on orders. */
+export const hasVersions = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("offerings").select("revisions").limit(1);
+  return !error;
+});

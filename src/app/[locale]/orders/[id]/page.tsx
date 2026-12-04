@@ -25,6 +25,7 @@ import { createClient } from "@/lib/supabase/server";
 import { hasPayments } from "@/lib/data/features";
 import { CustomerPayment } from "@/components/payments/sections";
 import { OrderStages } from "@/components/orders/order-stages";
+import { OrderVersions } from "@/components/orders/order-versions";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -108,6 +109,7 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
 
         <div className="mt-5 grid gap-5">
           <OrderStages order={o.id} side="buyer" canMove={false} fulfillment={o.fulfillment} status={o.status} />
+          <OrderVersions order={o.id} side="buyer" />
           {latestProof && !decided && open && !decisionsError && <ProofCard order={o.id} file={latestProof.id} fileName={latestProof.name} />}
           {latestProof && decided && (
             <p className={`rounded-[18px] p-4 font-semibold ${decided.decision === "approved" ? "bg-ok/10 text-ok" : "bg-wine-tint text-wine"}`}>
