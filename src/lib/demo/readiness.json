@@ -523,12 +523,12 @@
   "id": "X8",
   "title": "מעקב הזמנות ושירות",
   "counts": {
-   "done": 0,
+   "done": 5,
    "built": 0,
-   "partial": 4,
+   "partial": 2,
    "db": 0,
    "external": 0,
-   "missing": 3
+   "missing": 0
   },
   "total": 7
  },

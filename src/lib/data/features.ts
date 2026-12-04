@@ -116,3 +116,10 @@ export const hasClientCenter = cache(async () => {
   const { error } = await supabase.from("deals").select("id").limit(1);
   return !error;
 });
+
+/** M44: order stages per field. */
+export const hasOrderStages = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("order_flow_stages").select("key").limit(1);
+  return !error;
+});

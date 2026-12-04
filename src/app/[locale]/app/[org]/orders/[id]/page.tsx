@@ -20,6 +20,7 @@ import { orderAgain } from "@/lib/actions/home";
 import { createClient } from "@/lib/supabase/server";
 import { hasPayments } from "@/lib/data/features";
 import { CustomerPayment, VendorPayment } from "@/components/payments/sections";
+import { OrderStages } from "@/components/orders/order-stages";
 
 type Order = { id: string; number: string; status: OrderStatus; buyer_org_id: string; vendor_org_id: string; buyer_user_id: string; fulfillment: string;
   shipping_address: Record<string, string> | null; buyer_note: string | null; subtotal: number; discount?: number; shipping: number; vat: number; vat_exempt: boolean;
@@ -143,6 +144,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
             {o.shipping_address && <dd className="text-ink-soft">{[o.shipping_address.street, o.shipping_address.city, o.shipping_address.zip].filter(Boolean).join(", ")} <span dir="ltr">{o.shipping_address.phone}</span></dd>}
             {o.buyer_note && (<><dt className="mt-3 font-semibold">{t("noteToVendor")}</dt><dd className="whitespace-pre-line">{o.buyer_note}</dd></>)}
           </dl>
+          <OrderStages order={o.id} side={side} canMove={side === "vendor" && can("orders.manage")} fulfillment={o.fulfillment} status={o.status} />
           <OrderActions orderId={o.id} moves={moves} outdoor={o.source === "outdoor"} />
           {(await hasPayments()) && (side === "vendor"
             ? <VendorPayment orderId={o.id} canManage={can("finance.manage") || can("orders.manage")} />

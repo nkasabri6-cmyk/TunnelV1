@@ -6,7 +6,7 @@ export type OrderEvent = { id: string; to_status: string | null; note: string | 
 
 /** Order history: status changes, files and proof decisions, oldest first. Shared by the customer and business views. */
 export async function OrderTimeline({ events, tone = "blue", hideEvidence = false }: { events: OrderEvent[]; tone?: "blue" | "wine"; hideEvidence?: boolean }) {
-  const [t, tf, ta, tw, tp, format, locale] = await Promise.all([getTranslations("orders"), getTranslations("files"), getTranslations("app"), getTranslations("work"), getTranslations("pay"), getFormatter(), getLocale()]);
+  const [t, tf, ta, tw, tp, format, locale, tst] = await Promise.all([getTranslations("orders"), getTranslations("files"), getTranslations("app"), getTranslations("work"), getTranslations("pay"), getFormatter(), getLocale(), getTranslations("stages")]);
   // the customer of an outdoor order sees installation photos only after the company approves them (Files section), not as raw upload events
   const list = [...events].filter((e) => !(hideEvidence && e.note?.startsWith("file:evidence:"))).sort((a, b) => a.created_at.localeCompare(b.created_at));
   const split = (note: string) => { const [, kind, ...rest] = note.split(":"); return { kind, rest: rest.join(":") }; };
@@ -17,6 +17,9 @@ export async function OrderTimeline({ events, tone = "blue", hideEvidence = fals
         if (e.note?.startsWith("file:")) {
           const { kind, rest } = split(e.note);
           body = <p><span className="font-semibold">{tf(`event_${kind}`)}</span> <FileName name={rest} /></p>;
+        } else if (e.note?.startsWith("stage:")) {
+          const [head, ...note] = e.note.split("\n");
+          body = <p><span className="font-semibold">{tst("movedTo", { stage: tst(`s_${head.slice(6)}`) })}</span>{note.length > 0 && <span className="block whitespace-pre-line" dir="auto">{note.join("\n")}</span>}</p>;
         } else if (e.note === "work:started") {
           body = <p className="font-semibold">{tw("eventStarted")}</p>;
         } else if (e.note?.startsWith("payment:")) {
