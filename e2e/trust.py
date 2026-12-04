@@ -39,7 +39,7 @@ with sync_playwright() as p:
 
     # ---------------- Dana: comment, then report the work (twice)
     be("דנה לוי")
-    pg.goto(f"{BASE}/he/work", wait_until="networkidle")
+    pg.goto(f"{BASE}/he/work?q=" + "נור חטיב", wait_until="networkidle")  # earlier tests add newer work: search for Nour's
     card = pg.get_by_test_id("work-feed").locator("li").filter(has=pg.locator("a[href*='/v/nour-design-demo']")).first
     work_url = BASE + "/he" + card.locator("a[href*='/work/']").first.get_attribute("href").replace("/he", "", 1)
     pg.goto(work_url, wait_until="networkidle")
