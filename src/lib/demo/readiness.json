@@ -121,11 +121,11 @@
   "title": "מנוע הזמנות והצעות מחיר",
   "counts": {
    "done": 6,
-   "built": 8,
+   "built": 9,
    "partial": 2,
    "db": 0,
    "external": 0,
-   "missing": 1
+   "missing": 0
   },
   "total": 17
  },
@@ -224,12 +224,12 @@
   "id": "18",
   "title": "ניהול פרויקטים ושיתוף פעולה",
   "counts": {
-   "done": 8,
+   "done": 9,
    "built": 2,
    "partial": 4,
    "db": 0,
    "external": 0,
-   "missing": 2
+   "missing": 1
   },
   "total": 16
  },
@@ -278,10 +278,10 @@
   "counts": {
    "done": 8,
    "built": 10,
-   "partial": 5,
+   "partial": 6,
    "db": 0,
    "external": 0,
-   "missing": 2
+   "missing": 1
   },
   "total": 25
  },

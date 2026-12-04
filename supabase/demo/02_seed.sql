@@ -991,6 +991,20 @@ begin
     perform demo.act('agency_employee');
     execute $s$select public.send_team_message(public.team_general_channel(demo.org('gal-agency-demo')), 'עליי. אעלה טיוטות עד הצהריים.')$s$;
   end if;
+  -- milestones (M53): the agency's winter campaign in three paid stages (the first one billed and paid)
+  if to_regclass('public.project_milestones') is not null then
+    perform demo.act('agency_owner');
+    execute $s$
+      with p as (select id from public.projects where title = 'קמפיין חורף — רשת צעד' and org_id = demo.org('gal-agency-demo'))
+      select public.save_milestone(p.id, null, x.t, current_date + x.d, x.a) from p,
+        (values ('קונספט וקריאייטיב', -10, 450000, 1), ('הפקת סרטון ובאנרים', 6, 900000, 2), ('הרצה ודוח ביצועים', 30, 350000, 3)) x(t, d, a, o) order by x.o$s$;
+    execute $s$select public.bill_milestone(m.id) from public.project_milestones m where m.title = 'קונספט וקריאייטיב' and m.org_id = demo.org('gal-agency-demo')$s$;
+    execute $s$insert into public.doc_payments(org_id, document_id, amount, method, reference, paid_on)
+      select m.org_id, m.document_id, d.total, 'bank_transfer', 'העברה 4471', current_date - 2
+        from public.project_milestones m join public.biz_documents d on d.id = m.document_id
+       where m.title = 'קונספט וקריאייטיב' and m.org_id = demo.org('gal-agency-demo')$s$;
+    execute $s$select public.set_milestone_done(m.id, true) from public.project_milestones m where m.title = 'הפקת סרטון ובאנרים' and m.org_id = demo.org('gal-agency-demo')$s$;
+  end if;
   -- today's automatic outdoor reminders (M49), as the daily scheduler would queue them
   if to_regprocedure('public.outdoor_reminders_run(date)') is not null then perform public.outdoor_reminders_run(current_date); end if;
   update demo.marker set seeded_at = now(), seed_runs = seed_runs + 1;

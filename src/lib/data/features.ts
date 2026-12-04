@@ -172,3 +172,10 @@ export const hasTeamChat = cache(async () => {
   const { error } = await supabase.from("team_channels").select("id").limit(1);
   return !error;
 });
+
+/** M53 project milestones with payments. */
+export const hasMilestones = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("project_milestones").select("id").limit(1);
+  return !error;
+});
