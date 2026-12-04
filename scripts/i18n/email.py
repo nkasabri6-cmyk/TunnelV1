@@ -107,6 +107,14 @@ D = {
  "sub": ("כל {n} התבניות, בשלוש שפות, עם נתוני דוגמה. שום מייל לא נשלח מכאן.", "كل القوالب الـ{n} بثلاث لغات وببيانات نموذجية. لا تُرسل أي رسالة من هنا.", "All {n} templates in three languages with sample data. Nothing is sent from here."),
  "pick": ("בחירת תבנית", "اختيار قالب", "Choose a template"), "lang": ("שפה", "اللغة", "Language"),
 }
+E.update({
+ "schedTitle": ("שליחה אוטומטית", "الإرسال التلقائي", "Automatic sending"),
+ "schedOn": ("פעילה: בדיקה כל דקה דרך Supabase (pg_cron).", "مفعّل: فحص كل دقيقة عبر Supabase.", "On: checked every minute by Supabase (pg_cron)."),
+ "schedNoCron": ("לא מתוזמנת בסביבה הזו — נדרשת הפעלת מיגרציה M34 (ראו docs/EMAIL-SCHEDULING.md).", "غير مجدول في هذه البيئة — يلزم تفعيل M34.", "Not scheduled here — migration M34 is needed (see docs/EMAIL-SCHEDULING.md)."),
+ "schedNoSecret": ("מתוזמנת, אבל כתובת השליחה והסוד עוד לא נשמרו ב-Supabase Vault — לכן לא נשלח דבר.", "مجدول، لكن العنوان والسر غير محفوظين في Vault — لذلك لا يُرسل شيء.", "Scheduled, but the dispatch URL and secret aren't in Supabase Vault yet — so nothing is sent."),
+ "schedLast": ("קריאה אחרונה: {status} · {date}", "آخر استدعاء: {status} · {date}", "Last call: {status} · {date}"),
+ "schedDaily": ("גיבוי: Vercel מריץ את התור פעם ביום (מגבלת התוכנית החינמית).", "احتياط: Vercel يشغّل الطابور مرة يوميًا.", "Backup: Vercel runs the queue once a day (free plan limit)."),
+})
 for i, loc in enumerate(["he", "ar", "en"]):
     p = pathlib.Path(f"src/messages/{loc}.json"); d = json.loads(p.read_text())
     d["emailCenter"] = {k: v[i] for k, v in E.items()}

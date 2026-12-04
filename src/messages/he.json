@@ -2632,7 +2632,13 @@
     "e_noServiceKey": "חסר מפתח שרת של Supabase (SUPABASE_SECRET_KEY).",
     "e_noDomain": "הגדירו דומיין שליחה קודם.",
     "e_testFailed": "הבדיקה נכשלה.",
-    "e_notConnected": "אפשר להפעיל שליחה רק אחרי בדיקת חיבור מוצלחת."
+    "e_notConnected": "אפשר להפעיל שליחה רק אחרי בדיקת חיבור מוצלחת.",
+    "schedTitle": "שליחה אוטומטית",
+    "schedOn": "פעילה: בדיקה כל דקה דרך Supabase (pg_cron).",
+    "schedNoCron": "לא מתוזמנת בסביבה הזו — נדרשת הפעלת מיגרציה M34 (ראו docs/EMAIL-SCHEDULING.md).",
+    "schedNoSecret": "מתוזמנת, אבל כתובת השליחה והסוד עוד לא נשמרו ב-Supabase Vault — לכן לא נשלח דבר.",
+    "schedLast": "קריאה אחרונה: {status} · {date}",
+    "schedDaily": "גיבוי: Vercel מריץ את התור פעם ביום (מגבלת התוכנית החינמית)."
   },
   "notifs": {
     "title": "התראות",

@@ -203,6 +203,9 @@ export default async function EmailCenter({ params, searchParams }: { params: Pr
   } else if (tab === "settings") {
     const steps = ["step1", "step2", "step3", "step4", "step5"];
     const s = settings!;
+    // automatic sending schedule (M34): read-only status; absent before the migration
+    const { data: schedData, error: schedErr } = await supabase.rpc("email_scheduler_status");
+    const sched = schedErr ? null : (schedData as { scheduled: boolean; configured: boolean; last_call: { status: number | null; at: string } | null });
     body = (
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className={card} data-testid="connection">
@@ -219,6 +222,14 @@ export default async function EmailCenter({ params, searchParams }: { params: Pr
               <h3 className="mt-6 font-bold">{t("dnsRecords")}</h3>
               <ul className="mt-2 grid gap-2 text-xs" dir="ltr">{s.domain_records.map((r, i) => <li key={i} className="rounded-lg bg-mist p-2 break-all"><b>{r.type}</b> {r.name} — {r.value} <i>({r.status})</i></li>)}</ul>
             </>
+          )}
+          {sched && (
+            <div className="mt-6" data-testid="scheduler">
+              <h3 className="font-bold">{t("schedTitle")}</h3>
+              <p className="mt-1 text-sm">{sched.scheduled && sched.configured ? t("schedOn") : !sched.scheduled ? t("schedNoCron") : t("schedNoSecret")}</p>
+              {sched.last_call && <p className="mt-1 text-xs text-ink-soft">{t("schedLast", { status: String(sched.last_call.status ?? "—"), date: format.dateTime(new Date(sched.last_call.at), { dateStyle: "short", timeStyle: "short" }) })}</p>}
+              <p className="mt-1 text-xs text-ink-soft">{t("schedDaily")}</p>
+            </div>
           )}
           <h3 className="mt-6 font-bold">{t("sendingTitle")}</h3>
           <p className="mt-1 text-sm">{s.sending_enabled ? t("sendingOn") : t("sendingOff")}</p>

@@ -2632,7 +2632,13 @@
     "e_noServiceKey": "ينقص مفتاح خادم Supabase.",
     "e_noDomain": "حدّد نطاق الإرسال أولًا.",
     "e_testFailed": "فشل الفحص.",
-    "e_notConnected": "التفعيل بعد فحص ناجح فقط."
+    "e_notConnected": "التفعيل بعد فحص ناجح فقط.",
+    "schedTitle": "الإرسال التلقائي",
+    "schedOn": "مفعّل: فحص كل دقيقة عبر Supabase.",
+    "schedNoCron": "غير مجدول في هذه البيئة — يلزم تفعيل M34.",
+    "schedNoSecret": "مجدول، لكن العنوان والسر غير محفوظين في Vault — لذلك لا يُرسل شيء.",
+    "schedLast": "آخر استدعاء: {status} · {date}",
+    "schedDaily": "احتياط: Vercel يشغّل الطابور مرة يوميًا."
   },
   "notifs": {
     "title": "الإشعارات",

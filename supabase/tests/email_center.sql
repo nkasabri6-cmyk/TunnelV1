@@ -135,5 +135,10 @@ begin
   select public.email_block_demo() into n;
   if exists (select 1 from public.email_outbox where status = 'queued') then raise exception 'FAIL demo block'; end if; checks := checks + 1;
 
+  -- scheduler (M34): without Vault secrets the tick never calls anything; clients cannot run it
+  execute 'reset role';
+  if public.email_dispatch_tick() is not null then raise exception 'FAIL tick without config'; end if;
+  if has_function_privilege('authenticated', 'public.email_dispatch_tick()', 'execute') or has_function_privilege('anon', 'public.email_dispatch_tick()', 'execute') then raise exception 'FAIL tick grant'; end if;
+  checks := checks + 2;
   raise exception 'EMAIL CENTER TESTS PASSED (% checks)', checks;
 end $$;

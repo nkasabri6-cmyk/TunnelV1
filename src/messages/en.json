@@ -2632,7 +2632,13 @@
     "e_noServiceKey": "The Supabase server key is missing (SUPABASE_SECRET_KEY).",
     "e_noDomain": "Set the sending domain first.",
     "e_testFailed": "The test failed.",
-    "e_notConnected": "Sending can be switched on only after a successful connection test."
+    "e_notConnected": "Sending can be switched on only after a successful connection test.",
+    "schedTitle": "Automatic sending",
+    "schedOn": "On: checked every minute by Supabase (pg_cron).",
+    "schedNoCron": "Not scheduled here — migration M34 is needed (see docs/EMAIL-SCHEDULING.md).",
+    "schedNoSecret": "Scheduled, but the dispatch URL and secret aren't in Supabase Vault yet — so nothing is sent.",
+    "schedLast": "Last call: {status} · {date}",
+    "schedDaily": "Backup: Vercel runs the queue once a day (free plan limit)."
   },
   "notifs": {
     "title": "Notifications",
