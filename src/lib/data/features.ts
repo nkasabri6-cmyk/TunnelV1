@@ -81,3 +81,10 @@ export const hasStoreFont = cache(async () => {
   const { error } = await supabase.from("vendor_pages").select("font").limit(1);
   return !error;
 });
+
+/** M38: Marketing & Social center. */
+export const hasSocialCenter = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("social_posts").select("id").limit(1);
+  return !error;
+});

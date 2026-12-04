@@ -126,6 +126,9 @@ begin
   if to_regclass('public.buyer_campaigns') is not null then
     execute 'delete from public.campaign_lines; delete from public.buyer_campaigns';
   end if;
+  if to_regclass('public.social_posts') is not null then
+    execute 'delete from public.social_metrics; delete from public.social_feedback; delete from public.social_posts; delete from public.social_accounts';
+  end if;
   if to_regclass('public.store_packages') is not null then
     execute 'delete from public.store_views; delete from public.store_packages; delete from public.store_collections';
   end if;
@@ -691,6 +694,41 @@ begin
     perform public.payments_sync(p.order_id) from public.payments p where p.refunded > 0;
   end if;
   -- Store Manager: Orly Print's full store (gallery, contact, collections, featured, a package) and 30 days of view counts
+  -- Marketing & Social center: Linoy runs two client brands; one post published (results typed in by hand), one with the client, two planned
+  if to_regclass('public.social_posts') is not null then
+    perform demo.act('social_manager');
+    perform set_config('tunnel.internal', 'on', true);
+    execute $s$
+      with o as (select id from public.organizations where slug = 'linoy-social-demo'),
+      c as (insert into public.contacts(org_id, kind, name, company, email) select o.id, 'client', x.n, x.n, x.e from o,
+              (values ('קפה נחת', 'hello@nachat-cafe.test'), ('סטודיו פילאטיס גל', 'gal@pilates.test')) x(n, e) returning id, name, org_id),
+      a as (insert into public.social_accounts(org_id, client_id, network, handle, profile_url)
+            select c.org_id, c.id, x.net, x.h, null from c join (values ('קפה נחת', 'instagram', 'nachat.cafe'), ('קפה נחת', 'facebook', 'nachatcafe'),
+                   ('סטודיו פילאטיס גל', 'instagram', 'gal.pilates'), ('סטודיו פילאטיס גל', 'tiktok', 'galpilates')) x(cn, net, h) on x.cn = c.name returning id)
+      insert into public.social_posts(org_id, client_id, title, body, variants, networks, format, scheduled_at, status, published, campaign, created_by)
+      select c.org_id, c.id, x.t, x.b, x.v::jsonb, x.nets, x.f, x.at, x.st, x.pub::jsonb, x.camp, demo.uid('social_manager') from c join (values
+        ('קפה נחת', 'תפריט החורף', 'תפריט החורף כבר כאן ☕ מרק עדשים, שקשוקה בלחם בית ועוגת תמרים חמה. מחכים לכם בנחת.', '{}', array['instagram','facebook'], 'carousel',
+          now() - interval '6 days', 'published', jsonb_build_object('instagram', jsonb_build_object('url', 'https://instagram.com/p/demo-winter', 'at', now() - interval '6 days', 'via', 'manual'),
+            'facebook', jsonb_build_object('url', 'https://facebook.com/nachatcafe/posts/demo-winter', 'at', now() - interval '6 days', 'via', 'manual'))::text, 'חורף'),
+        ('קפה נחת', 'הופעה חיה ביום חמישי', 'ביום חמישי ב-20:00: ערב ג׳אז חי עם יין הבית. מקומות מוגבלים — שריינו בהודעה.', '{"x":"חמישי 20:00 — ג׳אז חי בקפה נחת. שריינו מקום!"}', array['instagram','x'], 'post',
+          now() + interval '3 days', 'in_review', '{}', 'חורף'),
+        ('סטודיו פילאטיס גל', 'שיעור ניסיון חינם', 'מתחילים את השנה בתנועה: שיעור ניסיון ראשון עלינו. קבוצות קטנות, יחס אישי.', '{}', array['instagram','tiktok'], 'reel',
+          now() + interval '8 days', 'draft', '{}', null),
+        ('סטודיו פילאטיס גל', '5 תרגילים לגב', 'חמישה תרגילים פשוטים לגב חזק — לשמור ולנסות בבית.', '{}', array['instagram'], 'carousel',
+          now() + interval '12 days', 'approved', '{}', null)
+      ) x(cn, t, b, v, nets, f, at, st, pub, camp) on x.cn = c.name $s$;
+    execute $s$
+      insert into public.social_feedback(post_id, author_name, decision, comment)
+      select id, 'נטע (קפה נחת)', 'approved', 'מעולה, אפשר לעלות' from public.social_posts where title = 'תפריט החורף';
+      insert into public.social_feedback(post_id, author_name, decision, comment, internal)
+      select id, 'לינוי אשכנזי', 'approved', 'אושר פנימית — תוכן קבוע', true from public.social_posts where title = '5 תרגילים לגב';
+      insert into public.social_metrics(post_id, network, source, reach, impressions, likes, comments, shares, saves, recorded_at, entered_by)
+      select p.id, x.n, 'manual', x.r, x.i, x.l, x.c, x.s, x.sv, now() - interval '1 day', demo.uid('social_manager')
+        from public.social_posts p, (values ('instagram', 4820, 6310, 312, 27, 18, 41), ('facebook', 1960, 2440, 88, 9, 6, 3)) x(n, r, i, l, c, s, sv)
+       where p.title = 'תפריט החורף' $s$;
+    perform set_config('tunnel.internal', 'off', true);
+  end if;
+
   -- Campaign Marketplace: the bakery plans its branch opening as one campaign across several businesses
   if to_regclass('public.buyer_campaigns') is not null then
     perform demo.act('business_customer');

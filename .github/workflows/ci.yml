@@ -97,6 +97,7 @@ jobs:
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/store_complete.py
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/disputes.py
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/ai_connections.py
+      - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/social_center.py
       # Payments (test provider, no money): card, bank transfer, refund, ledger, payout
       - run: psql -q -d tunnel_local -v ON_ERROR_STOP=1 -c "select demo.wipe(); select demo.seed();"
       - run: BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/payments.py

@@ -186,11 +186,11 @@
   "title": "TUNNEL Social Manager",
   "counts": {
    "done": 0,
-   "built": 0,
-   "partial": 0,
+   "built": 12,
+   "partial": 16,
    "db": 0,
    "external": 0,
-   "missing": 34
+   "missing": 6
   },
   "total": 34
  },

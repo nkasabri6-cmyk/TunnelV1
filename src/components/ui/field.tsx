@@ -5,6 +5,7 @@ const control =
 
 type Shared = { label: ReactNode; hint?: ReactNode; error?: string | null; name: string };
 
+/** `name` doubles as the element id; pass `id` when the same field name appears more than once on a page. */
 function Wrap({ label, hint, error, name, children }: Shared & { children: ReactNode }) {
   return (
     <div className="grid gap-1.5">
@@ -21,27 +22,27 @@ const describedBy = (name: string, hint?: ReactNode, error?: string | null) =>
 
 export function TextField({ label, hint, error, name, className = "", ...rest }: Shared & ComponentProps<"input">) {
   return (
-    <Wrap label={label} hint={hint} error={error} name={name}>
-      <input id={name} name={name} className={`${control} ${className}`} aria-invalid={!!error}
-        aria-describedby={describedBy(name, hint, error)} {...rest} />
+    <Wrap label={label} hint={hint} error={error} name={rest.id ?? name}>
+      <input id={rest.id ?? name} name={name} className={`${control} ${className}`} aria-invalid={!!error}
+        aria-describedby={describedBy(rest.id ?? name, hint, error)} {...rest} />
     </Wrap>
   );
 }
 
 export function TextArea({ label, hint, error, name, ...rest }: Shared & ComponentProps<"textarea">) {
   return (
-    <Wrap label={label} hint={hint} error={error} name={name}>
-      <textarea id={name} name={name} className={`${control} min-h-28`} aria-invalid={!!error}
-        aria-describedby={describedBy(name, hint, error)} {...rest} />
+    <Wrap label={label} hint={hint} error={error} name={rest.id ?? name}>
+      <textarea id={rest.id ?? name} name={name} className={`${control} min-h-28`} aria-invalid={!!error}
+        aria-describedby={describedBy(rest.id ?? name, hint, error)} {...rest} />
     </Wrap>
   );
 }
 
 export function SelectField({ label, hint, error, name, children, ...rest }: Shared & ComponentProps<"select">) {
   return (
-    <Wrap label={label} hint={hint} error={error} name={name}>
-      <select id={name} name={name} className={control} aria-invalid={!!error}
-        aria-describedby={describedBy(name, hint, error)} {...rest}>{children}</select>
+    <Wrap label={label} hint={hint} error={error} name={rest.id ?? name}>
+      <select id={rest.id ?? name} name={name} className={control} aria-invalid={!!error}
+        aria-describedby={describedBy(rest.id ?? name, hint, error)} {...rest}>{children}</select>
     </Wrap>
   );
 }
