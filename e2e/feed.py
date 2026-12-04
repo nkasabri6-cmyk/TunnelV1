@@ -44,7 +44,8 @@ with sync_playwright() as p:
     ok(rail("דירוג גבוה מלקוחות").get_by_text("שלטי הצפון").count() == 0, "a business without reviews is not 'top rated'")
     seen(rail("הוזמנו הכי הרבה").get_by_text("צילומי מוצר"), "most ordered comes from delivered orders")
     ok(rail("הוזמנו הכי הרבה").get_by_text("מדבקות בחיתוך").count() == 0, "a pending order doesn't count as popular")
-    seen(rail("שירותים דיגיטליים מכל הארץ").get_by_text("עיצוב לוגו"), "digital services rail")
+    seen(rail("שירותים דיגיטליים מכל הארץ").locator("a[href*='/v/']"), "digital services rail")
+    ok(rail("שירותים דיגיטליים מכל הארץ").get_by_text("כרטיסי ביקור").count() == 0, "a pickup-only print product isn't in the digital rail")
     seen(rail("חדשים ב-TUNNEL"), "new businesses rail")
     ok(pg.get_by_role("heading", name="המועדפים שלך").count() == 0 and pg.get_by_role("heading", name="להזמין שוב").count() == 0, "no personal rails for visitors")
 
