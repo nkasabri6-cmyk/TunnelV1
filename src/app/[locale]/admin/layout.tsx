@@ -6,7 +6,7 @@ import { LocaleSwitcher } from "@/components/site/locale-switcher";
 import { SideNav } from "@/components/workspace/side-nav";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { requireStaff } from "@/lib/session";
-import { hasAiConnections, hasApplications, hasEmailCenter, hasOutdoor, hasDisputes, hasPayments, hasStoreComplete } from "@/lib/data/features";
+import { hasAiConnections, hasApplications, hasEmailCenter, hasOutdoor, hasDisputes, hasPayments, hasStoreComplete, hasSuperAdmin } from "@/lib/data/features";
 
 export const metadata = { robots: { index: false } };
 
@@ -24,6 +24,8 @@ export default async function AdminLayout({ children, params }: { children: Reac
   const items = [
     { href: "", label: t("overview"), icon: "overview" },
     ...(["super_admin", "admin", "support"].includes(profile.platform_role) && (await hasApplications()) ? [{ href: "/applications", label: ta("title"), icon: "requests" }] : []),
+    ...((await hasSuperAdmin()) && ["super_admin", "admin", "support"].includes(profile.platform_role) ? [{ href: "/users", label: (await getTranslations("sadmin"))("usersNav"), icon: "vendors" }] : []),
+    ...((await hasSuperAdmin()) && ["super_admin", "admin", "support", "finance"].includes(profile.platform_role) ? [{ href: "/businesses", label: (await getTranslations("sadmin"))("businessesNav"), icon: "store" }, { href: "/orders", label: (await getTranslations("sadmin"))("ordersNav"), icon: "requests" }] : []),
     { href: "/vendors", label: t("vendors"), icon: "vendors" },
     ...((await hasStoreComplete()) ? [{ href: "/stores", label: (await getTranslations("storeAdmin"))("storesTitle"), icon: "store" }] : []),
     { href: "/support", label: ts("allTickets"), icon: "support" },
@@ -37,6 +39,10 @@ export default async function AdminLayout({ children, params }: { children: Reac
     { href: "/commissions", label: t("commissions"), icon: "commissions" },
     { href: "/flags", label: t("flags"), icon: "flags" },
     { href: "/access", label: t("access"), icon: "access" },
+    ...((await hasSuperAdmin()) && ["super_admin", "admin"].includes(profile.platform_role) ? [
+      { href: "/categories", label: (await getTranslations("sadmin"))("categoriesNav"), icon: "flags" },
+      { href: "/terms", label: (await getTranslations("sadmin"))("termsNav"), icon: "access" },
+      { href: "/audit", label: (await getTranslations("sadmin"))("auditNav"), icon: "access" }] : []),
   ];
   return (
     <WorkspaceShell tone="ink" brand={<Link href="/" aria-label="TUNNEL" className="text-paper"><Wordmark className="h-8 w-auto" tone="dark" /></Link>}

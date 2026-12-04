@@ -123,3 +123,10 @@ export const hasOrderStages = cache(async () => {
   const { error } = await supabase.from("order_flow_stages").select("key").limit(1);
   return !error;
 });
+
+/** M45: Super Admin people/business/categories/terms/audit screens. */
+export const hasSuperAdmin = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("profiles").select("suspended_at").limit(1);
+  return !error;
+});

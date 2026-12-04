@@ -126,6 +126,12 @@ begin
   if to_regclass('public.buyer_campaigns') is not null then
     execute 'delete from public.campaign_lines; delete from public.buyer_campaigns';
   end if;
+  -- Super Admin tests may suspend demo people; every reset restores them
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'suspended_at') then
+    perform set_config('tunnel.internal', 'on', true);
+    execute 'update public.profiles set suspended_at = null, suspended_reason = null where suspended_at is not null and email like ''%@demo.tunnel.test''';
+    perform set_config('tunnel.internal', 'off', true);
+  end if;
   if to_regclass('public.deals') is not null then
     execute 'delete from public.portal_links; delete from public.plan_usage; delete from public.service_plans; delete from public.contracts; delete from public.deals; delete from public.contact_activities; delete from public.client_brands';
   end if;

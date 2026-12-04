@@ -13,6 +13,8 @@ export type Profile = {
   locale: Locale;
   platform_role: "none" | "super_admin" | "admin" | "support" | "finance" | "moderator";
   last_org_id: string | null;
+  /** M45: set when TUNNEL staff suspended the account (absent before that migration). */
+  suspended_at?: string | null;
 };
 
 export type Workspace = {
@@ -47,7 +49,7 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("profiles")
-    .select("id,email,full_name,locale,platform_role,last_org_id")
+    .select("*")
     .eq("id", user.id)
     .single();
   return (data as Profile) ?? null;
@@ -58,6 +60,7 @@ export async function requireProfile(locale: Locale, next?: string): Promise<Pro
   if (!profile) {
     redirect({ href: next ? `/login?next=${encodeURIComponent(next)}` : "/login", locale });
   }
+  if (profile!.suspended_at) redirect({ href: "/suspended", locale });
   return profile!;
 }
 
