@@ -13,9 +13,10 @@ export async function SiteFooter() {
           <p className="font-semibold" lang="en" dir="ltr">{t("tagline")}</p>
         </div>
         <nav aria-label={t("legal")} className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-          {(["customer_terms", "vendor_agreement", "privacy", "commissions"] as const).map((k) => (
+          {(["customer_terms", "vendor_agreement", "privacy", "accessibility"] as const).map((k) => (
             <Link key={k} href={`/legal/${k}`} className="text-ink-soft underline-offset-4 hover:text-ink hover:underline">{l(k)}</Link>
           ))}
+          <Link href="/legal" className="font-semibold text-ink-soft underline-offset-4 hover:text-ink hover:underline">{l("allDocs")}</Link>
           <p className="w-full pt-2 text-ink-soft">{t("rights", { year: new Date().getFullYear() })}</p>
         </nav>
       </div>

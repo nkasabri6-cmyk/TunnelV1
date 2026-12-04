@@ -4,7 +4,8 @@ import type { Locale } from "@/i18n/routing";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { Notice } from "@/components/ui/notice";
-import { LEGAL_DRAFTS, type LegalDoc } from "@/lib/domain/legal-drafts";
+import { Link } from "@/i18n/navigation";
+import { LEGAL_DRAFTS, LEGAL_REVIEW, type LegalDoc } from "@/lib/domain/legal-drafts";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function LegalPage({ params }: { params: Promise<{ locale: Locale; doc: string }> }) {
@@ -18,8 +19,8 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
     <>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-3xl px-5 pb-24 pt-8 sm:px-8">
-        <h1 className="display text-5xl text-tunnel">{t(doc as LegalDoc)}</h1>
-        <div className="mt-6"><Notice tone="warn">{t("draft", { version: data?.version ?? "0.1" })}</Notice></div>
+        <h1 className="display text-4xl text-tunnel [overflow-wrap:anywhere] sm:text-5xl">{t(doc as LegalDoc)}</h1>
+        <div className="mt-6"><Notice tone="warn">{t("draft", { version: data?.version ?? "0.1" })}{locale !== "he" ? ` ${t("hebrewOnly")}` : ""}</Notice></div>
         <article lang="he" dir="rtl" className="mt-10 grid gap-9">
           {LEGAL_DRAFTS[doc as LegalDoc].map((s) => (
             <section key={s.heading}>
@@ -30,6 +31,13 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
             </section>
           ))}
         </article>
+        {LEGAL_REVIEW[doc as LegalDoc] && (
+          <aside className="mt-12 rounded-[16px] bg-cream p-5 text-sm" data-testid="legal-review">
+            <h2 className="font-extrabold">{t("reviewTitle")}</h2>
+            <ul lang="he" dir="rtl" className="mt-2 grid list-disc gap-1 ps-5">{LEGAL_REVIEW[doc as LegalDoc]!.map((r) => <li key={r}>{r}</li>)}</ul>
+          </aside>
+        )}
+        <Link href="/legal" className="mt-10 inline-block font-semibold text-tunnel underline">{t("allDocs")}</Link>
       </main>
       <SiteFooter />
     </>

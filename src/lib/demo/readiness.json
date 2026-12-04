@@ -356,10 +356,10 @@
   "counts": {
    "done": 0,
    "built": 1,
-   "partial": 4,
+   "partial": 17,
    "db": 0,
    "external": 1,
-   "missing": 13
+   "missing": 0
   },
   "total": 19
  },
