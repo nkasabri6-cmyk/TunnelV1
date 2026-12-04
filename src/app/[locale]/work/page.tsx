@@ -58,7 +58,7 @@ export default async function Work({ params, searchParams }: { params: Promise<{
           {user && <Link href="/work/collections" className="ms-auto self-center font-semibold text-tunnel underline">{t("collections")}</Link>}
         </div>
         {rows.length === 0 ? <p className="mt-10 text-ink-soft">{following ? t("emptyFollowing") : t("empty")}</p> : (
-          <ul className="mt-6 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-testid="work-feed">
+          <ul className="mt-6 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 [&>*]:min-w-0" data-testid="work-feed">
             {rows.slice(0, n).map((w) => (
               <li key={w.id} className="group" data-work={w.title}>
                 <Link href={`/work/${w.id}`} className="block overflow-hidden rounded-[18px] bg-mist">

@@ -29,7 +29,7 @@ export default async function Collections({ params }: { params: Promise<{ locale
         {cols.length === 0 ? <p className="mt-6 text-ink-soft">{t("noCollections")}</p> : cols.map((c) => (
           <section key={c.id} className="mt-8" data-collection={c.name}>
             <h2 className="text-xl font-bold">{c.name} <span className="text-base font-normal text-ink-soft">({t("works", { n: c.work_saves.length })})</span></h2>
-            <ul className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            <ul className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 [&>*]:min-w-0">
               {c.work_saves.filter((s) => s.portfolio_items).map((s) => (
                 <li key={s.item_id}>
                   <Link href={`/work/${s.item_id}`} className="block">
