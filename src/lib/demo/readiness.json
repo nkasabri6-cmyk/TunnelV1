@@ -757,9 +757,9 @@
   "id": "Y1",
   "title": "Demo Center — מבנה חדש",
   "counts": {
-   "done": 7,
+   "done": 8,
    "built": 0,
-   "partial": 1,
+   "partial": 0,
    "db": 0,
    "external": 0,
    "missing": 0

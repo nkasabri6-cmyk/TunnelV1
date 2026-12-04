@@ -34,15 +34,16 @@ export const SYSTEMS: DemoSystem[] = [
     name: l("בית דפוס", "مطبعة", "Print house"), desc: l("דפוס אורלי: הזמנות שמגיעות, הגהות, צוות, ייצור וכספים.", "مطبعة أورلي: طلبات واردة، بروفات، فريق، إنتاج ومالية.", "Orly Print: incoming orders, proofs, team, production and finance."),
     canTest: [l("קבלת הזמנה ומעבר שלבים", "استلام طلب والانتقال بين المراحل", "Accept an order and move it along"), l("שליחת הגהה ללקוח", "إرسال بروفة للزبون", "Send a proof to the customer"),
       l("פרויקט ומשימות לעובדים", "مشروع ومهام للموظفين", "Project and tasks for staff"), l("קטלוג, מחירון ותיק עבודות", "كتالوج، أسعار ومعرض أعمال", "Catalog, prices and portfolio")],
-    notYet: [l("Preflight אוטומטי לקבצים", "فحص ملفات تلقائي", "Automatic file preflight"), l("מכונות, מלאי ותורי ייצור", "آلات ومخزون وطوابير إنتاج", "Machines, stock and production queues")],
+    notYet: [l("Preflight אוטומטי לקבצים", "فحص ملفات تلقائي", "Automatic file preflight")],
     roles: [{ account: "print_owner", label: l("בעלים — אורלי", "المالكة — أورلي", "Owner — Orly") }, { account: "print_sales", label: l("מכירות — שי", "مبيعات — شاي", "Sales — Shai") },
       { account: "print_pm", label: l("מנהל פרויקטים — רוני", "مدير مشاريع — روني", "Projects — Roni") }, { account: "print_finance", label: l("כספים — אילנה", "مالية — إيلانا", "Finance — Ilana") },
       { account: "print_support", label: l("שירות — טל", "خدمة — طال", "Service — Tal") }],
     sections: ["8", "10", "12", "X5"], scenario: "print" },
   { key: "agency", group: "business", art: "/art/cat/digital-marketing.svg", tone: "ink",
     name: l("משרד פרסום", "وكالة إعلان", "Ad agency"), desc: l("גל — משרד פרסום: לקוחות ולידים, פרויקטים, מסמכים, כספים וצוות.", "غال — وكالة: زبائن وعملاء محتملون، مشاريع، مستندات، مالية وفريق.", "Gal Agency: clients and leads, projects, documents, finance and team."),
-    canTest: [l("CRM ולידים", "CRM وعملاء محتملون", "CRM and leads"), l("הצעת מחיר וחשבונית כמסמך", "عرض سعر وفاتورة كمستند", "Quote and invoice documents"), l("רווחיות פרויקט", "ربحية المشروع", "Project profitability")],
-    notYet: [l("ניהול קמפיינים ממומנים", "إدارة الحملات الممولة", "Paid campaign management"), l("פורטל לקוח ואישורי לקוח", "بوابة الزبون والموافقات", "Client portal and approvals")],
+    canTest: [l("CRM ולידים", "CRM وعملاء محتملون", "CRM and leads"), l("הצעת מחיר וחשבונית כמסמך", "عرض سعر وفاتورة كمستند", "Quote and invoice documents"), l("רווחיות פרויקט", "ربحية المشروع", "Project profitability"),
+      l("משפך מכירות, חוזים ופורטל לקוח", "قمع مبيعات وعقود وبوابة عميل", "Pipeline, contracts and client portal"), l("גבייה, תזרים ותקציב", "تحصيل وتدفق نقدي وميزانية", "Collection, cash flow and budget")],
+    notYet: [l("ניהול קמפיינים ממומנים דרך חשבונות הפרסום (Meta/Google)", "إدارة الحملات عبر حسابات الإعلان", "Paid campaigns through the ad accounts (Meta/Google)"), l("חתימה אלקטרונית מאושרת (ספק חיצוני)", "توقيع إلكتروني معتمد (مزوّد خارجي)", "Certified e-signature (external provider)")],
     roles: [{ account: "agency_owner", label: l("בעלים — גל", "المالك — غال", "Owner — Gal") }, { account: "agency_employee", label: l("מעצבת — נועה", "مصممة — نوعا", "Designer — Noa") },
       { account: "agency_social", label: l("סושיאל — עמית", "سوشيال — عميت", "Social — Amit") }],
     sections: ["12", "13", "X10"], scenario: "agency" },
@@ -61,7 +62,7 @@ export const SYSTEMS: DemoSystem[] = [
       { account: "outdoor_installer", label: l("צוות שטח — סאמר", "الميدان — سامر", "Field crew — Samer") }], sections: ["X12", "X13", "X14", "X15", "X16", "X17", "X19", "X20"], scenario: "outdoor", landing: "/app/outdoor-il-demo/outdoor" },
   { key: "signage", group: "business", art: "/art/cat/signage.svg", tone: "cream",
     name: l("חברת שילוט", "شركة لافتات", "Signage company"), desc: l("שלטי הצפון: שלט לפי מידה, מדידה בשטח, משימות למתקין.", "لافتات الشمال: لافتة حسب المقاس، قياس ميداني، مهام للفني.", "North Signs: made-to-measure signs, site visits, installer tasks."),
-    canTest: [l("מחיר לפי מ״ר", "سعر حسب م²", "Price per m²"), l("משימת מדידה למתקין", "مهمة قياس للفني", "Measuring task for the installer")], notYet: [l("סקיצה על צילום החזית", "سكتش على صورة الواجهة", "Sketch on a storefront photo")],
+    canTest: [l("מחיר לפי מ״ר", "سعر حسب م²", "Price per m²"), l("משימת מדידה למתקין", "مهمة قياس للفني", "Measuring task for the installer"), l("לוח עבודות, רכב בלי הזמנה כפולה ומלאי חומרים", "جدول أعمال ومركبة بلا حجز مزدوج ومخزون", "Job schedule, no double-booked van, material stock")], notYet: [l("סקיצה על צילום החזית", "سكتش على صورة الواجهة", "Sketch on a storefront photo")],
     roles: [{ account: "signage_owner", label: l("בעלים — אבי", "المالك — آفي", "Owner — Avi") }, { account: "signage_installer", label: l("מתקין — חאלד", "فني — خالد", "Installer — Khaled") }],
     sections: ["13", "X5"], scenario: "signage" },
   { key: "photo", group: "business", art: "/art/cat/photography.svg", tone: "blue",
@@ -107,14 +108,14 @@ export const SYSTEMS: DemoSystem[] = [
   { key: "employee", group: "employee", art: "/art/cat/templates-assets.svg", tone: "cream",
     name: l("מערכת עובדים", "نظام الموظفين", "Employee workspace"), desc: l("מסך פשוט לכל עובד: המשימות שלי, הפרויקטים שלי והודעות — בלי כספים ובלי הגדרות.", "شاشة بسيطة لكل موظف: مهامي، مشاريعي والرسائل — بلا مالية أو إعدادات.", "A simple screen per employee: my tasks, my projects, messages — no finance, no settings."),
     canTest: [l("עובד ייצור רואה רק את המשימות שלו", "عامل الإنتاج يرى مهامه فقط", "Production worker sees only his tasks"), l("מתקין מקבל משימת שטח", "الفني يستلم مهمة ميدانية", "Installer gets a field task")],
-    notYet: [l("שעון נוכחות", "ساعة حضور", "Time clock")],
+    notYet: [l("שעון נוכחות עם כניסה ויציאה", "ساعة حضور دخول وخروج", "Clock-in / clock-out")],
     roles: [{ account: "print_production", label: l("ייצור — מוחמד", "إنتاج — محمد", "Production — Mohammad") }, { account: "print_designer", label: l("גרפיקאית — עדי", "مصممة — عدي", "Designer — Adi") },
       { account: "signage_installer", label: l("מתקין — חאלד", "فني — خالد", "Installer — Khaled") }, { account: "agency_employee", label: l("מעצבת — נועה", "مصممة — نوعا", "Designer — Noa") }],
     sections: ["14"], scenario: "employee" },
   { key: "admin", group: "more", art: "/art/cat/strategy.svg", tone: "ink",
     name: l("Super Admin", "Super Admin", "Super Admin"), desc: l("ניהול TUNNEL: אישור ספקים, פניות, ביקורות, עמלות ודגלים.", "إدارة TUNNEL: اعتماد مزودين، طلبات، تقييمات، عمولات وإعدادات.", "Run TUNNEL: vendor approvals, support, reviews, commissions and flags."),
-    canTest: [l("אישור ספקית חדשה", "اعتماد مزوّدة جديدة", "Approve a new vendor"), l("טיפול בפנייה עם הערה פנימית", "معالجة طلب مع ملاحظة داخلية", "Handle a ticket with an internal note"), l("הסתרת ביקורת", "إخفاء تقييم", "Hide a review")],
-    notYet: [l("דוחות הכנסות ועמלות", "تقارير الإيرادات والعمولات", "Revenue and commission reports"), l("ניהול משתמשים מלא", "إدارة مستخدمين كاملة", "Full user management")],
+    canTest: [l("אנשים, צוות ותפקידים, השעיה", "الأشخاص والفريق والأدوار والتعليق", "People, staff roles, suspension"), l("גישה לנתוני עסק רק עם סיבה מתועדת", "الوصول لبيانات العمل بسبب موثّق فقط", "Business data only with a logged reason"), l("אישור ספקית חדשה", "اعتماد مزوّدة جديدة", "Approve a new vendor"), l("טיפול בפנייה עם הערה פנימית", "معالجة طلب مع ملاحظة داخلية", "Handle a ticket with an internal note"), l("הסתרת ביקורת", "إخفاء تقييم", "Hide a review")],
+    notYet: [l("תשלום דרך TUNNEL — ממתין לבחירת ספק סליקה", "الدفع عبر TUNNEL — بانتظار اختيار مزوّد", "Payments through TUNNEL — waiting for a payment provider")],
     roles: [{ account: "super_admin", label: l("Super Admin", "Super Admin", "Super Admin") }, { account: "platform_support", label: l("שירות לקוחות", "خدمة العملاء", "Customer service") },
       { account: "platform_finance", label: l("כספים", "المالية", "Finance") }], sections: ["24", "X24"], scenario: "admin" },
   { key: "email", group: "more", art: "/art/cat/digital-marketing.svg", tone: "blue",
@@ -261,6 +262,46 @@ SCENARIOS.push(
     ] },
 );
 
+SCENARIOS.push(
+  { key: "agency_clients", system: "agency", title: l("מליד ללקוח קבוע", "من عميل محتمل إلى عميل دائم", "From lead to retainer client"),
+    goal: l("משפך, חוזה שהלקוח מאשר בקישור, חבילה חודשית ופורטל לקוח.", "قمع، عقد يعتمده العميل برابط، باقة شهرية وبوابة عميل.", "Pipeline, a contract the client approves by link, a monthly plan and the client portal."),
+    steps: [
+      s("agency_owner", "/app/gal-agency-demo/clients/pipeline", "כגל: העבירו את \"קמפיין פתיחה למוסך\" ל\"נסגר\" — הליד הופך ללקוח", "كغال: انقل حملة الكراج إلى \"أُغلق\"", "As Gal: move the garage campaign to Won — the lead becomes a client"),
+      s("agency_owner", "/app/gal-agency-demo/clients/contracts", "חוזה הריטיינר של צעד מסתיים בקרוב — הכינו חוזה חידוש", "عقد صعد ينتهي قريبًا — أعدّ تجديدًا", "Tseadim's retainer ends soon — draft the renewal"),
+      s("agency_owner", "/app/gal-agency-demo/clients", "פתחו את רינת שגב ← חבילות וניצול: ריילס בחריגה", "افتح رينات ← الباقات: الريلز تجاوزت", "Open Rinat → Plans & usage: reels are over the plan"),
+      s("agency_owner", "/app/gal-agency-demo/clients", "בכרטיס הלקוח: צרו קישור לפורטל ופתחו אותו — אשרו עבודה כלקוחה", "أنشئ رابط البوابة وافتحه — اعتمد عملًا كعميلة", "On the client card: create a portal link, open it and approve work as the client"),
+    ] },
+  { key: "agency_finance", system: "agency", title: l("כספים של משרד פרסום", "مالية وكالة إعلان", "An agency's money"),
+    goal: l("גבייה ותזכורת, חשבון ספק, קבועים, תקציב, תזרים ותקציב מדיה בנפרד.", "تحصيل وتذكير، فاتورة مورد، ثوابت، ميزانية، تدفق وميزانية إعلان منفصلة.", "Collection and reminders, a supplier bill, fixed costs, budget, cash flow and media budget kept apart."),
+    steps: [
+      s("agency_owner", "/app/gal-agency-demo/finance/receivables", "כגל: רשמו את יתרת רשת צעד שהתקבלה, ושלחו תזכורת למאפייה", "سجّل دفعة صعد وأرسل تذكيرًا للمخبز", "As Gal: record Tseadim's payment and remind the bakery"),
+      s("agency_owner", "/app/gal-agency-demo/finance/bills", "סמנו את \"עריכת 8 ריילס\" כשולם — ההוצאה נרשמת", "علّم فاتورة المونتاج كمدفوعة", "Mark the reel-editing bill paid — the expense is recorded"),
+      s("agency_owner", "/app/gal-agency-demo/finance/cashflow", "תזרים ל-6 חודשים עם יתרת בנק", "تدفق نقدي لـ 6 أشهر مع رصيد البنك", "Six-month cash flow with the bank balance"),
+      s("agency_owner", "/app/gal-agency-demo/finance/reports", "דוח: תקציב המדיה של הלקוח מחוץ לרווח, ויצוא לרואה חשבון", "التقرير: ميزانية الإعلان خارج الربح وتصدير للمحاسب", "Report: the client's media budget is kept out of profit; export for the accountant"),
+    ] },
+  { key: "signage_ops", system: "signage", title: l("מדידה, רכב וחומרים", "قياس ومركبة ومواد", "Measuring, van and materials"),
+    goal: l("עבודת מדידה עם מידות ושטח, רכב בלי הזמנה כפולה, חומר יורד מהמלאי, ומתקין שרואה רק את העבודות שלו.", "قياس بمساحة، مركبة بلا حجز مزدوج، خصم مواد، وفني يرى أعماله فقط.", "A measuring job with sizes and area, no double-booked van, stock coming off, and an installer who sees only his jobs."),
+    steps: [
+      s("signage_owner", "/app/north-signs-demo/operations", "כאבי: פתחו את לוח העבודות של השבוע", "كآفي: افتح جدول أعمال الأسبوع", "As Avi: open this week's job schedule"),
+      s("signage_owner", "/app/north-signs-demo/operations/job/new", "צרו מדידה עם מידות וראו את השטח במ״ר", "أنشئ قياسًا بمقاسات وشاهد المساحة", "Create a measurement with sizes and see the area in m²"),
+      s("signage_owner", "/app/north-signs-demo/operations?tab=resources", "ציוד וחומרים: לוח PVC במלאי נמוך", "المعدات والمواد: لوح PVC منخفض", "Equipment & materials: PVC board is low"),
+      s("signage_installer", "/app/north-signs-demo/operations", "כחאלד: רק העבודות שלו בלוח", "كخالد: أعماله فقط في الجدول", "As Khaled: only his jobs on the schedule"),
+    ] },
+  { key: "stages", system: "print", title: l("שלבי הזמנה לפי תחום", "مراحل الطلب حسب المجال", "Order stages by field"),
+    goal: l("בית הדפוס מעביר הזמנה לבקרת איכות; הלקוח רואה איפה ההזמנה ומי ממתין למי.", "المطبعة تنقل الطلب لمراقبة الجودة؛ الزبون يرى المرحلة.", "The print house moves an order to quality check; the customer sees the stage and who it's waiting on."),
+    steps: [
+      s("print_owner", "/app/orly-print-demo/orders?tab=sales", "כאורלי: פתחו את ההזמנה שבייצור והעבירו ל\"בקרת איכות\" עם הערה", "كأورلي: انقل الطلب إلى مراقبة الجودة", "As Orly: move the order in production to Quality check with a note"),
+      s("business_customer", "/orders", "כיוסי: שלבי ההזמנה וההערה של בית הדפוס", "كيوسي: مراحل الطلب وملاحظة المطبعة", "As Yossi: the order's stages and the print house's note"),
+    ] },
+  { key: "admin_people", system: "admin", title: l("אנשים, צוות והרשאות", "الأشخاص والفريق والصلاحيات", "People, staff and access"),
+    goal: l("השעיה ושחזור, תפקיד צוות, ופתיחת נתוני עסק רק עם סיבה שנשמרת ביומן.", "تعليق واستعادة، دور فريق، وفتح بيانات عمل بسبب موثّق.", "Suspend and restore, a staff role, and opening business data only with a logged reason."),
+    steps: [
+      s("super_admin", "/admin/users", "השעו את דנה לוי עם סיבה, ואז שחזרו", "علّق دانا بسبب ثم استعدها", "Suspend Dana Levi with a reason, then restore"),
+      s("super_admin", "/admin/businesses", "פתחו את דפוס אורלי — המערכת מבקשת סיבה", "افتح مطبعة أورلي — يطلب النظام سببًا", "Open Orly Print — the system asks for a reason"),
+      s("super_admin", "/admin/audit", "ביומן הפעולות: מי פתח, מתי ולמה", "في السجل: من فتح ومتى ولماذا", "In the activity log: who opened it, when and why"),
+    ] },
+);
+
 export const scenarioFor = (key: string) => SCENARIOS.find((x) => x.key === key);
 
 /** Employee Center: one tile per role, each a real account with that role's permissions. */
@@ -281,7 +322,7 @@ export const EMPLOYEE_ROLES: { account: string; role: L; where: L }[] = [
 
 /** Systems from the plan that are not built yet — listed honestly, with no enter button. */
 export const UPCOMING: { name: L; desc: L }[] = [
-  { name: l("Marketing Center", "Marketing Center", "Marketing Center"), desc: l("מותגים, יומן תוכן, קמפיינים ודוחות. בתכנון.", "علامات، تقويم محتوى، حملات وتقارير. قيد التخطيط.", "Brands, content calendar, campaigns and reports. Planned.") },
-  { name: l("Social Media Center", "Social Media Center", "Social Media Center"), desc: l("חיבור רשתות ותזמון פרסומים דרך הממשקים הרשמיים. בתכנון.", "ربط الشبكات وجدولة المنشورات عبر الواجهات الرسمية. قيد التخطيط.", "Network connections and scheduling through official APIs. Planned.") },
-  { name: l("Creative Network", "Creative Network", "Creative Network"), desc: l("תיקי העבודות כבר בחנויות; הפיד, המעקב והתגובות עוד לא נבנו.", "معارض الأعمال موجودة في المتاجر؛ الخلاصة والمتابعة والتعليقات لم تُبنَ بعد.", "Portfolios already live on stores; the feed, follows and comments aren't built yet.") },
+  { name: l("פרסום אוטומטי ברשתות", "نشر تلقائي في الشبكات", "Automatic social publishing"), desc: l("מרכז הסושיאל עובד; פרסום ונתונים אוטומטיים דורשים אפליקציה מאושרת בכל רשת.", "مركز السوشيال يعمل؛ النشر التلقائي يتطلب تطبيقًا معتمدًا في كل شبكة.", "The social center works; automatic posting and stats need an approved app on each network.") },
+  { name: l("אפליקציות iOS ו-Android", "تطبيقات iOS و Android", "iOS and Android apps"), desc: l("האתר מותאם לנייד; אפליקציות חנות עוד לא נבנו.", "الموقع ملائم للجوال؛ تطبيقات المتجر لم تُبنَ بعد.", "The site works on phones; store apps aren't built yet.") },
+  { name: l("סליקה וחשבוניות", "الدفع والفواتير", "Payments and invoices"), desc: l("התשתית מוכנה; מחכה לבחירת ספק סליקה ותוכנת חשבוניות.", "البنية جاهزة؛ بانتظار اختيار مزوّد الدفع والفواتير.", "The groundwork is ready; waiting for a payment and invoicing provider.") },
 ];
