@@ -179,3 +179,10 @@ export const hasMilestones = cache(async () => {
   const { error } = await supabase.from("project_milestones").select("id").limit(1);
   return !error;
 });
+
+/** M57 lead forms, UTM and conversions. */
+export const hasLeadForms = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("lead_forms").select("id").limit(1);
+  return !error;
+});

@@ -1031,6 +1031,21 @@ begin
        '{"he":"לכל הפרטים","ar":"التفاصيل","en":"See how"}', '/l/open-a-business', 'cassis', true, 0)$s$;
     perform set_config('tunnel.internal', 'off', true);
   end if;
+  -- lead forms (M57): the agency's Instagram audit form with a few real-looking (demo) requests by source
+  if to_regclass('public.lead_forms') is not null then
+    perform demo.act('agency_owner');
+    execute $s$insert into public.lead_forms(org_id, slug, title, intro, thank_you, deal_title)
+      values (demo.org('gal-agency-demo'), 'instagram-audit', 'בדיקת אינסטגרם חינם לעסק שלכם',
+              'משאירים פרטים, ותוך יומיים עסקים מקבלים מאיתנו בדיקה של הדף: מה עובד, מה לשפר ואיזה תוכן כדאי להעלות.',
+              'תודה! נחזור אליכם תוך יום עסקים.', 'בדיקת אינסטגרם')$s$;
+    execute $s$select public.submit_lead_form(f.id, x.n, x.p, null, x.m, jsonb_build_object('source', x.s, 'medium', x.md, 'campaign', x.c))
+      from public.lead_forms f, (values ('מסעדת הגפן', '050-7001122', 'רוצים יותר הזמנות', 'instagram', 'social', 'winter'),
+        ('סטודיו פילאטיס לוטוס', '052-3344556', null, 'instagram', 'social', 'winter'),
+        ('חנות פרחים רקפת', '054-9988776', 'דף חדש', 'facebook', 'paid', 'winter'),
+        ('מוסך אלון', '053-1212343', null, 'google', 'cpc', 'brand')) x(n, p, m, s, md, c)
+      where f.slug = 'instagram-audit' and f.org_id = demo.org('gal-agency-demo')$s$;
+    execute $s$update public.deals set stage = 'won', value = 450000 where org_id = demo.org('gal-agency-demo') and title like 'בדיקת אינסטגרם — מסעדת הגפן'$s$;
+  end if;
   -- today's automatic outdoor reminders (M49), as the daily scheduler would queue them
   if to_regprocedure('public.outdoor_reminders_run(date)') is not null then perform public.outdoor_reminders_run(current_date); end if;
   update demo.marker set seeded_at = now(), seed_runs = seed_runs + 1;

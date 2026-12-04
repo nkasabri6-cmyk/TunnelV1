@@ -43,10 +43,11 @@ with sync_playwright() as p:
     seen(pg.get_by_test_id("clients-nav").get_by_role("link", name="משפך מכירות"), "clients nav")
     before = int(pg.locator("[data-pipeline]").get_attribute("data-pipeline"))
     ok(before == 1350000 + 360000 + 900000 + 9600000, f"open pipeline {before}")
+    won_before = int(pg.locator("[data-won]").get_attribute("data-won") or 0)  # other demo deals may already be won this month
     card = pg.get_by_test_id("pipeline").locator('[data-deal="קמפיין פתיחה למוסך"]')
     card.locator("select").select_option("won"); card.get_by_role("button", name="העברה").click()
     seen(pg.locator('[data-stage="won"] [data-deal="קמפיין פתיחה למוסך"]'), "deal moved to won")
-    ok(int(pg.locator("[data-won]").get_attribute("data-won")) == 900000, "won this month")
+    ok(int(pg.locator("[data-won]").get_attribute("data-won")) == won_before + 900000, "won this month")
     df = pg.get_by_test_id("deal-form")
     df.get_by_label("על מה העסקה").fill("צילומי מוצר לקטלוג"); df.get_by_label("לקוח / ליד").select_option(label="מיכל דהן · סטודיו פילאטיס")
     df.get_by_label("שווי לפני מע״מ ₪").fill("2400"); df.get_by_role("button", name="הוספה למשפך").click(); status(df, "העסקה נוספה.")
