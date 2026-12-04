@@ -2,14 +2,16 @@
 -- strangers don't; only the business asks for a fixed file, with a note, and the customer is told. Always rolls back.
 do $$
 declare
-  u_b uuid := gen_random_uuid(); u_v uuid := gen_random_uuid(); u_x uuid := gen_random_uuid();
+  u_b uuid := gen_random_uuid(); u_v uuid := gen_random_uuid(); u_x uuid := gen_random_uuid(); u_s uuid := gen_random_uuid(); f_ev uuid;
   org_b uuid; org_v uuid; org_x uuid; ord uuid; f1 uuid; f_ref uuid; n int; ok boolean; checks int := 0;
 begin
   update public.feature_flags set enabled = true where key = 'auth.signup_open';
   insert into auth.users(id, email, aud, role, raw_user_meta_data, instance_id) values
     (u_b, 'b-pf@t.test', 'authenticated', 'authenticated', '{}', '00000000-0000-0000-0000-000000000000'),
     (u_v, 'v-pf@t.test', 'authenticated', 'authenticated', '{}', '00000000-0000-0000-0000-000000000000'),
-    (u_x, 'x-pf@t.test', 'authenticated', 'authenticated', '{}', '00000000-0000-0000-0000-000000000000');
+    (u_x, 'x-pf@t.test', 'authenticated', 'authenticated', '{}', '00000000-0000-0000-0000-000000000000'),
+    (u_s, 's-pf@t.test', 'authenticated', 'authenticated', '{}', '00000000-0000-0000-0000-000000000000');
+  update public.profiles set platform_role = 'admin' where id = u_s;
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims', json_build_object('sub', u_v, 'role', 'authenticated')::text, true);
   select (public.create_organization('Print V', 'print-v-pf', '{print_house}')).id into org_v;
@@ -40,7 +42,14 @@ begin
   if not ok then raise exception 'FAIL business writes check'; end if;
   perform set_config('request.jwt.claims', json_build_object('sub', u_x, 'role', 'authenticated')::text, true);
   select count(*) into n from public.file_preflight; if n <> 0 then raise exception 'FAIL check leaks'; end if;
-  checks := checks + 3;
+  -- TUNNEL staff see the order but not the parties' files — only dispute evidence
+  perform set_config('request.jwt.claims', json_build_object('sub', u_b, 'role', 'authenticated')::text, true);
+  f_ev := public.register_file(org_b, 'order', ord, org_b::text || '/' || gen_random_uuid()::text || '-photo.jpg', 'photo.jpg', 'image/jpeg', 500, 'evidence');
+  perform set_config('request.jwt.claims', json_build_object('sub', u_s, 'role', 'authenticated')::text, true);
+  if not public.can_see_order(ord) then raise exception 'FAIL staff sees order'; end if;
+  if public.can_read_file(f1) or exists (select 1 from public.file_assets where id = f1) then raise exception 'FAIL staff reads print file'; end if;
+  if not public.can_read_file(f_ev) then raise exception 'FAIL staff reads evidence'; end if;
+  checks := checks + 6;
 
   -- 3. asking for a fixed file: business only, with a note; the customer gets an order event and a message
   perform set_config('request.jwt.claims', json_build_object('sub', u_b, 'role', 'authenticated')::text, true);

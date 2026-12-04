@@ -51,3 +51,27 @@ end; $$;
 
 revoke execute on function public.record_preflight(uuid, text, jsonb), public.request_file_fix(uuid, text) from public, anon;
 grant execute on function public.record_preflight(uuid, text, jsonb), public.request_file_fix(uuid, text) to authenticated;
+
+-- Privacy of order files: TUNNEL staff can see every order (support, finance), but the customer's and the business's
+-- files stay between them. Staff open only dispute evidence. (Before M51 a storage-policy bug hid every file from
+-- everyone but the uploader, so this rule was never exercised; it is explicit now.)
+create or replace function public.is_order_party(p_order uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.orders o where o.id = p_order and (public.has_org_permission(o.buyer_org_id, 'orders.view')
+    or public.has_org_permission(o.vendor_org_id, 'orders.view') or o.buyer_user_id = auth.uid()));
+$$;
+
+create or replace function public.can_read_file(p_file uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.file_assets f where f.id = p_file and f.deleted_at is null
+    and public.file_released(f.id, f.org_id)
+    and (case when f.entity_type = 'order' then public.is_order_party(f.entity_id)
+           or (f.purpose = 'evidence' and public.is_platform_staff(array['admin', 'support']::public.platform_role[]))
+         else public.can_access_entity(f.entity_type, f.entity_id) end
+         or exists (select 1 from public.brand_file_shares s where s.file_id = f.id and public.is_order_party(s.order_id))));
+$$;
+
+drop policy if exists files_read on public.file_assets;
+create policy files_read on public.file_assets for select to authenticated using (public.can_read_file(id));
+revoke execute on function public.is_order_party(uuid) from public, anon;
+grant execute on function public.is_order_party(uuid) to authenticated;
