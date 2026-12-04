@@ -2,7 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Wordmark } from "@/components/brand/logo";
 import { buttonClass } from "@/components/ui/button";
-import { IconBag, IconHeart, IconReceipt, IconSearch, IconUser } from "@/components/ui/icons";
+import { IconBag, IconBell, IconHeart, IconReceipt, IconSearch, IconUser } from "@/components/ui/icons";
+import { hasEmailCenter } from "@/lib/data/features";
 import { getProfile } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { LocaleSwitcher } from "./locale-switcher";
@@ -17,11 +18,15 @@ export async function SiteHeader({ search = true }: { search?: boolean }) {
   const t = await getTranslations("app");
   const n = await getTranslations("nav");
   const profile = await getProfile();
-  let cart = 0;
+  let cart = 0, unread = 0;
+  const notifications = !!profile && (await hasEmailCenter());
   if (profile) {
     const supabase = await createClient();
-    const { count } = await supabase.from("cart_items").select("id", { count: "exact", head: true }).eq("user_id", profile.id);
-    cart = count ?? 0;
+    const [{ count }, n2] = await Promise.all([
+      supabase.from("cart_items").select("id", { count: "exact", head: true }).eq("user_id", profile.id),
+      notifications ? supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", profile.id).is("read_at", null) : Promise.resolve({ count: 0 }),
+    ]);
+    cart = count ?? 0; unread = n2.count ?? 0;
   }
   const cartLink = (
     <Link href="/cart" aria-label={t("cartCount", { count: cart })} className="relative grid size-11 place-items-center rounded-full text-ink hover:bg-mist">
@@ -52,6 +57,12 @@ export async function SiteHeader({ search = true }: { search?: boolean }) {
             <Link href="/favorites" className={buttonClass("ghost", "sm", "gap-1.5")}><IconHeart className="size-5" />{t("tabFavorites")}</Link>
             <LocaleSwitcher />
           </nav>
+          {notifications && (
+            <Link href="/notifications" aria-label={t("notifications", { count: unread })} className="relative grid size-11 place-items-center rounded-full text-ink hover:bg-mist">
+              <IconBell className="size-6" />
+              {unread > 0 && <span className="absolute top-2 end-2 size-2.5 rounded-full bg-wine ring-2 ring-paper" data-testid="unread-dot" />}
+            </Link>
+          )}
           {cartLink}
           {profile ? (
             <Link href="/account" className="hidden size-11 place-items-center rounded-full bg-mist text-ink hover:bg-cream-deep md:grid" aria-label={t("accountTitle")}><IconUser className="size-6" /></Link>

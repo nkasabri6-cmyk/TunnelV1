@@ -6,7 +6,7 @@ import type { BusinessType } from "./validation";
  */
 export type ModuleKey =
   | "overview" | "clients" | "projects" | "tasks" | "documents" | "finance"
-  | "orders" | "requests" | "catalog" | "team" | "sell" | "settings" | "messages" | "support" | "portfolio" | "promotions" | "outdoor" | "store";
+  | "orders" | "requests" | "catalog" | "team" | "sell" | "settings" | "messages" | "support" | "portfolio" | "promotions" | "outdoor" | "store" | "purchasing";
 export type ModuleGroup = "work" | "business" | "market" | "admin";
 /** `requires`: any one of these permissions grants the module (RLS still decides what rows are visible). */
 export type WorkspaceModule = { key: ModuleKey; href: string; group: ModuleGroup; requires?: string[] };
@@ -21,6 +21,7 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
   { key: "finance", href: "/finance", group: "business", requires: ["finance.view"] },
   { key: "orders", href: "/orders", group: "market", requires: ["orders.view", "orders.purchase"] },
   { key: "requests", href: "/requests", group: "market", requires: ["orders.view", "orders.purchase"] },
+  { key: "purchasing", href: "/purchasing", group: "business", requires: ["orders.purchase"] },
   { key: "outdoor", href: "/outdoor", group: "market", requires: ["catalog.manage", "orders.view"] },
   { key: "store", href: "/store", group: "market", requires: ["vendor.manage", "catalog.manage"] },
   { key: "catalog", href: "/catalog", group: "market", requires: ["catalog.manage"] },

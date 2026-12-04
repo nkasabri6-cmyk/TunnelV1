@@ -47,3 +47,9 @@ export const hasStoreManager = cache(async () => {
   const { error } = await supabase.from("store_packages").select("id").limit(1);
   return !error;
 });
+
+export const hasCampaigns = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("buyer_campaigns").select("id").limit(1);
+  return !error;
+});

@@ -123,6 +123,9 @@ end $$;
 -- ---------------------------------------------------------------- wipe (tenant data only; users, categories, templates, global rules stay)
 create or replace function demo.wipe() returns void language plpgsql as $$
 begin
+  if to_regclass('public.buyer_campaigns') is not null then
+    execute 'delete from public.campaign_lines; delete from public.buyer_campaigns';
+  end if;
   if to_regclass('public.store_packages') is not null then
     execute 'delete from public.store_views; delete from public.store_packages; delete from public.store_collections';
   end if;
@@ -688,6 +691,26 @@ begin
     perform public.payments_sync(p.order_id) from public.payments p where p.refunded > 0;
   end if;
   -- Store Manager: Orly Print's full store (gallery, contact, collections, featured, a package) and 30 days of view counts
+  -- Campaign Marketplace: the bakery plans its branch opening as one campaign across several businesses
+  if to_regclass('public.buyer_campaigns') is not null then
+    perform demo.act('business_customer');
+    perform set_config('tunnel.internal', 'on', true);
+    execute $s$
+      with c as (insert into public.buyer_campaigns(buyer_org_id, created_by, name, goal, budget, starts_on, ends_on, status)
+                 values ($1, demo.uid('business_customer'), 'פתיחת הסניף החדש', 'להביא את השכונה לפתיחה: מיתוג מחודש, סרטון, אירוע, דפוס ושלט חוצות — הכל מתואם לאותו שבוע.',
+                         6000000, current_date + 21, current_date + 45, 'active') returning id)
+      insert into public.campaign_lines(campaign_id, category_id, title, brief, budget, due_on, quote_request_id, order_id, vendor_org_id, sort)
+      select c.id, x.cat, x.title, x.brief, x.budget, x.due, x.rfq, x.ord, x.vend, x.sort from c, (values
+        (demo.cat('logo'), 'מיתוג מחדש', 'לוגו, צבעים ותבנית לשקית ולשלט', 600000, current_date + 10, $2, $3, (select vendor_org_id from public.orders where id = $3), 1),
+        (demo.cat('commercials'), 'סרטון פתיחה', 'סרטון קצר לרשתות ולמסך בסניף', 1500000, current_date + 18, $4, null::uuid, null::uuid, 2),
+        (demo.cat('launches-conferences'), 'אירוע פתיחה', 'במה קטנה, תאורה ושילוט ממותג', 3000000, current_date + 30, $5, null::uuid, null::uuid, 3),
+        (demo.cat('flyers'), 'פליירים לשכונה', '2,000 פליירים עם קופון לפתיחה — אחרי המיתוג', 80000, current_date + 20, null::uuid, null::uuid, null::uuid, 4),
+        (demo.cat('billboards'), 'שלט חוצות', 'שבועיים סביב הפתיחה, באזור הסניף', 800000, current_date + 21, null::uuid, null::uuid, null::uuid, 5)
+      ) x(cat, title, brief, budget, due, rfq, ord, vend, sort) $s$ using bakery, rfq1, o_logo, rfq2, rfq4;
+    perform set_config('tunnel.internal', 'off', true);
+    update public.campaign_lines l set depends_on = d.id from public.campaign_lines d
+     where d.campaign_id = l.campaign_id and d.title = 'מיתוג מחדש' and l.title = 'פליירים לשכונה';
+  end if;
   if to_regclass('public.store_packages') is not null then
     execute $s$
       update public.vendor_pages vp set

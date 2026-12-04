@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
+import { Link } from "@/i18n/navigation";
 import { buttonClass } from "@/components/ui/button";
 import { AREA_COOKIE, isRegion, regionAreas } from "@/lib/domain/regions";
 import { orderAgain } from "@/lib/actions/home";
@@ -37,6 +38,12 @@ export async function HomeFeed({ locale }: { locale: Locale }) {
   const deals = await dealOfferings(12);
   const { data: dealCards } = deals.length ? await supabase.rpc("offering_cards", { p_ids: deals.map((d) => d.id) }) : { data: [] };
   const dealOf = new Map(deals.map((d) => [d.id, d.deal]));
+  // bundles from stores (M30): one price for several products of the same business
+  const { data: pkgRows, error: pkgErr } = await supabase.from("store_packages").select("id, org_id, title, price, items, cover_path").order("created_at", { ascending: false }).limit(12);
+  const pkgs = pkgErr ? [] : ((pkgRows ?? []) as { id: string; org_id: string; title: string; price: number; items: unknown[]; cover_path: string | null }[]);
+  const { data: pkgVendors } = pkgs.length ? await supabase.rpc("vendor_cards", { p_ids: [...new Set(pkgs.map((p) => p.org_id))] }) : { data: [] };
+  const pv = new Map(((pkgVendors ?? []) as VendorCardData[]).map((v) => [v.id, v]));
+  const tsr = await getTranslations("store");
 
   return (
     <div className="mt-12 sm:mt-16">
@@ -70,6 +77,25 @@ export async function HomeFeed({ locale }: { locale: Locale }) {
         {((dealCards ?? []) as OfferingCardData[]).map((o) => {
           const d = dealOf.get(o.id)!;
           return <OfferingCard key={o.id} o={o} locale={locale} badge={d.kind === "percent" ? tp("off", { n: d.value }) : tp("offAmount", { amount: shekel(d.value, locale) })} />;
+        })}
+      </Rail>
+      <Rail id="packages" title={tsr("sec_packages")} count={pkgs.filter((p) => pv.has(p.org_id)).length}>
+        {pkgs.filter((p) => pv.has(p.org_id)).map((p) => {
+          const v = pv.get(p.org_id)!;
+          return (
+            <li key={p.id} className="w-[15.5rem] shrink-0 snap-start sm:w-[17rem]">
+              <Link href={`/v/${v.slug}#packages`} className="group block">
+                <span className="relative block overflow-hidden rounded-[16px] bg-cream">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={mediaUrl(p.cover_path) ?? categoryArt("print")} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+                  <span className="absolute start-2 top-2 rounded-full bg-tunnel px-2.5 py-0.5 text-xs font-bold text-paper">{tsr("pubPackage")} · {p.items.length}</span>
+                </span>
+                <span className="mt-2 block font-bold leading-snug">{p.title}</span>
+                <span className="block truncate text-sm text-ink-soft">{v.name}</span>
+                <span className="text-sm font-bold" dir="ltr">{shekel(p.price, locale)} <span className="font-normal text-ink-soft">{tsr("plusVat")}</span></span>
+              </Link>
+            </li>
+          );
         })}
       </Rail>
       <Rail id="top" title={t("topRated")} note={t("topRatedNote")} count={feed.top_rated?.length ?? 0}>

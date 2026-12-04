@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { CheckoutForm } from "@/components/orders/checkout-form";
+import { EmptyState } from "@/components/ui/empty-state";
 import { buttonClass } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { createPersonalWorkspace } from "@/lib/actions/customer";
@@ -53,8 +54,8 @@ export default async function CartPage({ params, searchParams }: { params: Promi
         <h1 className="text-[clamp(1.8rem,5vw,2.4rem)] font-extrabold leading-tight tracking-[-0.01em]">{t("cart")}</h1>
         {again && <div className="mt-6"><Notice tone={again === "1" ? "ok" : "warn"}>{again === "1" ? tfe("againAdded") : tfe("againNone")}</Notice></div>}
         {items.length === 0 ? (
-          <div className="mt-8 grid gap-4"><p className="text-lg text-ink-soft">{t("cartEmpty")}</p>
-            <Link href="/#catalog" className={buttonClass("primary", "md", "justify-self-start")}>{t("browse")}</Link></div>
+          <div className="mt-8"><EmptyState title={t("cartEmpty")} body={t("cartEmptyBody")} testId="cart-empty"
+            action={<Link href="/#catalog" className={buttonClass("primary", "md")}>{t("browse")}</Link>} /></div>
         ) : (
           <div className="mt-8 grid gap-12 lg:grid-cols-[1.2fr_1fr]">
             <section>

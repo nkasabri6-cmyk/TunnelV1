@@ -21,7 +21,7 @@ export function BottomNav({ badge }: { badge?: number }) {
           <li key={href}>
             <Link href={href} aria-current={on ? "page" : undefined}
               className={`relative flex h-full flex-col items-center justify-center gap-0.5 text-[0.72rem] font-semibold ${on ? "text-tunnel" : "text-ink-soft"}`}>
-              <Icon className="size-6" filled={on} />
+              <span className={`grid h-7 w-12 place-items-center rounded-full transition-colors duration-200 ${on ? "bg-tunnel-tint" : ""}`}><Icon className="size-6" filled={on} /></span>
               {label}
               {!!b && <span className="absolute top-1.5 start-1/2 ms-2 grid h-5 min-w-5 place-items-center rounded-full bg-tunnel px-1 text-[0.68rem] font-bold text-paper">{b}</span>}
             </Link>

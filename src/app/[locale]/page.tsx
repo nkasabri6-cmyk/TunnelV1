@@ -10,7 +10,7 @@ import { getCategoryTree } from "@/lib/data/catalog";
 import { portfolioUrl } from "@/lib/data/portfolio";
 import { localName } from "@/lib/domain/localized";
 import { categoryArt } from "@/lib/media";
-import { hasOutdoor } from "@/lib/data/features";
+import { hasCampaigns, hasOutdoor } from "@/lib/data/features";
 import { createClient } from "@/lib/supabase/server";
 import { HomeFeed } from "@/components/feed/home-feed";
 
@@ -19,7 +19,7 @@ const QUICK = ["business-cards", "logo", "landing-pages", "product-photography",
 export default async function Home({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, ta, tree, to, outdoor] = await Promise.all([getTranslations("home"), getTranslations("app"), getCategoryTree(), getTranslations("outdoor"), hasOutdoor()]);
+  const [t, ta, tree, to, outdoor, campaigns, tc] = await Promise.all([getTranslations("home"), getTranslations("app"), getCategoryTree(), getTranslations("outdoor"), hasOutdoor(), hasCampaigns(), getTranslations("campaigns")]);
   const subCount = tree.reduce((n, c) => n + c.children.length, 0);
   const flat = tree.flatMap((c) => [c, ...c.children]);
   const quick = QUICK.map((s) => flat.find((c) => c.slug === s)).filter(Boolean) as typeof flat;
@@ -95,6 +95,25 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
         </section>
 
         <HomeFeed locale={locale} />
+
+        {/* Campaign Marketplace: one campaign, several businesses */}
+        {campaigns && (
+          <section className="mx-auto mt-14 max-w-[1240px] px-5 sm:px-8">
+            <Link href="/campaigns/new" className="group grid items-center gap-6 overflow-hidden rounded-[24px] bg-tunnel p-6 text-paper sm:grid-cols-[1.2fr_1fr] sm:p-10" data-testid="campaign-banner">
+              <div>
+                <h2 className="text-[1.6rem] font-extrabold leading-tight sm:text-3xl">{tc("homeTitle")}</h2>
+                <p className="mt-2 max-w-[48ch] text-paper/80">{tc("homeBody")}</p>
+                <span className="mt-5 inline-flex h-11 items-center gap-1 rounded-full bg-accent px-5 font-bold text-on-accent">{tc("homeCta")}<IconChevron className="size-4" /></span>
+              </div>
+              <div aria-hidden className="grid grid-cols-3 gap-3">
+                {["graphic-design", "photography", "print", "billboards", "social-media", "video-production"].map((k) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={k} src={categoryArt(k)} alt="" loading="lazy" className="aspect-square w-full rounded-[16px] bg-paper object-contain p-1 transition-transform duration-500 group-hover:scale-[1.03]" />
+                ))}
+              </div>
+            </Link>
+          </section>
+        )}
 
         {/* Sell on TUNNEL: quiet, one line, one button */}
         <section className="mx-auto mt-16 max-w-[1240px] px-5 sm:px-8">

@@ -174,10 +174,14 @@ with sync_playwright() as p:
     go(f"{BASE}/v/orly-print-demo")
     seen(pg.get_by_role("heading", name="תיק עבודות"), "portfolio section on the public page")
     seen(pg.get_by_role("img", name=f"כרטיסי ביקור עם הטבעה בזהב {RUN}"), "cover image shown publicly")
+    pg.evaluate("() => document.querySelectorAll('img[loading=lazy]').forEach(i => i.loading = 'eager')")
+    pg.wait_for_function("() => [...document.images].filter(i => i.src.includes('/portfolio/')).every(i => i.complete)", timeout=20000)
     ok(pg.evaluate("() => [...document.images].filter(i => i.src.includes('/portfolio/')).every(i => i.complete && i.naturalWidth > 0)"), "portfolio images load")
     be("מוחמד עאסי")
-    r = pg.goto(f"{BASE}/app/orly-print-demo/portfolio/new")
-    ok(r.status == 404, "production worker cannot edit the portfolio")
+    # a streamed page can answer 200 before notFound() renders; what matters is that no editor is served
+    r = pg.goto(f"{BASE}/app/orly-print-demo/portfolio/new", wait_until="networkidle")
+    ok(r.status == 404 or (pg.get_by_role("button", name="יצירת הפרויקט").count() == 0 and pg.locator("input[type=file]").count() == 0),
+       "production worker cannot edit the portfolio")
     be("אורלי כהן")
     go(f"{BASE}/app/orly-print-demo/portfolio")
     row = pg.locator("li").filter(has_text=f"כרטיסי ביקור עם הטבעה בזהב {RUN}").last
