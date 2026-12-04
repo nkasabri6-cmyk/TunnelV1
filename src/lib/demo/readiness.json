@@ -55,12 +55,12 @@
   "id": "5",
   "title": "אתר הבית ודף הנחיתה",
   "counts": {
-   "done": 3,
-   "built": 1,
-   "partial": 8,
+   "done": 5,
+   "built": 2,
+   "partial": 9,
    "db": 0,
    "external": 0,
-   "missing": 7
+   "missing": 3
   },
   "total": 19
  },
@@ -94,12 +94,12 @@
   "id": "8",
   "title": "Print Engine",
   "counts": {
-   "done": 3,
+   "done": 10,
    "built": 27,
    "partial": 5,
    "db": 0,
    "external": 0,
-   "missing": 9
+   "missing": 2
   },
   "total": 44
  },
@@ -133,12 +133,12 @@
   "id": "11",
   "title": "TUNNEL Social",
   "counts": {
-   "done": 5,
+   "done": 6,
    "built": 5,
    "partial": 5,
    "db": 3,
    "external": 0,
-   "missing": 1
+   "missing": 0
   },
   "total": 19
  },
@@ -186,11 +186,11 @@
   "title": "TUNNEL Social Manager",
   "counts": {
    "done": 0,
-   "built": 12,
+   "built": 13,
    "partial": 16,
    "db": 0,
    "external": 0,
-   "missing": 6
+   "missing": 5
   },
   "total": 34
  },
@@ -459,11 +459,11 @@
   "title": "TUNNEL Customer App — חוויית לקוח בסגנון Wolt",
   "counts": {
    "done": 13,
-   "built": 0,
+   "built": 1,
    "partial": 6,
    "db": 0,
    "external": 0,
-   "missing": 3
+   "missing": 2
   },
   "total": 22
  },
@@ -471,12 +471,12 @@
   "id": "X4",
   "title": "חנויות ספקים",
   "counts": {
-   "done": 3,
+   "done": 4,
    "built": 5,
    "partial": 4,
    "db": 3,
    "external": 0,
-   "missing": 5
+   "missing": 4
   },
   "total": 20
  },
@@ -576,11 +576,11 @@
   "title": "TUNNEL Outdoor — שלטי חוצות",
   "counts": {
    "done": 25,
-   "built": 23,
+   "built": 25,
    "partial": 6,
    "db": 0,
    "external": 0,
-   "missing": 6
+   "missing": 4
   },
   "total": 60
  },
@@ -798,10 +798,10 @@
   "counts": {
    "done": 2,
    "built": 0,
-   "partial": 4,
+   "partial": 5,
    "db": 0,
    "external": 0,
-   "missing": 4
+   "missing": 3
   },
   "total": 10
  },
@@ -848,12 +848,12 @@
   "id": "Y8",
   "title": "חיבור מלא בין המרקטפלייס למערכת הניהול",
   "counts": {
-   "done": 5,
+   "done": 6,
    "built": 1,
    "partial": 0,
    "db": 0,
    "external": 0,
-   "missing": 2
+   "missing": 1
   },
   "total": 8
  },
@@ -887,12 +887,12 @@
   "id": "Y11",
   "title": "Integration Center",
   "counts": {
-   "done": 0,
-   "built": 0,
+   "done": 1,
+   "built": 1,
    "partial": 0,
    "db": 0,
    "external": 0,
-   "missing": 6
+   "missing": 4
   },
   "total": 6
  },
@@ -900,12 +900,12 @@
   "id": "Y12",
   "title": "Super Admin — מרכז שליטה",
   "counts": {
-   "done": 1,
+   "done": 2,
    "built": 1,
-   "partial": 3,
+   "partial": 4,
    "db": 0,
    "external": 0,
-   "missing": 2
+   "missing": 0
   },
   "total": 7
  },
@@ -1056,12 +1056,12 @@
   "id": "Z11",
   "title": "בקרת איכות",
   "counts": {
-   "done": 0,
+   "done": 1,
    "built": 0,
    "partial": 1,
    "db": 0,
    "external": 0,
-   "missing": 1
+   "missing": 0
   },
   "total": 2
  },

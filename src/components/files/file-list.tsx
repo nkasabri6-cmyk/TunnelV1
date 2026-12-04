@@ -3,6 +3,9 @@ import { removeFile } from "@/lib/actions/files";
 import { FileName } from "@/components/files/file-name";
 import { formatBytes } from "@/lib/files/rules";
 import { createClient } from "@/lib/supabase/server";
+import { PreflightBox } from "@/components/files/preflight-box";
+import { FixRequest } from "@/components/files/fix-form";
+import type { Check } from "@/lib/files/preflight";
 import { getUser } from "@/lib/session";
 
 type Row = { id: string; name: string; mime: string; size: number; purpose: string; note: string | null; uploaded_by: string; org_id: string; created_at: string };
@@ -13,8 +16,8 @@ const kindLabel = (mime: string) =>
     : mime.includes("postscript") ? "AI/EPS" : mime.includes("word") ? "DOCX" : mime.includes("sheet") ? "XLSX" : mime.includes("presentation") ? "PPTX" : "TXT";
 
 /** Files attached to an entity. Rows come through RLS, so only people allowed to see the entity get anything. */
-export async function FileList({ entityType, entityId, orgNames, emptyText }: {
-  entityType: string; entityId: string; orgNames?: Record<string, string>; emptyText?: string;
+export async function FileList({ entityType, entityId, orgNames, emptyText, fixRequests = false }: {
+  entityType: string; entityId: string; orgNames?: Record<string, string>; emptyText?: string; fixRequests?: boolean;
 }) {
   const t = await getTranslations("files");
   const format = await getFormatter();
@@ -25,6 +28,9 @@ export async function FileList({ entityType, entityId, orgNames, emptyText }: {
     .eq("entity_type", entityType).eq("entity_id", entityId).order("created_at", { ascending: false });
   const rows = (data ?? []) as Row[];
   if (!rows.length) return <p className="text-sm text-ink-soft">{emptyText ?? t("empty")}</p>;
+  const printIds = rows.filter((f) => f.purpose === "print_file").map((f) => f.id);
+  const { data: pf } = printIds.length ? await supabase.from("file_preflight").select("file_id,summary,result").in("file_id", printIds) : { data: [] };
+  const checks = new Map(((pf ?? []) as { file_id: string; summary: "ok" | "warn" | "fail" | "info"; result: { checks?: Check[] } }[]).map((x) => [x.file_id, x]));
   return (
     <ul className="divide-y divide-line border-y border-line">
       {rows.map((f) => (
@@ -37,6 +43,8 @@ export async function FileList({ entityType, entityId, orgNames, emptyText }: {
               {orgNames?.[f.org_id] && ` · ${orgNames[f.org_id]}`}
             </span>
             {f.note && <span className="mt-0.5 block text-sm" dir="auto">{f.note}</span>}
+            {checks.get(f.id) && <PreflightBox summary={checks.get(f.id)!.summary} checks={checks.get(f.id)!.result.checks ?? []} />}
+            {fixRequests && f.purpose === "print_file" && <FixRequest file={f.id} />}
           </span>
           <span className="flex items-center gap-1">
             <a href={`/api/files/${f.id}?download=1`} className="rounded-full px-3 py-1.5 text-sm font-semibold text-tunnel hover:bg-tunnel-tint">{t("download")}</a>

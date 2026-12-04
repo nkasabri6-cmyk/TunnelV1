@@ -103,8 +103,11 @@ begin
   checks := checks + 3;
 
   -- 7. cash flow: open receivables (late = this month) in, open bills out, future recurring both ways
+  -- this month: the open balance in and the bill out; the monthly retainer lands in this or next month depending on the day
   select expected_in, expected_out into v, n from public.cashflow_forecast(org, 3) where month = date_trunc('month', today)::date;
-  if v < 590000 + 590000 or n < 236000 then raise exception 'FAIL cashflow now % %', v, n; end if;
+  if v < 590000 or n < 236000 then raise exception 'FAIL cashflow now % %', v, n; end if;
+  select sum(expected_in) into v from public.cashflow_forecast(org, 3);
+  if v < 590000 + 590000 then raise exception 'FAIL cashflow with retainer %', v; end if;
   select count(*) into n from public.cashflow_forecast(org, 3); if n <> 3 then raise exception 'FAIL cashflow months'; end if;
   checks := checks + 2;
 

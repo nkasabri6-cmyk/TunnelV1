@@ -104,7 +104,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
               <h2 id="files" className="text-xl font-extrabold">{tf("title")}</h2>
               <p className="text-sm text-ink-soft">{side === "vendor" ? tf("vendorHint") : tf("buyerHint")}</p>
             </div>
-            <div className="mt-3"><FileList entityType="order" entityId={o.id} orgNames={Object.fromEntries(name)} /></div>
+            <div className="mt-3"><FileList entityType="order" entityId={o.id} orgNames={Object.fromEntries(name)} fixRequests={side === "vendor" && !["completed", "cancelled", "declined"].includes(o.status)} /></div>
             {canAttach && (
               <div className="mt-4">
                 <FileUploader target={{ orgId: ws.id, entityType: "order", entityId: o.id }}

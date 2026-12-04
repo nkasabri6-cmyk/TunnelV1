@@ -14,7 +14,10 @@ export async function OrderTimeline({ events, tone = "blue", hideEvidence = fals
     <ol className={`grid gap-3 border-s-2 ps-5 ${tone === "wine" ? "border-wine" : "border-tunnel"}`}>
       {list.map((e) => {
         let body: React.ReactNode = e.note ? <p className="whitespace-pre-line">{e.note}</p> : null;
-        if (e.note?.startsWith("file:")) {
+        if (e.note?.startsWith("file:fix_requested:")) {
+          const [head, ...note] = e.note.split("\n");
+          body = <p><span className="font-semibold">{tf("event_fix_requested")}</span> <FileName name={head.slice(19)} />{note.length > 0 && <span className="block whitespace-pre-line" dir="auto">{note.join("\n")}</span>}</p>;
+        } else if (e.note?.startsWith("file:")) {
           const { kind, rest } = split(e.note);
           body = <p><span className="font-semibold">{tf(`event_${kind}`)}</span> <FileName name={rest} /></p>;
         } else if (e.note?.startsWith("stage:")) {

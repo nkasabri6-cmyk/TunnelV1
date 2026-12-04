@@ -1224,7 +1224,8 @@
     "vendorHint": "Send a proof for approval or the final deliverable. The customer sees them right away.",
     "appDocsTitle": "Application documents",
     "appDocsIntro": "Attach your business registration certificate and a bank account confirmation. Only the TUNNEL team sees them.",
-    "noAppDocs": "No documents attached."
+    "noAppDocs": "No documents attached.",
+    "event_fix_requested": "The business asked for a fixed file:"
   },
   "demo": {
     "metaTitle": "Demo Center",
@@ -4449,5 +4450,38 @@
     "noneYet": "Nothing here yet.",
     "closingTitle": "Start with one request",
     "closingBody": "Describe what you need and get quotes from businesses approved on TUNNEL."
+  },
+  "preflight": {
+    "summary_ok": "Automatic check: the file looks print-ready",
+    "summary_warn": "Automatic check: some notes on the file",
+    "summary_fail": "Automatic check: the file needs fixing",
+    "summary_info": "Automatic check",
+    "k_format": "Format:",
+    "k_size": "Size:",
+    "k_bleed": "Bleed:",
+    "k_resolution": "Resolution:",
+    "k_fonts": "Fonts:",
+    "k_color": "Colors:",
+    "k_pages": "Pages:",
+    "sizeVs": "{found} mm (needed {expected})",
+    "bleedVs": "{found} mm (needed {expected})",
+    "dpi": "{dpi} DPI",
+    "fontsOk": "All fonts embedded",
+    "fontsMissing": "{n} fonts not embedded",
+    "pages": "{n}",
+    "fix_size": "Export the file at the product's size.",
+    "fix_bleed": "Add 3 mm on every side so no white edges show after cutting.",
+    "fix_resolution": "300 DPI at print size is recommended.",
+    "fix_fonts": "Embed the fonts or outline the text when exporting the PDF.",
+    "fix_color": "An RGB file is converted to CMYK and some colors shift. Export in CMYK if you can.",
+    "fix_format": "A print-ready PDF is preferred.",
+    "advice": "The automatic check only helps: the business reviews the file and you approve a proof before production.",
+    "askFix": "Ask for a fixed file",
+    "fixNote": "What needs fixing? (the customer sees this)",
+    "sendFix": "Send to customer",
+    "fixRequested": "Request sent to the customer.",
+    "e_note": "Write what needs fixing.",
+    "e_forbidden": "Not allowed.",
+    "e_failed": "That didn't work."
   }
 }

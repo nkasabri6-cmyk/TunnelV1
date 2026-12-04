@@ -101,10 +101,13 @@ with sync_playwright() as p:
 
     # ---------------- photo on a review
     be("יוסי מזרחי")
+    # earlier tests may add newer completed orders with this business: find the one that has the review
     pg.goto(f"{BASE}/he/orders?tab=past", wait_until="networkidle")
-    pg.locator("a[href*='/orders/']").filter(has_text="דפוס אורלי").first.click()
-    pg.wait_for_url(re.compile(r"/orders/[0-9a-f-]{36}$"), timeout=20000); pg.wait_for_load_state("networkidle")
-    found = pg.get_by_test_id("review-photos").count() > 0
+    hrefs = [a.get_attribute("href") for a in pg.locator("a[href*='/orders/']").filter(has_text="דפוס אורלי").all()]
+    found = False
+    for h in hrefs:
+        pg.goto(BASE + h if h.startswith("/") else h, wait_until="networkidle")
+        if pg.get_by_test_id("review-photos").count(): found = True; break
     ok(found, "completed order with a review")
     pg.get_by_test_id("review-photos").locator("input[type=file]").set_input_files(photo)
     expect(pg.get_by_test_id("review-photos").locator("img")).to_have_count(1, timeout=30000); ok(True, "")

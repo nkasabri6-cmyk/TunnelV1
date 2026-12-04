@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { preflight, specFor, type Spec } from "@/lib/files/preflight";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/lib/session";
@@ -68,8 +69,36 @@ export async function finalizeUpload(input: FileTarget & { path: string; name: s
     p_mime: mime, p_size: size, p_purpose: d.purpose, p_note: d.note ?? null,
   });
   if (error || !id) return discard(/forbidden|only the vendor|outside/.test(error?.message ?? "") ? "forbidden" : "generic");
+  if (d.entityType === "order" && d.purpose === "print_file") await runPreflight(id as string, d.entityId, mime, signed.signedUrl, size);
   revalidatePath("/", "layout");
   return { id: id as string };
+}
+
+/** Automatic print-file check (advice only — never blocks the upload). */
+async function runPreflight(fileId: string, orderId: string, mime: string, url: string, size: number) {
+  if (!["application/pdf", "image/png", "image/jpeg"].includes(mime) || size > 40 * 1024 * 1024) return;
+  try {
+    const supabase = await createClient();
+    const { data: item } = await supabase.from("order_items").select("selection, offerings(print_spec), categories(slug)").eq("order_id", orderId).limit(1).maybeSingle();
+    const it = item as { selection?: Record<string, unknown> | null; offerings?: { print_spec?: Partial<Spec> | null } | null; categories?: { slug?: string } | null } | null;
+    const spec = specFor({ selection: it?.selection, categorySlug: it?.categories?.slug, printSpec: it?.offerings?.print_spec });
+    const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(30000) });
+    if (!res.ok) return;
+    const result = await preflight(new Uint8Array(await res.arrayBuffer()), mime, spec);
+    if (!result) return;
+    await supabase.rpc("record_preflight", { p_file: fileId, p_summary: result.summary, p_result: { ...result, spec } });
+  } catch (e) { console.error("[files] preflight:", (e as Error).message); }
+}
+
+/** The business asks the customer for a fixed print file. */
+export async function requestFileFix(_: { error?: string; ok?: string } | null, form: FormData): Promise<{ error?: string; ok?: string } | null> {
+  const p = z.object({ file: z.uuid(), note: z.string().trim().min(3).max(1000) }).safeParse({ file: form.get("file"), note: form.get("note") });
+  if (!p.success) return { error: "note" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("request_file_fix", { p_file: p.data.file, p_note: p.data.note });
+  if (error) return { error: error.message.includes("forbidden") ? "forbidden" : "failed" };
+  revalidatePath("/", "layout");
+  return { ok: "fixRequested" };
 }
 
 export async function removeFile(form: FormData) {
