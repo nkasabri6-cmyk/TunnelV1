@@ -810,11 +810,11 @@
   "title": "B2B Marketplace",
   "counts": {
    "done": 0,
-   "built": 2,
-   "partial": 3,
+   "built": 4,
+   "partial": 2,
    "db": 0,
    "external": 0,
-   "missing": 2
+   "missing": 1
   },
   "total": 7
  },
@@ -836,11 +836,11 @@
   "title": "Campaign Marketplace",
   "counts": {
    "done": 0,
-   "built": 0,
-   "partial": 0,
+   "built": 2,
+   "partial": 1,
    "db": 0,
    "external": 0,
-   "missing": 3
+   "missing": 0
   },
   "total": 3
  },
