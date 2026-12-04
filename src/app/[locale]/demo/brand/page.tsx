@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { STORE_FONTS } from "@/lib/fonts";
 import { Wordmark } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
@@ -154,14 +155,39 @@ export default async function BrandLab({ params }: { params: Promise<{ locale: L
       {/* typography */}
       <section className="mt-14" aria-labelledby="typ">
         <h2 id="typ" className={h2}>{t("type")}</h2>
-        <p className="mt-2 text-ink-soft">{t("typeNote")}</p>
-        <div className={`${block} mt-5 grid gap-5`}>
+        <p className="mt-2 max-w-[70ch] text-ink-soft">{t("typeNote")}</p>
+        <div className="mt-5 grid gap-5 lg:grid-cols-3">
+          <div className={block} data-font="rubik">
+            <p className="text-[2.4rem] font-extrabold leading-none" style={{ fontFamily: "var(--font-sans)" }}>Aa אב أب</p>
+            <p className="mt-3 text-sm">{t("f_rubik")}</p>
+          </div>
+          <div className={block} data-font="titan">
+            <p className="text-[2.4rem] leading-none text-tunnel" style={{ fontFamily: "var(--font-marquee)" }} dir="ltr">Everything Marketing.</p>
+            <p className="mt-3 text-sm">{t("f_titan")}</p>
+          </div>
+          <div className={block} data-font="oswald">
+            <p className="text-[2.4rem] font-semibold leading-none" style={{ fontFamily: "var(--font-label)" }} dir="ltr">1,250 · 48H</p>
+            <p className="mt-2 text-xs font-medium uppercase tracking-[0.09em]" style={{ fontFamily: "var(--font-label)" }} dir="ltr">Workspace · Marketplace</p>
+            <p className="mt-3 text-sm">{t("f_oswald")}</p>
+          </div>
+        </div>
+        <p className="mt-3 text-sm text-ink-soft">{t("f_fallback")}</p>
+        <div className={`${block} mt-5 grid gap-4`}>
           <p className="display text-[clamp(2.4rem,6vw,4rem)] text-tunnel">{t("t_display")}</p>
-          <p className="text-[2rem] font-extrabold leading-tight">{t("t_h1")}</p>
           <p className="text-[1.4rem] font-bold">{t("t_h2")}</p>
           <p className="max-w-[60ch] text-base leading-relaxed">{t("t_body")}</p>
-          <p className="text-sm text-ink-soft">{t("t_small")}</p>
         </div>
+        <h3 className="mt-10 text-xl font-extrabold">{t("storeFonts")}</h3>
+        <p className="mt-1 max-w-[70ch] text-ink-soft">{t("storeFontsNote")}</p>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="store-fonts">
+          {STORE_FONTS.map((f) => (
+            <li key={f.slug} className="rounded-[16px] p-4 ring-1 ring-line">
+              <link rel="stylesheet" href={`/fonts/${f.slug}/font.css`} precedence="default" />
+              <p className="text-[1.7rem] leading-tight" style={{ fontFamily: `"${f.family}", var(--font-sans)` }} dir={f.script === "latin" ? "ltr" : "rtl"}>{f.script === "he" ? "חנות יפה" : f.script === "ar" ? "متجر جميل" : "Beautiful store"}</p>
+              <p className="mt-1 text-xs text-ink-soft" dir="ltr">{f.family.replace(" Variable", "")}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* components */}

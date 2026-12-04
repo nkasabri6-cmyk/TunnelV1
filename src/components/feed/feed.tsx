@@ -22,7 +22,7 @@ export function Rail({ id, title, note, children, count }: { id: string; title: 
   return (
     <section aria-labelledby={id} className="mt-12 sm:mt-16">
       <div className="mx-auto flex max-w-[1240px] flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 sm:px-8">
-        <h2 id={id} className="text-[1.35rem] font-bold sm:text-2xl">{title}</h2>
+        <h2 id={id} className="tn-short text-[1.35rem] font-bold sm:text-2xl">{title}</h2>
         {note && <p className="text-sm text-ink-soft">{note}</p>}
       </div>
       <ul className="mx-auto mt-4 flex max-w-[1240px] snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-3 [scrollbar-width:thin] sm:scroll-px-8 sm:px-8">

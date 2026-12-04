@@ -15,7 +15,7 @@ export function SideNav({ base, groups: g, items, tone = "light" }: { base: stri
     <div className="grid gap-5">
       {groups.map((g, gi) => (
         <div key={gi} className="grid gap-1">
-          {g.label && <p className={`px-3 text-[0.78rem] font-semibold ${tone === "ink" ? "text-paper/50" : "text-ink-soft/80"}`}>{g.label}</p>}
+          {g.label && <p className={`tn-label px-3 text-[0.78rem] font-semibold ${tone === "ink" ? "text-paper/50" : "text-ink-soft/80"}`}>{g.label}</p>}
           <ul className="grid gap-0.5">
             {g.items.map((i) => {
               const href = `${base}${i.href}`;

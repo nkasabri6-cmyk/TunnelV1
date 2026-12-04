@@ -7,7 +7,8 @@ import { TextArea, TextField } from "@/components/ui/field";
 import { buttonClass } from "@/components/ui/button";
 import { GalleryEditor, ImagePicker, PackageItems, ProductOrder, SectionsEditor, StoreForm } from "@/components/store/manager";
 import { addCollection, deleteCollection, deletePackage, savePackage, savePage, saveVideos, setCollectionItems, setProductOrder } from "@/lib/actions/store";
-import { hasStoreComplete, hasStoreManager } from "@/lib/data/features";
+import { hasStoreComplete, hasStoreFont, hasStoreManager } from "@/lib/data/features";
+import { STORE_FONTS } from "@/lib/fonts";
 import { shekel } from "@/lib/domain/pricing";
 import { israelToday } from "@/lib/domain/dates";
 import { requireWorkspace } from "@/lib/session";
@@ -17,7 +18,7 @@ const TABS = ["page", "media", "products", "packages", "performance", "quality"]
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 const SECTIONS = ["featured", "collections", "products", "packages", "gallery", "videos", "portfolio", "reviews", "about"];
 const card = "rounded-[var(--radius-panel)] bg-sheet p-5 ring-1 ring-line";
-type Page = { availability?: "open" | "busy" | "away"; away_until?: string | null; policies?: Record<string, string>; tagline: string | null; about: string | null; service_areas: string[] | null; website: string | null; logo_path: string | null; cover_path: string | null;
+type Page = { font?: string | null; availability?: "open" | "busy" | "away"; away_until?: string | null; policies?: Record<string, string>; tagline: string | null; about: string | null; service_areas: string[] | null; website: string | null; logo_path: string | null; cover_path: string | null;
   gallery: string[]; videos: { url: string; title: string }[]; phone: string | null; whatsapp: string | null; city: string | null; address: string | null;
   hours: Record<string, string>; featured: string[]; sections: string[]; accent: string | null };
 type Pkg = { id: string; title: string; description: string | null; price: number; items: { offering_id: string; qty: number }[]; active: boolean; starts_at: string | null; ends_at: string | null };
@@ -37,6 +38,7 @@ export default async function StoreManager({ params, searchParams }: { params: P
     supabase.rpc("store_quality", { p_org: ws.id }),
   ]);
   const complete = await hasStoreComplete();
+  const fonts = await hasStoreFont();
   const page = (pageRow ?? { gallery: [], videos: [], hours: {}, featured: [], sections: SECTIONS }) as Page;
   const products = (offerings ?? []) as { id: string; title: string; status: string; cover_path: string | null; price_from: number | null }[];
   const q = quality as { score: number; missing: string[]; rating: number | null; reviews: number } | null;
@@ -92,6 +94,29 @@ export default async function StoreManager({ params, searchParams }: { params: P
                   <p className="text-sm text-ink-soft">{t("policiesHint")}</p>
                   {(["cancellation", "changes", "delivery", "files", "returns"] as const).map((k) => (
                     <TextArea key={k} name={`pol_${k}`} label={t(`pol_${k}`)} defaultValue={page.policies?.[k] ?? ""} maxLength={1200} rows={2} />
+                  ))}
+                </fieldset>
+              )}
+              {fonts && (
+                <fieldset className="grid gap-2" data-testid="font-picker">
+                  <legend className="font-semibold">{t("fontTitle")}</legend>
+                  <p className="text-sm text-ink-soft">{t("fontHint")}</p>
+                  <label className="flex items-center gap-2 rounded-[12px] p-2 ring-1 ring-line has-[:checked]:ring-2 has-[:checked]:ring-tunnel">
+                    <input type="radio" name="font" value="" defaultChecked={!page.font} className="size-4" />{t("fontDefault")}</label>
+                  {(["he", "ar", "latin"] as const).map((sc) => (
+                    <div key={sc} className="grid gap-2">
+                      <p className="text-xs font-semibold text-ink-soft">{t(sc === "he" ? "fontHe" : sc === "ar" ? "fontAr" : "fontLatin")}</p>
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                        {STORE_FONTS.filter((f) => f.script === sc).map((f) => (
+                          <label key={f.slug} className="grid cursor-pointer gap-0.5 rounded-[12px] p-2 ring-1 ring-line has-[:checked]:bg-tunnel-tint has-[:checked]:ring-2 has-[:checked]:ring-tunnel">
+                            <link rel="stylesheet" href={`/fonts/${f.slug}/font.css`} precedence="default" />
+                            <input type="radio" name="font" value={f.slug} defaultChecked={page.font === f.slug} className="sr-only" />
+                            <span className="text-lg leading-tight" style={{ fontFamily: `"${f.family}"` }} dir={sc === "latin" ? "ltr" : "rtl"}>{sc === "he" ? "חנות יפה" : sc === "ar" ? "متجر جميل" : "Beautiful store"}</span>
+                            <span className="text-xs text-ink-soft" dir="ltr">{f.family.replace(" Variable", "")}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
                   ))}
                 </fieldset>
               )}

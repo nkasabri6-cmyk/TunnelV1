@@ -38,6 +38,11 @@ begin
   insert into public.vendor_pages(org_id, availability, away_until, policies) values (org_v, 'busy', null, '{"cancellation":"Free until printing starts"}');
   begin update public.vendor_pages set availability = 'closed' where org_id = org_v; ok := false; exception when others then ok := true; end;
   if not ok then raise exception 'FAIL bad availability'; end if;
+  -- store font (M37): only the self-hosted set
+  update public.vendor_pages set font = 'heebo' where org_id = org_v;
+  begin update public.vendor_pages set font = 'comic-sans' where org_id = org_v; ok := false; exception when others then ok := true; end;
+  if not ok then raise exception 'FAIL unknown font'; end if;
+  checks := checks + 1;
   if (public.public_vendor('bundle-v')->'page'->>'availability') <> 'busy' or (public.public_vendor('bundle-v')->'page'->'policies'->>'cancellation') is null then raise exception 'FAIL public page'; end if;
   checks := checks + 2;
   -- the business can't buy its own bundle

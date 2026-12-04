@@ -1,0 +1,114 @@
+[
+  {
+    "slug": "heebo",
+    "family": "Heebo Variable",
+    "script": "he",
+    "license": "OFL-1.1",
+    "files": 3
+  },
+  {
+    "slug": "assistant",
+    "family": "Assistant Variable",
+    "script": "he",
+    "license": "OFL-1.1",
+    "files": 3
+  },
+  {
+    "slug": "alef",
+    "family": "Alef",
+    "script": "he",
+    "license": "OFL-1.1",
+    "files": 4
+  },
+  {
+    "slug": "varela-round",
+    "family": "Varela Round",
+    "script": "he",
+    "license": "OFL-1.1",
+    "files": 3
+  },
+  {
+    "slug": "secular-one",
+    "family": "Secular One",
+    "script": "he",
+    "license": "OFL-1.1",
+    "files": 3
+  },
+  {
+    "slug": "suez-one",
+    "family": "Suez One",
+    "script": "he",
+    "license": "OFL-1.1",
+    "files": 3
+  },
+  {
+    "slug": "frank-ruhl-libre",
+    "family": "Frank Ruhl Libre Variable",
+    "script": "he",
+    "license": "OFL-1.1",
+    "files": 3
+  },
+  {
+    "slug": "david-libre",
+    "family": "David Libre",
+    "script": "he",
+    "license": "OFL-1.1",
+    "files": 6
+  },
+  {
+    "slug": "amatic-sc",
+    "family": "Amatic SC",
+    "script": "he",
+    "license": "OFL-1.1",
+    "files": 6
+  },
+  {
+    "slug": "cairo",
+    "family": "Cairo Variable",
+    "script": "ar",
+    "license": "OFL-1.1",
+    "files": 3
+  },
+  {
+    "slug": "tajawal",
+    "family": "Tajawal",
+    "script": "ar",
+    "license": "OFL-1.1",
+    "files": 4
+  },
+  {
+    "slug": "noto-kufi-arabic",
+    "family": "Noto Kufi Arabic Variable",
+    "script": "ar",
+    "license": "OFL-1.1",
+    "files": 3
+  },
+  {
+    "slug": "noto-naskh-arabic",
+    "family": "Noto Naskh Arabic Variable",
+    "script": "ar",
+    "license": "OFL-1.1",
+    "files": 3
+  },
+  {
+    "slug": "inter",
+    "family": "Inter Variable",
+    "script": "latin",
+    "license": "OFL-1.1",
+    "files": 2
+  },
+  {
+    "slug": "noto-sans",
+    "family": "Noto Sans Variable",
+    "script": "latin",
+    "license": "OFL-1.1",
+    "files": 2
+  },
+  {
+    "slug": "playfair-display",
+    "family": "Playfair Display Variable",
+    "script": "latin",
+    "license": "OFL-1.1",
+    "files": 2
+  }
+]

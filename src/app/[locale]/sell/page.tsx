@@ -41,7 +41,7 @@ export default async function SellEntry({ params }: P) {
       <SiteHeader />
       <main id="main" className="mx-auto grid max-w-[1240px] gap-12 px-5 pb-24 pt-10 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <section className="lg:sticky lg:top-28 lg:self-start">
-          <h1 className="text-[clamp(2.2rem,5vw,3.4rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">{t("title")}</h1>
+          <h1 className="tn-marquee text-[clamp(2.2rem,5vw,3.4rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">{t("title")}</h1>
           <p className="mt-4 max-w-[46ch] text-lg text-ink-soft">{th("sellBody")}</p>
           <ol className="mt-8 grid gap-4">
             {steps.map((s, i) => (

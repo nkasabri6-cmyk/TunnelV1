@@ -17,11 +17,11 @@
   "title": "חזון המערכת",
   "counts": {
    "done": 2,
-   "built": 0,
+   "built": 1,
    "partial": 8,
    "db": 1,
    "external": 0,
-   "missing": 4
+   "missing": 3
   },
   "total": 15
  },
@@ -30,11 +30,11 @@
   "title": "מבנה הפלטפורמה",
   "counts": {
    "done": 3,
-   "built": 0,
+   "built": 1,
    "partial": 7,
    "db": 0,
    "external": 0,
-   "missing": 3
+   "missing": 2
   },
   "total": 13
  },
@@ -303,11 +303,11 @@
   "title": "TUNNEL Super Admin",
   "counts": {
    "done": 2,
-   "built": 4,
+   "built": 5,
    "partial": 3,
    "db": 2,
    "external": 0,
-   "missing": 27
+   "missing": 26
   },
   "total": 38
  },
@@ -316,11 +316,11 @@
   "title": "Claude & ChatGPT — ללא עלויות AI",
   "counts": {
    "done": 3,
-   "built": 0,
-   "partial": 0,
+   "built": 9,
+   "partial": 3,
    "db": 0,
    "external": 0,
-   "missing": 21
+   "missing": 9
   },
   "total": 24
  },
@@ -329,11 +329,11 @@
   "title": "מרכז אינטגרציות",
   "counts": {
    "done": 0,
-   "built": 0,
-   "partial": 0,
+   "built": 5,
+   "partial": 6,
    "db": 0,
    "external": 0,
-   "missing": 17
+   "missing": 6
   },
   "total": 17
  },

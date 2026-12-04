@@ -36,7 +36,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
         {/* Hero: white, the promise, one search, quick picks; real portfolio work on wide screens */}
         <section className="mx-auto grid max-w-[1240px] items-center gap-10 px-5 pt-8 pb-4 sm:px-8 sm:pt-14 lg:grid-cols-[1.05fr_1fr]">
           <div className="min-w-0">
-            <h1 className="max-w-[15ch] text-[clamp(2.2rem,7vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.02em]">{ta("heroTitle")}</h1>
+            <h1 className="tn-marquee max-w-[15ch] text-[clamp(2.2rem,7vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.02em]">{ta("heroTitle")}</h1>
             <p className="mt-4 max-w-[46ch] text-[1.05rem] text-ink-soft sm:text-lg">{ta("heroSub")}</p>
             <div className="mt-7 max-w-[36rem]">
               <SearchBar action={action} label={t("searchLabel")} placeholder={t("searchPlaceholder")} cta={t("searchCta")} />
@@ -62,7 +62,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
         {/* Categories: illustration tiles on a very light backdrop, names under them */}
         <section aria-labelledby="cats" className="mx-auto mt-10 max-w-[1240px] px-5 sm:mt-14 sm:px-8">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 id="cats" className="text-[1.35rem] font-bold sm:text-2xl">{ta("categories")}</h2>
+            <h2 id="cats" className="tn-short text-[1.35rem] font-bold sm:text-2xl">{ta("categories")}</h2>
             <a href="#catalog" className="text-sm font-semibold text-tunnel hover:underline">{ta("allCategories")}</a>
           </div>
           <ul className="-mx-5 mt-4 grid auto-cols-[6.75rem] grid-flow-col gap-x-3 gap-y-5 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-6 sm:overflow-visible sm:px-0 lg:grid-cols-9">
@@ -85,7 +85,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           <Link href="/c/billboards" className="group grid overflow-hidden rounded-[20px] bg-cream sm:grid-cols-[1fr_1.1fr]">
             <div className="flex flex-col justify-center gap-3 p-6 sm:p-10">
               <span className="w-fit rounded-full bg-wine px-2.5 py-1 text-xs font-bold text-paper">{ta("newTag")}</span>
-              <h2 className="text-[1.6rem] font-bold leading-tight sm:text-3xl">{ta("promoTitle")}</h2>
+              <h2 className="tn-short text-[1.6rem] font-bold leading-tight sm:text-3xl">{ta("promoTitle")}</h2>
               <p className="max-w-[40ch] text-ink-soft">{ta("promoBody")}</p>
               <span className="mt-2 inline-flex items-center gap-1 font-semibold text-tunnel">{ta("promoCta")}<IconChevron className="size-4" /></span>
             </div>
@@ -101,7 +101,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           <section className="mx-auto mt-14 max-w-[1240px] px-5 sm:px-8">
             <Link href="/campaigns/new" className="group grid items-center gap-6 overflow-hidden rounded-[24px] bg-tunnel p-6 text-paper sm:grid-cols-[1.2fr_1fr] sm:p-10" data-testid="campaign-banner">
               <div>
-                <h2 className="text-[1.6rem] font-extrabold leading-tight sm:text-3xl">{tc("homeTitle")}</h2>
+                <h2 className="tn-short text-[1.6rem] font-extrabold leading-tight sm:text-3xl">{tc("homeTitle")}</h2>
                 <p className="mt-2 max-w-[48ch] text-paper/80">{tc("homeBody")}</p>
                 <span className="mt-5 inline-flex h-11 items-center gap-1 rounded-full bg-accent px-5 font-bold text-on-accent">{tc("homeCta")}<IconChevron className="size-4" /></span>
               </div>
@@ -119,7 +119,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
         <section className="mx-auto mt-16 max-w-[1240px] px-5 sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-5 border-y border-line py-8">
             <div>
-              <h2 className="text-[1.35rem] font-bold sm:text-2xl">{t("sellTitle")}</h2>
+              <h2 className="tn-short text-[1.35rem] font-bold sm:text-2xl">{t("sellTitle")}</h2>
               <p className="mt-1 max-w-[56ch] text-ink-soft">{t("sellBody")}</p>
             </div>
             <Link href="/sell" className={buttonClass("quiet")}>{t("sellCta")}</Link>
@@ -129,7 +129,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
         {/* Full index of every field */}
         <section id="catalog" aria-labelledby="catalog-title" className="mx-auto my-16 max-w-[1240px] scroll-mt-24 px-5 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 id="catalog-title" className="text-[1.35rem] font-bold sm:text-2xl">{ta("allCategories")}</h2>
+            <h2 id="catalog-title" className="tn-short text-[1.35rem] font-bold sm:text-2xl">{ta("allCategories")}</h2>
             <p className="text-sm text-ink-soft">{t("categoriesSub", { top: tree.length, sub: subCount })}</p>
           </div>
           <ul className="mt-4 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">

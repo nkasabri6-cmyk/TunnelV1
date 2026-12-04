@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getUser } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
+import { STORE_FONT_SLUGS } from "@/lib/fonts";
 
 export type StoreState = { error?: string; ok?: boolean } | null;
 const uuid = z.uuid();
@@ -55,6 +56,11 @@ export async function savePage(_: StoreState, f: FormData): Promise<StoreState> 
       if (v) policies[k] = v;
     }
     extra.policies = policies;
+  }
+  if (f.has("font")) {
+    const font = String(f.get("font") ?? "");
+    if (font && !STORE_FONT_SLUGS.includes(font)) return { error: "validation" };
+    extra.font = font || null;
   }
   const sections = String(f.get("sections") ?? "").split(",").filter((s): s is (typeof SECTIONS)[number] => (SECTIONS as readonly string[]).includes(s));
   const supabase = await createClient();

@@ -8,6 +8,8 @@ import { DemoBanner } from "@/components/demo/demo-banner";
 import { DemoDock } from "@/components/demo/demo-dock";
 import { getBrand } from "@/lib/brand";
 import "@fontsource-variable/rubik/wght.css";
+import "@fontsource/titan-one/latin-400.css";
+import "@fontsource-variable/oswald/wght.css";
 import "../globals.css";
 
 // viewportFit=cover: content can use the full iPhone screen; safe-area insets are padded where it matters.

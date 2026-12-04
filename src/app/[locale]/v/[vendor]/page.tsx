@@ -23,12 +23,13 @@ import { PackageRequest } from "@/components/store/package-request";
 import { PackageBuy } from "@/components/store/package-buy";
 import type { BriefField } from "@/components/orders/brief-form";
 import { hasStoreComplete, hasStoreManager } from "@/lib/data/features";
+import { storeFont } from "@/lib/fonts";
 import { shekel } from "@/lib/domain/pricing";
 import { videoEmbed } from "@/lib/domain/video";
 
 type Review = { id: string; rating: number; body: string | null; vendor_reply: string | null; created_at: string };
 type StorePage = { gallery?: string[]; videos?: { url: string; title: string }[]; phone?: string | null; whatsapp?: string | null; city?: string | null; address?: string | null;
-  hours?: Record<string, string>; availability?: "open" | "busy" | "away"; away_until?: string | null; policies?: Record<string, string>; featured?: string[]; sections?: string[]; accent?: string | null; cover_path?: string | null; logo_path?: string | null };
+  hours?: Record<string, string>; font?: string | null; availability?: "open" | "busy" | "away"; away_until?: string | null; policies?: Record<string, string>; featured?: string[]; sections?: string[]; accent?: string | null; cover_path?: string | null; logo_path?: string | null };
 type Pkg = { id: string; title: string; description: string | null; price: number; items: { offering_id: string; qty: number }[]; cover_path: string | null };
 const POLICIES = ["cancellation", "changes", "delivery", "files", "returns"] as const;
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
@@ -103,12 +104,14 @@ export default async function VendorPage({ params }: P) {
   const sections = shown.filter((k) => k !== "featured").map((k) => [k, label(k)] as const);
   const hours = sp.hours ?? {};
   const accent = sp.accent ?? undefined;
+  const font = storeFont(sp.font);
   const wa = sp.whatsapp ? `https://wa.me/${sp.whatsapp.replace(/\D/g, "")}` : null;
 
   return (
     <>
       <SiteHeader />
-      <main id="main" className="pb-24">
+      {font && <link rel="stylesheet" href={`/fonts/${font.slug}/font.css`} precedence="default" />}
+      <main id="main" className="pb-24" style={font ? { fontFamily: `"${font.family}", var(--font-sans)` } : undefined} data-store-font={font?.slug}>
         {/* Store header: cover, logo, name, rating, areas */}
         <header className="mx-auto max-w-[1240px] sm:px-8 sm:pt-6">
           <div className="relative">

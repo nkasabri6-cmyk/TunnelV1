@@ -1,6 +1,8 @@
 """Strings for Store Manager completion (M33): bundles to cart, availability, policies, customers, admin quality. Run: python3 scripts/i18n/store2.py"""
 import json, pathlib
 STORE = {
+ "fontTitle": ("גופן החנות", "خط المتجر", "Store typeface"), "fontHint": ("משנה את הטקסט בעמוד החנות שלכם בלבד. הגופנים מאוחסנים אצל TUNNEL.", "يغيّر نص صفحة متجركم فقط.", "Changes the text on your store page only. Fonts are hosted by TUNNEL."),
+ "fontDefault": ("ברירת המחדל של TUNNEL (Rubik)", "الافتراضي (Rubik)", "TUNNEL default (Rubik)"), "fontHe": ("עברית", "العبرية", "Hebrew"), "fontAr": ("ערבית", "العربية", "Arabic"), "fontLatin": ("לטינית", "اللاتينية", "Latin"),
  "buyPackage": ("הוספת החבילה לסל", "إضافة الحزمة إلى السلة", "Add bundle to cart"), "pkgOr": ("או", "أو", "or"),
  "pkgBriefTitle": ("כמה פרטים לחבילה", "بعض التفاصيل للحزمة", "A few details for the bundle"), "pkgAdded": ("החבילה בסל.", "الحزمة في السلة.", "Bundle is in your cart."), "toCart": ("לסל", "إلى السلة", "Go to cart"),
  "pkgSave": ("חיסכון של {amount} לעומת קנייה בנפרד", "توفير {amount} مقارنة بالشراء المنفصل", "Save {amount} vs buying separately"),

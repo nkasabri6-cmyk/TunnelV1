@@ -38,6 +38,10 @@
   --color-on-accent: #ffffff;
 
   --font-sans: "Rubik Variable", system-ui, sans-serif; /* self-hosted: Hebrew + Arabic + Latin, 300–900 */
+  /* brand v2: Titan One for big English marketing headlines, Oswald for small caps labels and marketing numbers.
+     Neither has Hebrew or Arabic, so both fall back to Rubik there. All self-hosted (public/fonts/LICENSES.md). */
+  --font-marquee: "Titan One", "Rubik Variable", system-ui, sans-serif;
+  --font-label: "Oswald Variable", "Rubik Variable", system-ui, sans-serif;
 
   --radius-chip: 999px;
   --radius-field: 12px;
@@ -86,6 +90,11 @@
 
 /* Logo: one vector in every brand (currentColor). On dark surfaces v2 draws it in Cool Blue. */
 [data-brand="v2"] .tn-logo[data-tone="dark"] { color: var(--color-sky); }
+/* brand v2 type roles — Rubik everywhere; Titan One / Oswald only where named */
+[data-brand="v2"]:lang(en) .tn-marquee { font-family: var(--font-marquee); font-weight: 400; letter-spacing: 0; line-height: 1.04; }
+[data-brand="v2"] .tn-label { font-family: var(--font-label); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 500; }
+[data-brand="v2"] .tn-num { font-family: var(--font-label); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+[data-brand="v2"]:lang(en) .tn-short { font-family: var(--font-label); font-weight: 600; letter-spacing: 0.01em; }
 
 @layer base {
   html {
