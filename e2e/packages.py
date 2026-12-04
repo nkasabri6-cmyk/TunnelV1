@@ -33,6 +33,12 @@ with sync_playwright() as p:
     expect(f.get_by_role("status")).to_have_text("Saved.", timeout=20000); checks += 1
 
     be("Dana Levi")
+    # earlier tests may leave items in Dana's cart (other vendors, other delivery methods): start from an empty cart
+    pg.goto(f"{BASE}/en/cart", wait_until="networkidle")
+    for _ in range(20):
+        rm = pg.get_by_role("button", name="Remove", exact=True)
+        if not rm.count(): break
+        rm.first.click(); pg.wait_for_load_state("networkidle"); pg.wait_for_timeout(600)
     pg.goto(f"{BASE}/en/v/linoy-social-demo/monthly", wait_until="networkidle")
     box = pg.get_by_test_id("package-box")
     seen(box.get_by_text("פוסטים"), "included items")
