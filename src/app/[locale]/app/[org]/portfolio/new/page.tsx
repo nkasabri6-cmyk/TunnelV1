@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { hasCreativeNetwork } from "@/lib/data/features";
 import { PortfolioEditor } from "@/components/portfolio/portfolio-editor";
 import { getCategoryTree } from "@/lib/data/catalog";
 import { localName } from "@/lib/domain/localized";
@@ -29,7 +30,7 @@ export default async function PortfolioEdit({ params }: { params: Promise<{ loca
     <div className="mx-auto max-w-3xl">
       <Link href={`/app/${ws.slug}/portfolio`} className="text-sm font-semibold text-tunnel hover:underline">← {t("title")}</Link>
       <h1 className="mt-4 display text-4xl text-tunnel sm:text-5xl">{item ? item.title : t("new")}</h1>
-      <div className="mt-8"><PortfolioEditor orgId={ws.id} slug={ws.slug} categories={categories} item={item} /></div>
+      <div className="mt-8"><PortfolioEditor orgId={ws.id} slug={ws.slug} categories={categories} item={item} network={await hasCreativeNetwork()} /></div>
     </div>
   );
 }

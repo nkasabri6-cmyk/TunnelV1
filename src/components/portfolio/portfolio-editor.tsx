@@ -12,10 +12,11 @@ const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png",
 const MAX = 8 * 1024 * 1024;
 const field = "w-full rounded-[var(--radius-field)] border border-line bg-sheet px-3.5 py-2.5 text-base focus:border-tunnel focus:outline-none focus:ring-2 focus:ring-tunnel/25";
 
-export function PortfolioEditor({ orgId, slug, categories, item }: {
-  orgId: string; slug: string; categories: { id: string; name: string }[]; item?: PortfolioItem;
+export function PortfolioEditor({ orgId, slug, categories, item, network = false }: {
+  orgId: string; slug: string; categories: { id: string; name: string }[]; item?: PortfolioItem & { video_url?: string | null; tags?: string[] }; network?: boolean;
 }) {
   const t = useTranslations("portfolio");
+  const tn = useTranslations("network");
   const router = useRouter();
   const [images, setImages] = useState<string[]>(item?.images ?? []);
   const [uploading, setUploading] = useState(0);
@@ -50,6 +51,7 @@ export function PortfolioEditor({ orgId, slug, categories, item }: {
         orgId, slug, id: item?.id, title: String(form.get("title") ?? ""), description: String(form.get("description") ?? ""),
         categoryId: String(form.get("category") ?? ""), clientName: String(form.get("client") ?? ""), year: yr,
         images, published: form.get("published") === "on",
+        ...(network ? { videoUrl: String(form.get("video") ?? "").trim(), tags: String(form.get("tags") ?? "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 12) } : {}),
       });
       if (res?.error) {
         if (res.bad?.length) setImages((xs) => xs.filter((x) => !res.bad!.includes(x)));
@@ -81,6 +83,14 @@ export function PortfolioEditor({ orgId, slug, categories, item }: {
         <label className="grid gap-1.5"><span className="font-semibold">{t("year")}</span>
           <input name="year" type="number" inputMode="numeric" min={1990} max={2100} defaultValue={item?.year ?? ""} className={field} /></label>
       </div>
+      {network && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="grid gap-1.5"><span className="font-semibold">{tn("video")}</span>
+            <input name="video" type="url" dir="ltr" placeholder="https://" defaultValue={item?.video_url ?? ""} className={field} /></label>
+          <label className="grid gap-1.5"><span className="font-semibold">{tn("tagsField")}</span>
+            <input name="tags" maxLength={300} defaultValue={(item?.tags ?? []).join(", ")} className={field} /></label>
+        </div>
+      )}
 
       <fieldset className="grid gap-3">
         <legend className="font-semibold">{t("images")}</legend>

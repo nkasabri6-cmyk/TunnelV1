@@ -2,8 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Wordmark } from "@/components/brand/logo";
 import { buttonClass } from "@/components/ui/button";
-import { IconBag, IconBell, IconHeart, IconReceipt, IconSearch, IconUser } from "@/components/ui/icons";
-import { hasEmailCenter } from "@/lib/data/features";
+import { IconBag, IconBell, IconHeart, IconImage, IconReceipt, IconSearch, IconUser } from "@/components/ui/icons";
+import { hasCreativeNetwork, hasEmailCenter } from "@/lib/data/features";
 import { getProfile } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { LocaleSwitcher } from "./locale-switcher";
@@ -53,6 +53,7 @@ export async function SiteHeader({ search = true }: { search?: boolean }) {
           <div className="flex-1 md:hidden" />
 
           <nav aria-label="TUNNEL" className="hidden items-center gap-1 md:flex">
+            {(await hasCreativeNetwork()) && <Link href="/work" className={buttonClass("ghost", "sm", "gap-1.5")}><IconImage className="size-5" />{(await getTranslations("network"))("navWork")}</Link>}
             <Link href="/orders" className={buttonClass("ghost", "sm", "gap-1.5")}><IconReceipt className="size-5" />{t("tabOrders")}</Link>
             <Link href="/favorites" className={buttonClass("ghost", "sm", "gap-1.5")}><IconHeart className="size-5" />{t("tabFavorites")}</Link>
             <LocaleSwitcher />

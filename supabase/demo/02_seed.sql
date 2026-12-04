@@ -126,6 +126,9 @@ begin
   if to_regclass('public.buyer_campaigns') is not null then
     execute 'delete from public.campaign_lines; delete from public.buyer_campaigns';
   end if;
+  if to_regclass('public.org_follows') is not null then
+    execute 'delete from public.work_comments; delete from public.work_likes; delete from public.work_saves; delete from public.work_collections; delete from public.work_credits; delete from public.org_follows';
+  end if;
   if to_regclass('public.social_posts') is not null then
     execute 'delete from public.social_metrics; delete from public.social_feedback; delete from public.social_posts; delete from public.social_accounts';
   end if;
@@ -694,6 +697,29 @@ begin
     perform public.payments_sync(p.order_id) from public.payments p where p.refunded > 0;
   end if;
   -- Store Manager: Orly Print's full store (gallery, contact, collections, featured, a package) and 30 days of view counts
+  -- Creative Network: real appreciations, follows, a collection, a comment and an accepted credit between demo businesses
+  if to_regclass('public.org_follows') is not null then
+    execute $s$
+      insert into public.work_likes(user_id, item_id)
+      select u.id, p.id from public.portfolio_items p join public.organizations o on o.id = p.org_id,
+             (select demo.uid(k) id from unnest(array['customer', 'business_customer', 'agency_owner']) k) u
+       where p.published and (o.slug in ('nour-design-demo', 'omer-photo-demo') or (o.slug = 'orly-print-demo' and u.id = demo.uid('customer')))
+      on conflict do nothing;
+      insert into public.org_follows(user_id, org_id)
+      select demo.uid('customer'), id from public.organizations where slug in ('nour-design-demo', 'omer-photo-demo', 'frame-films-demo')
+      union all select demo.uid('business_customer'), id from public.organizations where slug in ('nour-design-demo', 'orly-print-demo')
+      on conflict do nothing;
+      with c as (insert into public.work_collections(user_id, name) values (demo.uid('customer'), 'רעיונות למיתוג') returning id)
+      insert into public.work_saves(collection_id, item_id)
+      select c.id, p.id from c, public.portfolio_items p join public.organizations o on o.id = p.org_id where o.slug = 'nour-design-demo' and p.published;
+      insert into public.work_comments(item_id, user_id, body)
+      select p.id, demo.uid('business_customer'), 'עבודה נקייה ומדויקת — בדיוק הכיוון שחיפשנו למאפייה.'
+        from public.portfolio_items p join public.organizations o on o.id = p.org_id where o.slug = 'nour-design-demo' and p.published order by p.created_at limit 1;
+      insert into public.work_credits(item_id, org_id, role, status)
+      select p.id, (select id from public.organizations where slug = 'orly-print-demo'), 'הדפסה', 'accepted'
+        from public.portfolio_items p join public.organizations o on o.id = p.org_id where o.slug = 'nour-design-demo' and p.published order by p.created_at limit 1 $s$;
+  end if;
+
   -- Marketing & Social center: Linoy runs two client brands; one post published (results typed in by hand), one with the client, two planned
   if to_regclass('public.social_posts') is not null then
     perform demo.act('social_manager');

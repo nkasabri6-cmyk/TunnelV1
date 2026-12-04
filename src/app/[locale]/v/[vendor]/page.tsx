@@ -22,7 +22,8 @@ import { ViewCounter } from "@/components/store/manager";
 import { PackageRequest } from "@/components/store/package-request";
 import { PackageBuy } from "@/components/store/package-buy";
 import type { BriefField } from "@/components/orders/brief-form";
-import { hasStoreComplete, hasStoreManager } from "@/lib/data/features";
+import { hasCreativeNetwork, hasStoreComplete, hasStoreManager } from "@/lib/data/features";
+import { FollowButton } from "@/components/network/buttons";
 import { storeFont } from "@/lib/fonts";
 import { shekel } from "@/lib/domain/pricing";
 import { videoEmbed } from "@/lib/domain/video";
@@ -63,7 +64,10 @@ export default async function VendorPage({ params }: P) {
   const { data: favRow } = user ? await supabase.from("favorites").select("org_id").eq("user_id", user.id).eq("org_id", v.id).maybeSingle() : { data: null };
   const score = ((rating ?? []) as { avg: number | null; count: number }[])[0];
   const reviews = (rv ?? []) as Review[];
-  const mine = user ? (await getMyWorkspaces()).filter((w) => w.id !== v.id).map((w) => ({ id: w.id, name: w.name })) : [];
+  const allMine = user ? await getMyWorkspaces() : [];
+  const mine = allMine.filter((w) => w.id !== v.id).map((w) => ({ id: w.id, name: w.name }));
+  const network = (await hasCreativeNetwork()) ? ((await supabase.rpc("org_social_counts", { p_org: v.id })).data as { followers: number; works: number; appreciations: number; following: boolean } | null) : null;
+  const tn = await getTranslations("network");
   const ta = await getTranslations("app");
   const cover = mediaUrl((v.page as { cover_path?: string | null } | null)?.cover_path);
   const logo = mediaUrl((v.page as { logo_path?: string | null } | null)?.logo_path);
@@ -146,6 +150,8 @@ export default async function VendorPage({ params }: P) {
               {sp.phone && <a href={`tel:${sp.phone.replace(/[^+\d]/g, "")}`} className="inline-flex h-9 items-center rounded-full bg-paper px-3.5 text-sm font-semibold ring-1 ring-line hover:ring-ink" dir="ltr">{sp.phone}</a>}
               {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-full px-3.5 text-sm font-semibold text-paper" style={{ background: "#1f8f4e" }}>{t("pubWhatsapp")}</a>}
               <ShareButton title={v.name} />
+              {network && !allMine.some((w) => w.id === v.id) && <FollowButton org={v.id} following={network.following} signedIn={!!user} loginHref={`/login?next=${encodeURIComponent(`/v/${v.slug}`)}`} />}
+              {network && <span className="self-center text-sm text-ink-soft" data-testid="store-followers">{tn("followers", { n: network.followers })} · {tn("likes", { n: network.appreciations })}</span>}
             </div>
           </div>
           <nav aria-label={v.name} className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-30 mt-5 border-b border-line bg-paper/95 px-5 backdrop-blur sm:top-[72px] sm:px-2">

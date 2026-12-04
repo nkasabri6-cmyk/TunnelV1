@@ -24,7 +24,7 @@ async function verifyImages(paths: string[]) {
 
 export async function savePortfolioItem(input: {
   orgId: string; slug: string; id?: string; title: string; description?: string; categoryId?: string; clientName?: string; year?: number | null;
-  images: string[]; published: boolean;
+  images: string[]; published: boolean; videoUrl?: string; tags?: string[];
 }): Promise<PortfolioState> {
   if (!(await getUser())) return { error: "forbidden" };
   const p = z.object({
@@ -32,6 +32,7 @@ export async function savePortfolioItem(input: {
     description: z.string().trim().max(2000).optional(), categoryId: z.uuid().optional().or(z.literal("")),
     clientName: z.string().trim().max(120).optional(), year: z.number().int().min(1990).max(2100).nullable().optional(),
     images: z.array(z.string().regex(IMAGE)).max(12), published: z.boolean(),
+    videoUrl: z.union([z.literal(""), z.url().startsWith("https://").max(300)]).optional(), tags: z.array(z.string().trim().min(1).max(30)).max(12).optional(),
   }).safeParse(input);
   if (!p.success) return { error: "validation" };
   const d = p.data;
@@ -46,6 +47,9 @@ export async function savePortfolioItem(input: {
   const row = {
     org_id: d.orgId, title: d.title, description: d.description || null, category_id: d.categoryId || null, client_name: d.clientName || null,
     year: d.year ?? null, images: d.images, published: d.published,
+    // Creative Network fields (M39) are sent only by editors that have them
+    ...(d.videoUrl !== undefined ? { video_url: d.videoUrl || null } : {}),
+    ...(d.tags !== undefined ? { tags: [...new Set(d.tags.map((x) => x.toLowerCase().replace(/^#/, "")))] } : {}),
   };
   const { error } = d.id
     ? await supabase.from("portfolio_items").update(row).eq("id", d.id).eq("org_id", d.orgId)

@@ -4,11 +4,11 @@
   "title": "מחקר ותכנון לפני הפיתוח",
   "counts": {
    "done": 1,
-   "built": 0,
+   "built": 1,
    "partial": 4,
    "db": 0,
    "external": 0,
-   "missing": 16
+   "missing": 15
   },
   "total": 21
  },
@@ -589,11 +589,11 @@
   "title": "TUNNEL Social",
   "counts": {
    "done": 0,
-   "built": 0,
+   "built": 3,
    "partial": 0,
    "db": 0,
    "external": 0,
-   "missing": 3
+   "missing": 0
   },
   "total": 3
  },
@@ -862,11 +862,11 @@
   "title": "Creative Network",
   "counts": {
    "done": 2,
-   "built": 0,
-   "partial": 2,
+   "built": 4,
+   "partial": 1,
    "db": 0,
    "external": 0,
-   "missing": 3
+   "missing": 0
   },
   "total": 7
  },
