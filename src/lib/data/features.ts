@@ -95,3 +95,10 @@ export const hasCreativeNetwork = cache(async () => {
   const { error } = await supabase.from("org_follows").select("org_id").limit(1);
   return !error;
 });
+
+/** M41: Operations (jobs, resources, workload) and media kits. */
+export const hasOperations = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("jobs").select("id").limit(1);
+  return !error;
+});

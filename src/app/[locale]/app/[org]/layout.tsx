@@ -8,7 +8,7 @@ import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { WORKSPACE_MODULES, canOpen, type ModuleGroup } from "@/lib/domain/modules";
 import { getMyWorkspaces, isStaff, requireWorkspace } from "@/lib/session";
 import { signOut } from "@/lib/actions/auth";
-import { hasAiConnections, hasCampaigns, hasSocialCenter, hasOutdoor, hasPromotions, hasStoreManager } from "@/lib/data/features";
+import { hasAiConnections, hasCampaigns, hasOperations, hasSocialCenter, hasOutdoor, hasPromotions, hasStoreManager } from "@/lib/data/features";
 
 export default async function WorkspaceLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string; org: string }> }) {
   const { org } = await params;
@@ -26,7 +26,8 @@ export default async function WorkspaceLayout({ children, params }: { children: 
   const purchasing = await hasCampaigns();
   const integrations = await hasAiConnections();
   const socialCenter = await hasSocialCenter();
-  const open = WORKSPACE_MODULES.filter((m) => canOpen(m, can) && (m.key !== "promotions" || promos) && (m.key !== "outdoor" || outdoor) && (m.key !== "store" || store) && (m.key !== "purchasing" || purchasing) && (m.key !== "integrations" || integrations) && (m.key !== "social" || socialCenter));
+  const operations = await hasOperations();
+  const open = WORKSPACE_MODULES.filter((m) => canOpen(m, can, ws.business_types) && ((m.key !== "operations" && m.key !== "mediaKit") || operations) && (m.key !== "promotions" || promos) && (m.key !== "outdoor" || outdoor) && (m.key !== "store" || store) && (m.key !== "purchasing" || purchasing) && (m.key !== "integrations" || integrations) && (m.key !== "social" || socialCenter));
   const groups = (["work", "business", "market", "admin"] as ModuleGroup[])
     .map((g) => ({ label: tm(`group_${g}`), items: open.filter((m) => m.group === g).map((m) => ({ href: m.href, label: tm(m.key), icon: m.key })) }))
     .filter((g) => g.items.length);

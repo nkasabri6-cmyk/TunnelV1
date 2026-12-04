@@ -6,10 +6,26 @@ import type { BusinessType } from "./validation";
  */
 export type ModuleKey =
   | "overview" | "clients" | "projects" | "tasks" | "documents" | "finance"
-  | "orders" | "requests" | "catalog" | "team" | "sell" | "settings" | "messages" | "support" | "portfolio" | "promotions" | "outdoor" | "store" | "purchasing" | "integrations" | "social";
+  | "orders" | "requests" | "catalog" | "team" | "sell" | "settings" | "messages" | "support" | "portfolio" | "promotions" | "outdoor" | "store" | "purchasing" | "integrations" | "social" | "operations" | "mediaKit";
 export type ModuleGroup = "work" | "business" | "market" | "admin";
 /** `requires`: any one of these permissions grants the module (RLS still decides what rows are visible). */
-export type WorkspaceModule = { key: ModuleKey; href: string; group: ModuleGroup; requires?: string[] };
+export type WorkspaceModule = { key: ModuleKey; href: string; group: ModuleGroup; requires?: string[]; types?: BusinessType[] };
+
+/** Field-work types each business runs in Operations (M41). */
+export const JOB_KINDS: Partial<Record<BusinessType, string[]>> = {
+  print_house: ["production_run", "delivery", "meeting"],
+  signage: ["measurement", "installation", "production_run", "delivery"],
+  photographer: ["shoot", "meeting", "delivery"],
+  production_company: ["shoot", "meeting", "delivery"],
+  events: ["event", "meeting", "delivery"],
+  promo_products: ["production_run", "delivery", "meeting"],
+  outdoor_media: ["installation", "measurement", "meeting"],
+  ad_agency: ["shoot", "meeting", "event"],
+  content_creator: ["shoot", "meeting"],
+  influencer: ["shoot", "meeting"],
+};
+export const OPERATIONS_TYPES = Object.keys(JOB_KINDS) as BusinessType[];
+export const jobKindsFor = (types: string[]) => [...new Set([...types.flatMap((t) => JOB_KINDS[t as BusinessType] ?? []), "other"])];
 
 export const WORKSPACE_MODULES: WorkspaceModule[] = [
   { key: "overview", href: "", group: "work" },
@@ -17,6 +33,8 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
   { key: "messages", href: "/messages", group: "work" },
   { key: "projects", href: "/projects", group: "work", requires: ["projects.view", "projects.view_all", "projects.manage"] },
   { key: "social", href: "/social", group: "work", requires: ["social.view", "social.publish"] },
+  { key: "operations", href: "/operations", group: "work", requires: ["projects.view", "projects.view_all", "projects.manage"], types: ["print_house", "signage", "photographer", "production_company", "events", "promo_products", "outdoor_media", "ad_agency", "content_creator", "influencer"] },
+  { key: "mediaKit", href: "/media-kit", group: "market", requires: ["catalog.manage"], types: ["influencer", "content_creator"] },
   { key: "clients", href: "/clients", group: "business", requires: ["clients.view"] },
   { key: "documents", href: "/documents", group: "business", requires: ["orders.view", "finance.view"] },
   { key: "finance", href: "/finance", group: "business", requires: ["finance.view"] },
@@ -35,7 +53,8 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
   { key: "support", href: "/support", group: "admin" },
 ];
 
-export const canOpen = (m: WorkspaceModule, can: (p: string) => boolean) => !m.requires || m.requires.some(can);
+export const canOpen = (m: WorkspaceModule, can: (p: string) => boolean, types?: string[]) =>
+  (!m.requires || m.requires.some(can)) && (!m.types || !types || m.types.some((t) => types.includes(t)));
 
 /** Roadmap modules per business type (section 13 of the brief) — shown on the dashboard as planned, never as live. */
 export const PLANNED_MODULES: Record<BusinessType, string[]> = {
@@ -59,4 +78,4 @@ export const PLANNED_MODULES: Record<BusinessType, string[]> = {
 };
 
 /** Planned items that now exist as real modules (hidden from the "coming" list). */
-export const BUILT_PLANNED = ["crm", "projects", "finance", "leads", "orders", "catalog", "briefs"];
+export const BUILT_PLANNED = ["crm", "projects", "finance", "leads", "orders", "catalog", "briefs", "social", "approvals", "reports", "shootDays", "equipment", "measurements", "installations", "production", "events", "inventory", "mediaKit", "campaigns", "doohIntegrations", "landowners"];

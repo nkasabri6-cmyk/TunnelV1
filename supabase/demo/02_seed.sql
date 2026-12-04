@@ -126,6 +126,9 @@ begin
   if to_regclass('public.buyer_campaigns') is not null then
     execute 'delete from public.campaign_lines; delete from public.buyer_campaigns';
   end if;
+  if to_regclass('public.jobs') is not null then
+    execute 'delete from public.time_entries where job_id is not null; delete from public.job_resources; delete from public.job_crew; delete from public.jobs; delete from public.resources; delete from public.media_kits';
+  end if;
   if to_regclass('public.org_follows') is not null then
     execute 'delete from public.work_comments; delete from public.work_likes; delete from public.work_saves; delete from public.work_collections; delete from public.work_credits; delete from public.org_follows';
   end if;
@@ -697,6 +700,45 @@ begin
     perform public.payments_sync(p.order_id) from public.payments p where p.refunded > 0;
   end if;
   -- Store Manager: Orly Print's full store (gallery, contact, collections, featured, a package) and 30 days of view counts
+  -- Operations: North Signs measures and installs with a van and vinyl stock; Omer books shoot days with gear; Orly runs the press
+  if to_regclass('public.jobs') is not null then
+    perform set_config('tunnel.internal', 'on', true);
+    execute $s$
+      with o as (select id, slug from public.organizations where slug in ('north-signs-demo', 'omer-photo-demo', 'orly-print-demo'))
+      insert into public.resources(org_id, kind, name, unit, stock, min_stock)
+      select o.id, x.k, x.n, x.u, x.s, x.m from o join (values
+        ('north-signs-demo', 'vehicle', 'רכב התקנות', null, null::numeric, null::numeric), ('north-signs-demo', 'equipment', 'במה ניידת 6 מ׳', null, null, null),
+        ('north-signs-demo', 'material', 'ויניל מודבק', 'מ״ר', 64, 20), ('north-signs-demo', 'material', 'לוח PVC 5 מ״מ', 'יח׳', 8, 10),
+        ('omer-photo-demo', 'equipment', 'מצלמה Sony A7 IV', null, null, null), ('omer-photo-demo', 'equipment', 'ערכת תאורה', null, null, null), ('omer-photo-demo', 'location', 'סטודיו חיפה', null, null, null),
+        ('orly-print-demo', 'machine', 'מכונת דיגיטל HP Indigo', null, null, null), ('orly-print-demo', 'machine', 'חיתוך גיליוטינה', null, null, null), ('orly-print-demo', 'material', 'נייר כרומו 350 גרם', 'גיליונות', 1200, 500)
+      ) x(slug, k, n, u, s, m) on x.slug = o.slug $s$;
+    execute $s$
+      with j as (insert into public.jobs(org_id, kind, title, starts_at, ends_at, location, status, checklist, measurements)
+        select o.id, x.k, x.t, date_trunc('day', now()) + x.d, date_trunc('day', now()) + x.e, x.loc, x.st, x.cl::jsonb, x.ms::jsonb
+          from public.organizations o join (values
+            ('north-signs-demo', 'measurement', 'מדידת חזית — מאפיית השקד', interval '1 day 9 hours', interval '1 day 10 hours', 'רחוב הנביאים 12, חיפה', 'planned', '[{"text":"צילום החזית","done":false},{"text":"בדיקת חשמל לתאורה","done":false}]', '[{"label":"חזית ראשית","width_cm":420,"height_cm":90,"qty":1,"material":"ויניל"},{"label":"חלון ראווה","width_cm":180,"height_cm":120,"qty":2,"material":"ויניל"}]'),
+            ('north-signs-demo', 'installation', 'התקנת שלט — מספרת הדר', interval '2 days 8 hours', interval '2 days 13 hours', 'שדרות הנשיא 40, חיפה', 'planned', '[{"text":"אישור בעל הנכס","done":true},{"text":"הבאת סולם","done":false}]', '[{"label":"שלט חזית","width_cm":300,"height_cm":70,"qty":1,"material":"PVC"}]'),
+            ('omer-photo-demo', 'shoot', 'צילומי תפריט — מסעדת הנמל', interval '3 days 10 hours', interval '3 days 15 hours', 'מסעדת הנמל, עכו', 'planned', '[{"text":"רשימת מנות מהשף","done":true},{"text":"רקעים וצלחות","done":false}]', '[]'),
+            ('orly-print-demo', 'production_run', 'הדפסת כרטיסי ביקור — 3 הזמנות', interval '1 day 8 hours', interval '1 day 11 hours', 'בית הדפוס', 'in_progress', '[{"text":"בדיקת קבצים","done":true},{"text":"חיתוך","done":false}]', '[]')
+          ) x(slug, k, t, d, e, loc, st, cl, ms) on x.slug = o.slug
+        returning id, org_id, kind)
+      insert into public.job_resources(job_id, resource_id, qty)
+      select j.id, r.id, case when r.kind = 'material' then 8 else 1 end from j join public.resources r on r.org_id = j.org_id
+       where (j.kind = 'installation' and r.name in ('רכב התקנות', 'לוח PVC 5 מ״מ')) or (j.kind = 'shoot' and r.kind in ('equipment')) or (j.kind = 'production_run' and r.name = 'מכונת דיגיטל HP Indigo') $s$;
+    execute $s$
+      insert into public.job_crew(job_id, user_id, role)
+      select j.id, demo.uid(x.k), x.r from public.jobs j join (values ('התקנת שלט — מספרת הדר', 'signage_installer', 'מתקין'), ('התקנת שלט — מספרת הדר', 'signage_owner', 'אחראי'),
+        ('מדידת חזית — מאפיית השקד', 'signage_owner', 'מודד'), ('צילומי תפריט — מסעדת הנמל', 'photographer', 'צלם'), ('הדפסת כרטיסי ביקור — 3 הזמנות', 'print_production', 'מפעיל')) x(t, k, r) on x.t = j.title
+       where demo.uid(x.k) is not null;
+      insert into public.media_kits(org_id, headline, about, audience, rates, topics, brands, published)
+      select id, 'אוכל, טיולים ומשפחה בגליל', 'יוצרת תוכן מהצפון. מצלמת ועורכת לבד, עם קהל נאמן של משפחות צעירות.',
+             '[{"network":"instagram","handle":"maya.tal","followers":48200,"avg_views":12600,"engagement":4.1},{"network":"tiktok","handle":"mayatal","followers":31500,"avg_views":22000,"engagement":6.3}]',
+             '[{"deliverable":"רילס + 3 סטוריז","price":350000},{"deliverable":"פוסט קרוסלה","price":220000},{"deliverable":"סרטון UGC ללא פרסום","price":180000}]',
+             array['אוכל', 'טיולים', 'משפחה'], array['קפה נחת', 'מאפיית השקד'], true
+        from public.organizations where slug = 'maya-tal-demo' $s$;
+    perform set_config('tunnel.internal', 'off', true);
+  end if;
+
   -- Creative Network: real appreciations, follows, a collection, a comment and an accepted credit between demo businesses
   if to_regclass('public.org_follows') is not null then
     execute $s$

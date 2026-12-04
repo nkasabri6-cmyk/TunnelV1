@@ -161,10 +161,10 @@
   "counts": {
    "done": 0,
    "built": 0,
-   "partial": 4,
+   "partial": 9,
    "db": 0,
    "external": 0,
-   "missing": 7
+   "missing": 2
   },
   "total": 11
  },
@@ -549,12 +549,12 @@
   "id": "X10",
   "title": "Business OS — השלמה",
   "counts": {
-   "done": 7,
+   "done": 8,
    "built": 1,
    "partial": 10,
    "db": 1,
    "external": 0,
-   "missing": 6
+   "missing": 5
   },
   "total": 25
  },
@@ -564,10 +564,10 @@
   "counts": {
    "done": 0,
    "built": 0,
-   "partial": 2,
+   "partial": 8,
    "db": 0,
    "external": 0,
-   "missing": 6
+   "missing": 0
   },
   "total": 8
  },
@@ -796,12 +796,12 @@
   "id": "Y4",
   "title": "Operations Center",
   "counts": {
-   "done": 0,
+   "done": 1,
    "built": 0,
-   "partial": 3,
+   "partial": 4,
    "db": 0,
    "external": 0,
-   "missing": 7
+   "missing": 5
   },
   "total": 10
  },
