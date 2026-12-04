@@ -250,12 +250,12 @@
   "id": "20",
   "title": "שירות לקוחות ומחלוקות",
   "counts": {
-   "done": 8,
+   "done": 11,
    "built": 0,
    "partial": 1,
    "db": 1,
    "external": 0,
-   "missing": 3
+   "missing": 0
   },
   "total": 13
  },

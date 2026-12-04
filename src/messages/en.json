@@ -4240,5 +4240,29 @@
     "dismissed": "Report dismissed.",
     "businessHint": "To take a business down, suspend it from the businesses screen.",
     "conversationHint": "Conversations are private. If needed, contact or suspend the business."
+  },
+  "supportPlus": {
+    "files": "Attachments",
+    "noFiles": "No attachments.",
+    "escalate": "Escalate to a manager",
+    "escalateHint": "A TUNNEL manager will take the request with urgent priority.",
+    "escalateReason": "Why does this need a manager? (required)",
+    "escalateSend": "Escalate",
+    "escalated": "Escalated to a manager.",
+    "escalatedBadge": "Escalated",
+    "escalatedWhy": "Escalation reason",
+    "escalatedFilter": "Escalated ({n} open)",
+    "rateTitle": "How was the help?",
+    "rateComment": "Anything to add? (optional)",
+    "rateSend": "Send rating",
+    "rated": "Thanks for rating.",
+    "yourRating": "You rated {n} of 5",
+    "quality": "Service rating, last 90 days: {avg} of 5 ({n} ratings)",
+    "qualityNone": "No service ratings in the last 90 days.",
+    "e_reason": "Write a reason (at least 3 characters).",
+    "e_already": "Already escalated.",
+    "e_rating": "Choose a rating from 1 to 5.",
+    "e_alreadyRated": "You already rated this request.",
+    "e_failed": "That didn't work. Try again."
   }
 }
