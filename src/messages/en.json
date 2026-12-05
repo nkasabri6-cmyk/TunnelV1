@@ -698,7 +698,22 @@
     "reorderNone": "No one is due right now. Set a repeat-order reminder for products in the catalog.",
     "reorderLast": "Last order {date}",
     "reorderDueOn": "Due {date}",
-    "reorderNote": "From your completed orders, by the days you set per product (next 14 days). Customers who agreed to marketing get one reminder."
+    "reorderNote": "From your completed orders, by the days you set per product (next 14 days). Customers who agreed to marketing get one reminder.",
+    "visTitle": "Your visibility in the marketplace",
+    "visLead": "{n} published products in {cats} categories. The position is where the product sits in its category list right now.",
+    "visNone": "No published products yet — customers can't find you in the marketplace.",
+    "visRank": "{pos} of {of}",
+    "visHidden": "Not shown",
+    "visNote": "Category order is by latest publishing; customers can sort by price and turnaround. Your store completeness score (Quality tab) affects trust.",
+    "tRevTitle": "Revenue, customers and orders through TUNNEL",
+    "tRevMonth": "Month",
+    "tRevNew": "New customers",
+    "tRevCommission": "TUNNEL commission",
+    "tRevTotal": "Total, 6 months",
+    "src_marketplace": "Marketplace",
+    "src_quote": "Quotes",
+    "src_outdoor": "Outdoor",
+    "tRevNote": "Orders you accepted (excluding declined and cancelled), before VAT, after discounts. Commission: 10% before VAT, excluding shipping. Not an accounting document."
   },
   "catalog": {
     "title_page": "Catalog & pricing",

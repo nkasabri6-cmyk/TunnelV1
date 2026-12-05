@@ -34,13 +34,13 @@ export default async function StoreManager({ params, searchParams }: { params: P
   const supabase = await createClient();
   const [{ data: pageRow }, { data: offerings }, { data: quality }] = await Promise.all([
     supabase.from("vendor_pages").select("*").eq("org_id", ws.id).maybeSingle(),
-    supabase.from("offerings").select("id, title, status, cover_path, price_from, sort").eq("org_id", ws.id).neq("status", "archived").order("sort").order("created_at"),
+    supabase.from("offerings").select("id, title, status, cover_path, price_from, sort, category_id").eq("org_id", ws.id).neq("status", "archived").order("sort").order("created_at"),
     supabase.rpc("store_quality", { p_org: ws.id }),
   ]);
   const complete = await hasStoreComplete();
   const fonts = await hasStoreFont();
   const page = (pageRow ?? { gallery: [], videos: [], hours: {}, featured: [], sections: SECTIONS }) as Page;
-  const products = (offerings ?? []) as { id: string; title: string; status: string; cover_path: string | null; price_from: number | null }[];
+  const products = (offerings ?? []) as { id: string; title: string; status: string; cover_path: string | null; price_from: number | null; category_id: string }[];
   const q = quality as { score: number; missing: string[]; rating: number | null; reviews: number } | null;
   const base = `/app/${ws.slug}/store`;
   const editPage = can("vendor.manage");
@@ -299,11 +299,39 @@ export default async function StoreManager({ params, searchParams }: { params: P
     const max = Math.max(1, ...perDay);
     const top = products.map((p) => ({ p, views: v.filter((x) => x.offering_id === p.id).reduce((a, x) => a + x.views, 0),
       orders: live.filter((o) => o.order_items.some((i) => i.offering_id === p.id)).length })).sort((a, b) => b.orders - a.orders || b.views - a.views).slice(0, 6);
+    // Y6.9: what came through TUNNEL — the last six months of orders from the marketplace, quotes and Outdoor
+    const since6 = new Date(new Date().getFullYear(), new Date().getMonth() - 5, 1).toISOString();
+    const { data: tOrders } = await supabase.from("orders").select("created_at, subtotal, discount, commission, buyer_org_id, source, status")
+      .eq("vendor_org_id", ws.id).gte("created_at", since6).order("created_at");
+    const { data: firstOrders } = await supabase.from("orders").select("buyer_org_id, created_at").eq("vendor_org_id", ws.id).order("created_at").limit(2000);
+    const firstAt = new Map<string, string>();
+    for (const o of firstOrders ?? []) if (!firstAt.has(o.buyer_org_id)) firstAt.set(o.buyer_org_id, o.created_at);
+    const monthKey = (d: string) => d.slice(0, 7);
+    const months = Array.from({ length: 6 }, (_, i) => { const d = new Date(new Date().getFullYear(), new Date().getMonth() - 5 + i, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; });
+    const tLive = ((tOrders ?? []) as { created_at: string; subtotal: number; discount: number | null; commission: number; buyer_org_id: string; source: string; status: string }[])
+      .filter((o) => !["declined", "cancelled", "pending_vendor"].includes(o.status));
+    const byMonth = months.map((m) => {
+      const os = tLive.filter((o) => monthKey(o.created_at) === m);
+      return { m, orders: os.length, revenue: os.reduce((a, o) => a + o.subtotal - (o.discount ?? 0), 0), commission: os.reduce((a, o) => a + o.commission, 0),
+        newCustomers: new Set(os.filter((o) => firstAt.get(o.buyer_org_id) && monthKey(firstAt.get(o.buyer_org_id)!) === m).map((o) => o.buyer_org_id)).size };
+    });
+    const bySource = ["marketplace", "quote", "outdoor"].map((src) => ({ src, n: tLive.filter((o) => o.source === src).length, revenue: tLive.filter((o) => o.source === src).reduce((a, o) => a + o.subtotal - (o.discount ?? 0), 0) }));
+    // Y6.7: where the store shows in the marketplace — each published product's place in its category list
+    const pubs = products.filter((p) => p.status === "published");
+    const catIds = [...new Set(pubs.map((p) => p.category_id))];
+    const ranks = new Map<string, { pos: number; of: number }>();
+    await Promise.all(catIds.map(async (c) => {
+      const { data: list } = await supabase.rpc("public_listings", { p_category: c, p_vendor: null, p_limit: 200 });
+      const ids = ((list ?? []) as { id: string }[]).map((x) => x.id);
+      for (const p of pubs.filter((x) => x.category_id === c)) { const i = ids.indexOf(p.id); if (i >= 0) ranks.set(p.id, { pos: i + 1, of: ids.length }); }
+    }));
+    const { data: catRows } = catIds.length ? await supabase.from("categories").select("id, slug, name_he, name_ar, name_en").in("id", catIds) : { data: [] };
+    const catName = new Map(((catRows ?? []) as { id: string; slug: string; name_he: string; name_ar: string; name_en: string }[]).map((c) => [c.id, { slug: c.slug, name: c[`name_${locale}` as "name_he"] || c.name_he }]));
     const tiles: [string, React.ReactNode][] = [["views", totalViews], ["ordersN", live.length], ["conversion", `${conv}%`], ["revenue", money(revenue)],
       ["avgOrder", live.length ? money(Math.round(revenue / live.length)) : "—"], ["favorites", favs ?? 0], ["requests", rfqs ?? 0], ["rating", q?.rating ? `${q.rating} ★ (${q.reviews})` : "—"]];
     body = (
-      <div className="grid gap-6">
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="perf">
+      <div className="grid gap-6 [&>*]:min-w-0">
+        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 [&>*]:min-w-0" data-testid="perf">
           {tiles.map(([k, val]) => <div key={k} className={card}><dt className="text-sm text-ink-soft">{t(k)}</dt><dd className="mt-1 text-2xl font-extrabold">{val}</dd></div>)}
         </dl>
         {cs && (
@@ -326,6 +354,35 @@ export default async function StoreManager({ params, searchParams }: { params: P
             </div>
           )}
           <p className="mt-3 text-xs text-ink-soft">{t("viewsNote")}</p>
+        </section>
+        <section className={card} data-testid="visibility">
+          <h2 className="text-lg font-bold">{t("visTitle")}</h2>
+          <p className="mt-1 text-sm text-ink-soft">{pubs.length ? t("visLead", { n: pubs.length, cats: catIds.length }) : t("visNone")}</p>
+          {pubs.length > 0 && (
+            <ol className="mt-3 divide-y divide-line">
+              {pubs.map((p) => { const r = ranks.get(p.id); const c = catName.get(p.category_id); return (
+                <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm" data-vis={p.title}>
+                  <span className="min-w-0 flex-1 font-semibold">{p.title}</span>
+                  {c && <Link href={`/c/${c.slug}`} className="text-tunnel underline-offset-4 hover:underline">{c.name}</Link>}
+                  <span className="font-bold" data-rank={r ? `${r.pos}/${r.of}` : "-"}>{r ? t("visRank", { pos: r.pos, of: r.of }) : t("visHidden")}</span>
+                </li>); })}
+            </ol>
+          )}
+          <p className="mt-3 text-xs text-ink-soft">{t("visNote")}</p>
+        </section>
+        <section className={card} data-testid="tunnel-revenue">
+          <h2 className="text-lg font-bold">{t("tRevTitle")}</h2>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[28rem] text-sm">
+              <thead><tr className="text-start text-ink-soft"><th className="py-1 text-start font-semibold">{t("tRevMonth")}</th><th className="text-start font-semibold">{t("ordersN")}</th><th className="text-start font-semibold">{t("revenue")}</th><th className="text-start font-semibold">{t("tRevNew")}</th><th className="text-start font-semibold">{t("tRevCommission")}</th></tr></thead>
+              <tbody className="divide-y divide-line">
+                {byMonth.map((r) => <tr key={r.m} data-month={r.m}><td className="py-2 font-semibold">{format.dateTime(new Date(r.m + "-15"), { month: "short", year: "numeric" })}</td><td data-orders={r.orders}>{r.orders}</td><td>{money(r.revenue)}</td><td>{r.newCustomers}</td><td>{money(r.commission)}</td></tr>)}
+              </tbody>
+              <tfoot><tr className="font-extrabold"><td className="py-2">{t("tRevTotal")}</td><td data-total-orders={tLive.length}>{tLive.length}</td><td>{money(byMonth.reduce((a, r) => a + r.revenue, 0))}</td><td>{byMonth.reduce((a, r) => a + r.newCustomers, 0)}</td><td>{money(byMonth.reduce((a, r) => a + r.commission, 0))}</td></tr></tfoot>
+            </table>
+          </div>
+          <p className="mt-3 flex flex-wrap gap-3 text-sm">{bySource.map((x) => <span key={x.src} className="rounded-full px-3 py-1 ring-1 ring-line" data-src={x.src}>{t(`src_${x.src}`)}: {x.n} · {money(x.revenue)}</span>)}</p>
+          <p className="mt-3 text-xs text-ink-soft">{t("tRevNote")}</p>
         </section>
         {due && (
           <section className={card} data-testid="reorder-due">
