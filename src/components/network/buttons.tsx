@@ -11,7 +11,7 @@ export function LikeButton({ item, liked, count, signedIn, loginHref, compact = 
   const t = useTranslations("network");
   const [state, set] = useOptimistic({ liked, count });
   const [pending, start] = useTransition();
-  if (!signedIn) return <Link href={loginHref} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ring-line hover:ring-ink" aria-label={t("signInTo")}><IconHeart className="size-4" />{count}</Link>;
+  if (!signedIn) return <Link href={loginHref} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ring-line hover:ring-ink" title={t("signInTo")}><IconHeart className="size-4" aria-hidden />{count}<span className="sr-only"> · {t("signInTo")}</span></Link>;
   return (
     <button type="button" aria-pressed={state.liked} disabled={pending} data-like={item}
       onClick={() => start(async () => { set({ liked: !state.liked, count: state.count + (state.liked ? -1 : 1) }); await toggleLike(item, !state.liked); })}

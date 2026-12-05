@@ -83,10 +83,10 @@ export default async function Overview({ params }: { params: Promise<{ locale: L
           return (
             <li key={x.href} className={lead ? "col-span-2 lg:col-span-1" : ""}>
               <Link href={x.href} className={`group flex h-full flex-col justify-between gap-4 rounded-[20px] p-4 sm:p-5 transition-shadow ${x.hot ? "bg-wine text-paper hover:bg-wine-deep" : lead ? "bg-tunnel text-paper hover:bg-tunnel-deep" : "bg-paper shadow-[var(--shadow-card)] ring-1 ring-line hover:ring-tunnel"}`}>
-                <span className={`font-semibold ${lead ? "text-paper/80" : "text-ink-soft"}`}>{x.label}</span>
+                <span className={`font-semibold ${lead ? "text-paper" : "text-ink-soft"}`}>{x.label}</span>
                 <span>
                   <span className={`block text-[clamp(1.6rem,5vw,2.4rem)] leading-none font-black tabular-nums ${x.bad && !lead ? "text-bad" : ""}`}>{x.value}</span>
-                  {x.note && <span className={`mt-2 block text-sm ${x.bad ? (lead ? "font-bold text-[#ffd2cc]" : "font-bold text-bad") : lead ? "text-paper/80" : "text-ink-soft"}`}>{x.note}</span>}
+                  {x.note && <span className={`mt-2 block text-sm ${x.bad ? (lead ? "font-bold text-[#ffd2cc]" : "font-bold text-bad") : lead ? "text-paper" : "text-ink-soft"}`}>{x.note}</span>}
                 </span>
               </Link>
             </li>

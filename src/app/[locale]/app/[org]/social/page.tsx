@@ -87,7 +87,7 @@ export default async function Social({ params, searchParams }: { params: Promise
             <div className="grid min-w-[700px] grid-cols-7 gap-px overflow-hidden rounded-[16px] bg-line ring-1 ring-line" data-testid="calendar">
               {days.slice(0, 7).map((d) => <div key={`h${key(d)}`} className="bg-cream px-2 py-1.5 text-xs font-semibold text-ink-soft">{format.dateTime(d, { weekday: "short", timeZone: "UTC" })}</div>)}
               {days.map((d) => (
-                <div key={key(d)} className={`min-h-24 bg-paper p-1.5 ${d.getUTCMonth() !== mo - 1 ? "opacity-45" : ""}`} data-day={key(d)}>
+                <div key={key(d)} className={`min-h-24 p-1.5 ${d.getUTCMonth() !== mo - 1 ? "bg-mist/60 text-ink-soft" : "bg-paper"}`} data-day={key(d)}>
                   <p className={`mb-1 text-xs font-bold ${key(d) === todayK ? "inline-grid size-6 place-items-center rounded-full bg-tunnel text-paper" : ""}`}>{d.getUTCDate()}</p>
                   <div className="grid gap-1">{(byDay.get(key(d)) ?? []).map(chip)}</div>
                 </div>

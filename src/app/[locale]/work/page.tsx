@@ -61,7 +61,7 @@ export default async function Work({ params, searchParams }: { params: Promise<{
           <ul className="mt-6 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 [&>*]:min-w-0" data-testid="work-feed">
             {rows.slice(0, n).map((w) => (
               <li key={w.id} className="group" data-work={w.title}>
-                <Link href={`/work/${w.id}`} className="block overflow-hidden rounded-[18px] bg-mist">
+                <Link href={`/work/${w.id}`} aria-hidden tabIndex={-1} className="block overflow-hidden rounded-[18px] bg-mist">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={mediaUrl(w.images[0])!} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
                 </Link>

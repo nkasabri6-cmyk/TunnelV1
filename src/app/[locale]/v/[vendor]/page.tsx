@@ -155,7 +155,7 @@ export default async function VendorPage({ params, searchParams }: P) {
             <div className="mt-4 flex flex-wrap gap-2">
               <a href="#contact" className="inline-flex h-9 items-center gap-1.5 rounded-full bg-paper px-3.5 text-sm font-semibold ring-1 ring-line hover:ring-ink"><IconChat className="size-4" />{ta("message")}</a>
               {sp.phone && <a href={`tel:${sp.phone.replace(/[^+\d]/g, "")}`} className="inline-flex h-9 items-center rounded-full bg-paper px-3.5 text-sm font-semibold ring-1 ring-line hover:ring-ink" dir="ltr">{sp.phone}</a>}
-              {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-full px-3.5 text-sm font-semibold text-paper" style={{ background: "#1f8f4e" }}>{t("pubWhatsapp")}</a>}
+              {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-full px-3.5 text-sm font-semibold text-paper" style={{ background: "#187a41" }}>{t("pubWhatsapp")}</a>}
               <ShareButton title={v.name} />
               {network && !allMine.some((w) => w.id === v.id) && <FollowButton org={v.id} following={network.following} signedIn={!!user} loginHref={`/login?next=${encodeURIComponent(`/v/${v.slug}`)}`} />}
               {trust && <div className="self-center" data-testid="report-business"><ReportButton kind="business" target={v.id} /></div>}

@@ -74,7 +74,7 @@ export default async function AdminContent({ params }: { params: Promise<{ local
                   <span className="block text-sm text-ink-soft" dir="ltr">/l/{p.slug}</span></span>
                 <span className="flex items-center gap-2 text-sm">
                   <span className="rounded-full bg-mist px-2.5 py-0.5 font-semibold">{t(`kind_${p.kind}`)}</span>
-                  <span className={`rounded-full px-2.5 py-0.5 font-semibold ${p.status === "published" ? "bg-ok/15 text-ok" : "bg-mist"}`}>{t(`st_${p.status}`)}</span>
+                  <span className={`rounded-full px-2.5 py-0.5 font-semibold ${p.status === "published" ? "bg-ok/10 text-ok" : "bg-mist"}`}>{t(`st_${p.status}`)}</span>
                   {p.status === "published" && <Link href={`/l/${p.slug}`} className="font-semibold text-tunnel underline">{t("view")}</Link>}
                 </span>
               </li>
@@ -94,7 +94,7 @@ export default async function AdminContent({ params }: { params: Promise<{ local
                   <span className="font-bold [overflow-wrap:anywhere]">{pick(b.title, locale)}</span>
                   <span className="flex items-center gap-2 text-sm">
                     <span className="rounded-full bg-mist px-2.5 py-0.5">{t(`pl_${b.placement}`)}</span>
-                    <span className={`rounded-full px-2.5 py-0.5 font-semibold ${live(b) ? "bg-ok/15 text-ok" : "bg-mist"}`}>{live(b) ? t("live") : t("notLive")}</span>
+                    <span className={`rounded-full px-2.5 py-0.5 font-semibold ${live(b) ? "bg-ok/10 text-ok" : "bg-mist"}`}>{live(b) ? t("live") : t("notLive")}</span>
                   </span>
                 </summary>
                 <div className="mt-4"><SiteForm action={saveBanner} submit={t("save")}>{fields(b)}</SiteForm></div>

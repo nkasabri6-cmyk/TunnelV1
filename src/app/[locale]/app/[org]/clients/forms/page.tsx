@@ -92,7 +92,7 @@ export default async function LeadForms({ params, searchParams }: { params: Prom
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-lg font-extrabold">{f.title}</p>
                   <span className="flex items-center gap-2 text-sm">
-                    <span className={`rounded-full px-2.5 py-0.5 font-semibold ${f.active ? "bg-ok/15 text-ok" : "bg-mist"}`}>{f.active ? t("live") : t("off")}</span>
+                    <span className={`rounded-full px-2.5 py-0.5 font-semibold ${f.active ? "bg-ok/10 text-ok" : "bg-mist"}`}>{f.active ? t("live") : t("off")}</span>
                     <Link href={`/f/${ws.slug}/${f.slug}`} className="font-semibold text-tunnel underline">{t("open")}</Link>
                   </span>
                 </div>

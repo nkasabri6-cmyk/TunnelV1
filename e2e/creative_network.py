@@ -34,7 +34,7 @@ with sync_playwright() as p:
     seen(pg.get_by_test_id("work-feed").locator("li"), "feed has real work")
     pg.goto(f"{BASE}/he/work?sort=popular", wait_until="networkidle")
     first = pg.get_by_test_id("work-feed").locator("li").first
-    ok(int(first.locator("a[aria-label], button[data-like]").first.inner_text().strip() or 0) >= 1, "popular sorts by appreciations")
+    ok(int((re.match(r"\s*(\d+)", first.locator("a[title], button[data-like]").first.inner_text()) or [0, 0])[1]) >= 1, "popular sorts by appreciations")
 
     be("יוסי מזרחי")
     # a work by Nour: credits accepted, comment, order similar

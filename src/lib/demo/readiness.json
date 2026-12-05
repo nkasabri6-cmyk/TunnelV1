@@ -393,12 +393,12 @@
   "id": "31",
   "title": "בדיקות ואיכות",
   "counts": {
-   "done": 8,
+   "done": 9,
    "built": 2,
-   "partial": 7,
+   "partial": 8,
    "db": 0,
    "external": 0,
-   "missing": 3
+   "missing": 1
   },
   "total": 20
  },

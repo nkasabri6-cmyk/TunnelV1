@@ -6,7 +6,7 @@ import { shekelFmt } from "@/lib/domain/documents";
 import { createClient } from "@/lib/supabase/server";
 
 type M = { id: string; title: string; due_date: string | null; amount: number; status: "planned" | "done" | "billed" | "paid"; document_id: string | null };
-const TONE = { planned: "bg-mist", done: "bg-tunnel-tint text-tunnel", billed: "bg-warn/15 text-warn", paid: "bg-ok/15 text-ok" } as const;
+const TONE = { planned: "bg-mist", done: "bg-tunnel-tint text-tunnel", billed: "bg-warn/15 text-warn", paid: "bg-ok/10 text-ok" } as const;
 
 /** Milestones of a project: what's planned, done, billed and paid — billing opens a payment document in collection. */
 export async function ProjectMilestones({ projectId, slug, manage, bill, work }: { projectId: string; slug: string; manage: boolean; bill: boolean; work: boolean }) {
