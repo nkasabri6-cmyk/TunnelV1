@@ -196,7 +196,7 @@
 |---|---|---|---|---|---|---|---|
 | 1.1 | מחקר Fiverr (L21) | ⬜ | — | ניתוח תהליכי רכישה, בריפים, עמלות | — | — | — |
 | 1.2 | מחקר Upwork (L22) | ⬜ | — | ניתוח הצעות, אבני דרך, Escrow | — | — | — |
-| 1.3 | מחקר Behance (L23) | 🟢 | מיושם: פיד, תיקי עבודות, הערכות, מעקב, אוספים, קרדיטים לשותפים | — | `supabase/tests/creative_network.sql` (11), `e2e/creative_network.py` (17), ב-CI | — | — |
+| 1.3 | מחקר Behance (L23) | ✅ | מיושם: פיד, תיקי עבודות, הערכות, מעקב, אוספים, קרדיטים לשותפים | — | `supabase/tests/creative_network.sql` (11), `e2e/creative_network.py` (17), ב-CI | — | — |
 | 1.4 | מחקר Dribbble (L24) | ⬜ | — | הצגת עבודות, השראה | — | — | — |
 | 1.5 | מחקר Instagram (L25) | ⬜ | — | פיד, שמירה, אוספים | — | — | — |
 | 1.6 | מחקר 99designs (L26) | ⬜ | — | תחרויות, בריף לוגו | — | — | — |
@@ -232,7 +232,7 @@
 | 2.10 | מערכת בריפים והזמנות עיצוב (L61) | 🟡 | בריפים דינמיים | ראו 9 | DB | — | `M09`, `M10` |
 | 2.11 | תשלומים ועמלות (L62) | 🟡 | מנוע עמלות | ראו 22 | DB | 🔌 | `M02` |
 | 2.12 | שירות לקוחות ותקשורת (L63) | 🗄️ | DB צ׳אט וטיקטים | ממשק — ראו 19, 20 | DB | — | `M13` |
-| 2.13 | חיבורים ל-Claude ול-ChatGPT (L64) | 🟢 | חיבור Claude ו-ChatGPT דרך MCP: מפתח לכל חיבור, כלים אמיתיים בהרשאות היוצר, פעולות רגישות באישור (M36) | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 2.13 | חיבורים ל-Claude ול-ChatGPT (L64) | ✅ | חיבור Claude ו-ChatGPT דרך MCP: מפתח לכל חיבור, כלים אמיתיים בהרשאות היוצר, פעולות רגישות באישור (M36) | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
 | 2.14 | קהלי יעד: פרטיים, עצמאים, עסקים, משרדים, בתי דפוס, מעצבים, צלמים, מנהלי סושיאל, משפיענים (L66) | 🟡 | 12 סוגי עסק מוגדרים (`business_type`) | התאמת מערכת לכל סוג — ראו 13 | — | — | `M01` |
 | 2.15 | ללא אדריכלות/עיצוב פנים; כולל אירועים, תערוכות, תפאורה, מיתוג חללים (L68) | ✅ | עץ קטגוריות בהתאם | — | DB | — | `M03`, `scripts/categories.py` |
 
@@ -248,7 +248,7 @@
 | 3.6 | סביבת עבודה מותאמת לעובדים (L82) | 🟡 | ניווט לפי הרשאות, "המשימות שלי" | לוח בית אישי לעובד לפי תפקיד | E2E | — | `modules.ts` |
 | 3.7 | מערכת Super Admin (L83) | 🟡 | 6 מסכים | ראו 24 | דפדפן | — | `app/admin` |
 | 3.8 | פורטלים ללקוחות של העסקים (L84) | ✅ | פורטל לקוח בקישור פרטי (M43): אישור עבודות, אישור הצעת מחיר, חתימה על חוזה, אישור שימוש בחבילה, דוח חודשי; ביטול קישור | — | `supabase/tests/client_center.sql` (43), `e2e/client_center.py` (36), ב-CI | — | — |
-| 3.9 | מרכז אינטגרציות (L85) | 🟢 | מרכז חיבורים לסביבת עבודה (`/app/[org]/integrations`) ול-TUNNEL (`/admin/integrations`) עם סטטוס אמיתי | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 3.9 | מרכז אינטגרציות (L85) | ✅ | מרכז חיבורים לסביבת עבודה (`/app/[org]/integrations`) ול-TUNNEL (`/admin/integrations`) עם סטטוס אמיתי | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
 | 3.10 | התחברות אחת לכל המשתמשים (L87) | ✅ | מסך כניסה אחד | — | E2E | — | `app/(auth)` |
 | 3.11 | זיהוי סביבה לפי חשבון, סוג, שיוך והרשאות (L89) | 🟡 | ניתוב ל-`/app`, ניווט לפי הרשאות | ניתוב אוטומטי לסביבה המתאימה (לקוח / ספק / עובד / Admin) | E2E | — | `lib/session.ts` |
 | 3.12 | מעבר נוח בין מספר עסקים (L91) | 🟡 | רשימת עסקים ב-`/app` | מחליף עסקים מתוך הסביבה | דפדפן | — | `app/app/page.tsx` |
@@ -290,7 +290,7 @@
 | 5.2 | שילוב אתר שיווקי ו-Marketplace פעיל (L146) | 🟡 | קטגוריות + הסבר | מוצרים חיים בעמוד הבית | חי | — | — |
 | 5.3 | חיפוש מרכזי של מוצרים, שירותים ואנשי מקצוע (L150) | 🟡 | חיפוש הצעות | חיפוש אנשי מקצוע ועבודות | דפדפן | — | `app/search` |
 | 5.4 | קטגוריות ותתי-קטגוריות (L151) | ✅ | 18 ראשיות | — | חי | — | — |
-| 5.5 | עבודות ופרויקטים נבחרים (L152) | 🟢 | רצועת עבודות נבחרות בדף הבית ופיד עבודות ב-/work | — | `e2e/feed.py` (23), `supabase/tests/home_feed.sql`, ב-CI; `e2e/creative_network.py` | — | — |
+| 5.5 | עבודות ופרויקטים נבחרים (L152) | ✅ | רצועת עבודות נבחרות בדף הבית ופיד עבודות ב-/work | — | `e2e/feed.py` (23), `supabase/tests/home_feed.sql`, ב-CI; `e2e/creative_network.py` | — | — |
 | 5.6 | מוצרים פופולריים (L153) | ✅ | רצועת 'הוזמנו הכי הרבה' מהזמנות שנמסרו בפועל | — | `e2e/feed.py` (23), `supabase/tests/home_feed.sql`, ב-CI | — | — |
 | 5.7 | אנשי מקצוע ועסקים מומלצים (L154) | ✅ | רצועות 'דירוג גבוה מלקוחות' (מביקורות אמיתיות) ו'חדשים ב-TUNNEL' | — | `e2e/feed.py` (23), `supabase/tests/home_feed.sql`, ב-CI | — | — |
 | 5.8 | סרטונים ותוכן יצירתי (L155) | 🟡 | סרטונים בעבודות (קישור וידאו) ובעמודי העסקים | רצועת סרטונים בדף הבית | `e2e/store_manager.py`, `supabase/tests/store_manager.sql`, ב-CI | — | — |
@@ -340,7 +340,7 @@
 | 7.4 | מוצרים בהתאמה אישית (L256) | 🟢 | `kind=custom` + קונפיגורטור | — | `T-off` | — | — |
 | 7.5 | שירותים במחיר קבוע (L257) | 🟢 | `pricing.mode=fixed` | — | `T-prc` | — | — |
 | 7.6 | שירותים לפי הצעת מחיר (L258) | 🟢 | `mode=quote` + RFQ | — | `T-ord` | — | — |
-| 7.7 | חבילות שירותים (L259) | 🟢 | חבילות חנות: תכולה וכמויות, מחיר חבילה, קנייה ישירה לסל במחיר החבילה או בקשת הצעה | — | `supabase/tests/store_complete.sql` (16), `e2e/store_complete.py` (14), `e2e/store_manager.py` (25), ב-CI | — | — |
+| 7.7 | חבילות שירותים (L259) | ✅ | חבילות חנות: תכולה וכמויות, מחיר חבילה, קנייה ישירה לסל במחיר החבילה או בקשת הצעה | — | `supabase/tests/store_complete.sql` (16), `e2e/store_complete.py` (14), `e2e/store_manager.py` (25), ב-CI | — | — |
 | 7.8 | שירותים חודשיים (L260) | 🟡 | `kind=subscription` | **מחזור חיוב, חידוש** (תלוי סליקה) | — | 🔌 | — |
 | 7.9 | מוצרים עם וריאציות (L261) | 🟡 | אפשרויות select | **SKU לכל וריאציה עם מלאי** | — | — | — |
 | 7.10 | מדרגות כמות (L262) | ✅ | tiers | — | `T-prc` + unit | — | `pricing.ts` |
@@ -359,10 +359,10 @@
 | מזהה | הדרישה המקורית | סטטוס | מה נבנה | מה חסר / להשלמה | נבדק | חיצוני | אסמכתא |
 |---|---|---|---|---|---|---|---|
 | 8.1 | מחקר הזמנת דפוס בישראל ובעולם (L280) | 🟡 | מיושם בתבניות | מסמך מחקר | — | — | — |
-| 8.2 | כל בית דפוס מגדיר מוצרים ופרמטרים (L282) | 🟢 | עורך הצעות עם אפשרויות ותמחור | — | דפדפן + `T-off` | — | `catalog/offering-editor.tsx` |
+| 8.2 | כל בית דפוס מגדיר מוצרים ופרמטרים (L282) | ✅ | עורך הצעות עם אפשרויות ותמחור | — | דפדפן + `T-off`; `e2e/print_engine.py` (18), ב-CI | — | `catalog/offering-editor.tsx` |
 | 8.3 | כמות ומדרגות כמות (L286) | ✅ | — | — | `T-prc` | — | — |
 | 8.4 | אורך, רוחב וגובה (L287) | 🟡 | רוחב × גובה (מ״ר), אורך (מטר) | **ממד שלישי (גובה/עומק) לאריזות** | `T-prc` | — | — |
-| 8.5 | סוג חומר (L288) | 🟢 | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc` | — | `pricing.ts`, `presets.ts` |
+| 8.5 | סוג חומר (L288) | ✅ | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc`; `e2e/print_engine.py` (18), ב-CI | — | `pricing.ts`, `presets.ts` |
 | 8.6 | משקל נייר (L289) | 🟢 | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc` | — | `pricing.ts`, `presets.ts` |
 | 8.7 | צבעוניות (L290) | 🟢 | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc` | — | `pricing.ts`, `presets.ts` |
 | 8.8 | הדפסה חד/דו-צדדית (L291) | 🟢 | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc` | — | `pricing.ts`, `presets.ts` |
@@ -370,23 +370,23 @@
 | 8.10 | Soft Touch (L293) | 🟢 | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc` | — | `pricing.ts`, `presets.ts` |
 | 8.11 | UV (L294) | 🟢 | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc` | — | `pricing.ts`, `presets.ts` |
 | 8.12 | הטבעת זהב וכסף (L295) | 🟢 | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc` | — | `pricing.ts`, `presets.ts` |
-| 8.13 | חיתוכים מיוחדים (L296) | 🟢 | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc` | — | `pricing.ts`, `presets.ts` |
-| 8.14 | שטנץ (L297) | 🟢 | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc` | — | `pricing.ts`, `presets.ts` |
+| 8.13 | חיתוכים מיוחדים (L296) | ✅ | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc`; `e2e/print_engine.py` (18), ב-CI | — | `pricing.ts`, `presets.ts` |
+| 8.14 | שטנץ (L297) | ✅ | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc`; `e2e/print_engine.py` (18), ב-CI | — | `pricing.ts`, `presets.ts` |
 | 8.15 | קיפולים (L298) | 🟢 | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc` | — | `pricing.ts`, `presets.ts` |
 | 8.16 | כריכות (L299) | 🟢 | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc` | — | `pricing.ts`, `presets.ts` |
 | 8.17 | מספר עמודים (L300) | 🟢 | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc` | — | `pricing.ts`, `presets.ts` |
 | 8.18 | גימורים (L301) | 🟢 | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc` | — | `pricing.ts`, `presets.ts` |
 | 8.19 | התקנה (L302) | 🟢 | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc` | — | `pricing.ts`, `presets.ts` |
-| 8.20 | תוספת עיצוב (L303) | 🟢 | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc` | — | `pricing.ts`, `presets.ts` |
-| 8.21 | ייצור דחוף (L304) | 🟢 | אפשרות `rush` עם % ושינוי זמן | — | `T-prc` | — | — |
-| 8.22 | משלוח (L305) | 🟢 | דמי משלוח להצעה | — | `T-ord` | — | — |
-| 8.23 | מחיר בזמן אמת (L307) | 🟢 | חישוב בדפדפן זהה ל-DB | — | 34 fixtures משותפים | — | `tests/pricing-fixtures.json` |
+| 8.20 | תוספת עיצוב (L303) | ✅ | ניתן להגדרה כאפשרות עם השפעה על מחיר ומועד | — | `T-prc`; `e2e/print_engine.py` (18), ב-CI | — | `pricing.ts`, `presets.ts` |
+| 8.21 | ייצור דחוף (L304) | ✅ | אפשרות `rush` עם % ושינוי זמן | — | `T-prc`; `e2e/print_engine.py` (18), ב-CI | — | — |
+| 8.22 | משלוח (L305) | ✅ | דמי משלוח להצעה | — | `T-ord`; `e2e/print_engine.py` (18), ב-CI | — | — |
+| 8.23 | מחיר בזמן אמת (L307) | ✅ | חישוב בדפדפן זהה ל-DB | — | 34 fixtures משותפים; `e2e/print_engine.py` (18), ב-CI | — | `tests/pricing-fixtures.json` |
 | 8.24 | יחידה, מטר, מ״ר, כמות, קבוע, הכנה, מדרגות (L309) | ✅ | — | — | `T-prc` | — | — |
 | 8.25 | נוסחאות מורכבות (L309) | 🟡 | צירוף אפקטים (ליחידה, לערך, %) | **נוסחה חופשית מוגדרת ספק** | — | — | — |
-| 8.26 | שילובים לא אפשריים (L311) | 🟢 | `rules.forbid` | — | `T-prc` | — | — |
-| 8.27 | מגבלות ייצור וכמויות מינימום (L311) | 🟢 | טווחי כמות ומידות | — | `T-prc` | — | — |
-| 8.28 | זמני אספקה שונים (L311) | 🟢 | זמן בסיס + תוספת לאפשרות | — | `T-prc` | — | — |
-| 8.29 | טופס מתאים לכל מוצר (L313) | 🟢 | הטופס נבנה מהתצורה; 9 תבניות שונות | — | דפדפן | — | — |
+| 8.26 | שילובים לא אפשריים (L311) | ✅ | `rules.forbid` | — | `T-prc`; `e2e/print_engine.py` (18), ב-CI | — | — |
+| 8.27 | מגבלות ייצור וכמויות מינימום (L311) | ✅ | טווחי כמות ומידות | — | `T-prc`; `e2e/print_engine.py` (18), ב-CI | — | — |
+| 8.28 | זמני אספקה שונים (L311) | ✅ | זמן בסיס + תוספת לאפשרות | — | `T-prc`; `e2e/print_engine.py` (18), ב-CI | — | — |
+| 8.29 | טופס מתאים לכל מוצר (L313) | ✅ | הטופס נבנה מהתצורה; 9 תבניות שונות | — | דפדפן; `e2e/print_engine.py` (18), ב-CI | — | — |
 | 8.30 | העלאת קבצים (L319) | ✅ | העלאה ישירה ל-bucket פרטי בקישור חד-פעמי, עד 100MB, 20 סוגים כולל AI/EPS/PSD/TIFF; רישום להזמנה; אירוע בהיסטוריה | — | `files.sql` (18) + E2E `marketplace_files.py` | — | `M14`, `lib/actions/files.ts`, `components/files` |
 | 8.31 | בדיקת מידות (L320) | ✅ | מידות הקובץ מול מידת המוצר (מהאפשרות שנבחרה, מהקטגוריה, או מהגדרת העסק) | — | `tests/preflight.test.ts` (4), `supabase/tests/preflight.sql` (9), `e2e/preflight.py` (13), ב-CI | — | — |
 | 8.32 | בדיקת רזולוציה (L321) | ✅ | רזולוציה: DPI בגודל ההדפסה לתמונות; תמונות בתוך PDF | — | `tests/preflight.test.ts` (4), `supabase/tests/preflight.sql` (9), `e2e/preflight.py` (13), ב-CI | — | — |
@@ -400,8 +400,8 @@
 | 8.40 | אישור סופי לפני ייצור (L329) | 🟢 | כשנשלחה הגהה, ההזמנה לא עוברת לייצור עד שהלקוח אישר את ההגהה האחרונה; העסק רואה הסבר | בדיקת E2E ייעודית למסך | `supabase/tests/production_gate.sql` (6), ב-CI | — | — |
 | 8.41 | מעקב ייצור ומשלוח (L330) | 🟢 | סטטוסים + אירועים + הערות | מספר מעקב מחברת שילוח | `T-ord` | 🔌 | `M09` |
 | 8.42 | בדיקה אוטומטית לא מחליפה אישור אנושי (L332) | ✅ | הבדיקה מוצגת כעזרה בלבד; העסק בודק ומאשרים הגהה לפני ייצור | — | `tests/preflight.test.ts` (4), `supabase/tests/preflight.sql` (9), `e2e/preflight.py` (13), ב-CI | — | — |
-| 8.43 | הזמנת עיצוב כחלק מהזמנת דפוס (L334) | 🟢 | אפשרות "צריך גם עיצוב" | — | `T-prc` | — | `presets.ts` |
-| 8.44 | הצעת מחיר כשאין חישוב אוטומטי (L336) | 🟢 | `mode=quote` → RFQ | — | `T-ord` | — | — |
+| 8.43 | הזמנת עיצוב כחלק מהזמנת דפוס (L334) | ✅ | אפשרות "צריך גם עיצוב" | — | `T-prc`; `e2e/print_engine.py` (18), ב-CI | — | `presets.ts` |
+| 8.44 | הצעת מחיר כשאין חישוב אוטומטי (L336) | ✅ | `mode=quote` → RFQ | — | `T-ord`; `e2e/print_engine.py` (18), ב-CI | — | — |
 
 ## 9. Creative Brief Engine (L340–L371)
 
@@ -429,7 +429,7 @@
 | 10.4 | פרסום בקשה וקבלת מספר הצעות (L382) | 🟢 | RFQ פתוח לכל ספקי הקטגוריה | — | `T-ord` | — | — |
 | 10.5 | הזמנת חבילת שירותים (L383) | ✅ | חבילות של עסק (M30/M33): ללקוח בבקשה או ישירות לסל במחיר החבילה | — | `e2e/store_manager.py`, `e2e/store_complete.py`, ב-CI | — | — |
 | 10.6 | שירות חודשי מתמשך (L384) | 🟢 | חבילה חודשית (M47): מה כלול בכל חודש, תקופת מינימום, הודעה מראש, תוספות, תקציב פרסום בנפרד; הזמנה שאושרה הופכת לתוכנית שירות עם מעקב שימוש | חיוב חודשי אוטומטי (דורש ספק סליקה) | `supabase/tests/monthly_packages.sql` (8), `e2e/packages.py` (8), ב-CI | 🔌 סליקה | — |
-| 10.7 | פרויקט עם מספר ספקים (L385) | 🟢 | קמפיין מכמה שירותים ועסקים (M32): כל שורה נשלחת כבקשה לעסק שנבחר; העסק רואה רק את הבקשה שלו | — | `supabase/tests/campaigns_b2b.sql`, `e2e/campaigns.py`, ב-CI | — | — |
+| 10.7 | פרויקט עם מספר ספקים (L385) | ✅ | קמפיין מכמה שירותים ועסקים (M32): כל שורה נשלחת כבקשה לעסק שנבחר; העסק רואה רק את הבקשה שלו | — | `supabase/tests/campaigns_b2b.sql`, `e2e/campaigns.py`, ב-CI | — | — |
 | 10.8 | השוואת הצעות: מחיר, תוצרים, זמן, דירוג, תנאים (L387) | ✅ | השוואת הצעות כרטיסים באפליקציית הלקוח: מחיר כולל מע״מ, תוצרים, זמן, דירוג אמיתי, סבבי תיקונים, קבצים פתוחים, זכויות שימוש ותוקף; תגיות הכי משתלם / הכי מהיר / דירוג הכי גבוה; בחירה בלחיצה | — | `e2e/quotes.py` (14), ב-CI | — | `app/quotes/[id]/page.tsx` |
 | 10.9 | תוקף להצעות (L389) | 🟢 | `valid_until` | — | `T-ord` | — | — |
 | 10.10 | תיקונים (L389) | ✅ | סבבי תיקונים (M46): כלולים לפי הצעה → מוצר → ברירת מחדל; מונה בשימוש מול כלול; מוצג בדף המוצר | — | `supabase/tests/versions_revisions.sql` (7), `e2e/versions.py` (11), ב-CI | — | — |
@@ -460,7 +460,7 @@
 | 11.13 | בקשת הצעת מחיר (L415) | 🟢 | — | — | דפדפן | — | — |
 | 11.14 | הזמנה ישירה (L416) | 🟢 | — | — | דפדפן | — | — |
 | 11.15 | פיד: עבודות, פרויקטים, מוצרים, סרטונים, רילס (L418) | 🟡 | פיד עבודות שפורסמו מעסקים פעילים, מיון לפי פופולריות, ספירות אמיתיות | מוצרים, סרטונים ורילס בפיד הרשת | `supabase/tests/creative_network.sql`, `e2e/creative_network.py`, ב-CI | — | — |
-| 11.16 | מעקב, תגובה, שמירה, שיתוף, אוספי השראה (L420) | 🟢 | מעקב, תגובות, הערכה, שמירה לאוספים, כפתור שיתוף (תפריט השיתוף של הטלפון או העתקת קישור) | — | `supabase/tests/creative_network.sql`, `e2e/creative_network.py`, ב-CI; `supabase/tests/trust_safety.sql` (24), `e2e/trust.py` (24), ב-CI | — | — |
+| 11.16 | מעקב, תגובה, שמירה, שיתוף, אוספי השראה (L420) | ✅ | מעקב, תגובות, הערכה, שמירה לאוספים, כפתור שיתוף (תפריט השיתוף של הטלפון או העתקת קישור) | — | `supabase/tests/creative_network.sql`, `e2e/creative_network.py`, ב-CI; `supabase/tests/trust_safety.sql` (24), `e2e/trust.py` (24), ב-CI | — | — |
 | 11.17 | תיוג מוצר/שירות/בעל מקצוע ומעבר להזמנה (L422) | 🟡 | מעבר מעבודה להזמנת שירות דומה מהעסק | תיוג מוצר או שירות ספציפי בעבודה | `supabase/tests/creative_network.sql`, `e2e/creative_network.py`, ב-CI | — | — |
 | 11.18 | תיוג מספר בעלי מקצוע בפרויקט (L424) | ✅ | קרדיטים לכמה עסקים בפרויקט; מוצגים רק אחרי אישור השותף | — | `supabase/tests/creative_network.sql`, `e2e/creative_network.py`, ב-CI | — | — |
 | 11.19 | דיווחים, ניהול תוכן, פיקוח, הגנת ספאם (L426) | ✅ | דיווח על עבודה/תגובה/ביקורת/מוצר/עסק/שיחה; תור מודרציה ב-Admin (הסתרה או דחייה, נרשם ביומן); בעל העבודה מסתיר תגובות; הגבלת תגובות (5 בדקה, 40 ביום, בלי כפילויות) | — | `supabase/tests/trust_safety.sql` (24), `e2e/trust.py` (24), ב-CI; `supabase/tests/creative_network.sql`, `e2e/creative_network.py`, ב-CI | — | — |
@@ -555,36 +555,36 @@
 | 15.9 | Google Business Profile (L559) | 🟡 | Google Business: תכנון, תצוגה, מגבלת תווים, רישום חשבון, פרסום ידני עם קישור, תוצאות ידניות | פרסום ונתונים אוטומטיים דרך ה-API הרשמי (דורש אפליקציה מאושרת אצל הרשת) | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | 🔌 אפליקציית מפתח + App Review | — |
 | 15.10 | בדיקת API רשמי והרשאות לכל פלטפורמה (L561) | ⬜ | — | מסמך מחקר | — | — | — |
 | 15.11 | חיבור חשבונות (L565) | 🟡 | רישום חשבונות לכל מותג; סטטוס 'מחובר' רק מהשרת אחרי בדיקת API | חיבור OAuth אמיתי | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | 🔌 | — |
-| 15.12 | מספר מותגים (L566) | 🟢 | מותג לכל לקוח (אנשי קשר), סינון לפי מותג בכל הלשוניות | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
-| 15.13 | לוח תוכן יומי/שבועי/חודשי (L567) | 🟢 | לוח חודשי עם ניווט, פוסטים לפי שעה, פוסטים ללא תאריך | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
+| 15.12 | מספר מותגים (L566) | ✅ | מותג לכל לקוח (אנשי קשר), סינון לפי מותג בכל הלשוניות | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
+| 15.13 | לוח תוכן יומי/שבועי/חודשי (L567) | ✅ | לוח חודשי עם ניווט, פוסטים לפי שעה, פוסטים ללא תאריך | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
 | 15.14 | תזמון פוסטים (L568) | 🟡 | תזמון תאריך ושעה לכל פוסט, בלוח | פרסום אוטומטי בזמן (דורש API) | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | 🔌 | — |
 | 15.15 | תזמון רילס (L569) | 🟡 | סוג רילס | פרסום אוטומטי (API) | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | 🔌 | — |
 | 15.16 | תזמון סרטונים (L570) | 🟡 | סוג סרטון | פרסום אוטומטי (API) | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | 🔌 | — |
 | 15.17 | תזמון סטוריז כאשר נתמך (L571) | 🟡 | סוג סטורי | פרסום אוטומטי (API) | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | 🔌 | — |
 | 15.18 | פרסום במספר רשתות (L572) | 🟡 | פוסט אחד לכמה רשתות; יומן פרסום לכל רשת | פרסום אוטומטי (API) | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | 🔌 | — |
-| 15.19 | התאמת תוכן לכל פלטפורמה (L573) | 🟢 | טקסט נפרד לכל רשת, מונה ומגבלה לכל רשת, תצוגה מקדימה לכל רשת | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
+| 15.19 | התאמת תוכן לכל פלטפורמה (L573) | ✅ | טקסט נפרד לכל רשת, מונה ומגבלה לכל רשת, תצוגה מקדימה לכל רשת | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
 | 15.20 | ספריית מדיה (L574) | 🟡 | העלאת תמונות לפוסט (עד 10) בתיקיית סביבת העבודה | ספרייה מרכזית לעיון ושימוש חוזר | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
-| 15.21 | טיוטות (L575) | 🟢 | טיוטות; עריכת פוסט מאושר מחזירה לטיוטה | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
-| 15.22 | תצוגה מקדימה (L576) | 🟢 | תצוגה מקדימה לכל רשת בזמן העריכה ובעמוד הלקוח | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
-| 15.23 | אישורי לקוחות (L577) | 🟢 | קישור אישור פרטי ללקוח (בלי חשבון, 14 יום, חד-פעמי): אישור או בקשת שינויים עם הערה; אישור פנימי | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
-| 15.24 | צוותי תוכן (L578) | 🟢 | הרשאות social.view / social.publish לפי תפקיד | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
+| 15.21 | טיוטות (L575) | ✅ | טיוטות; עריכת פוסט מאושר מחזירה לטיוטה | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
+| 15.22 | תצוגה מקדימה (L576) | ✅ | תצוגה מקדימה לכל רשת בזמן העריכה ובעמוד הלקוח | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
+| 15.23 | אישורי לקוחות (L577) | ✅ | קישור אישור פרטי ללקוח (בלי חשבון, 14 יום, חד-פעמי): אישור או בקשת שינויים עם הערה; אישור פנימי | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
+| 15.24 | צוותי תוכן (L578) | ✅ | הרשאות social.view / social.publish לפי תפקיד | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
 | 15.25 | נתוני ביצועים (L579) | 🟡 | תוצאות לכל פוסט ורשת, מסומנות 'ידני' | נתונים אוטומטיים מ-API | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | 🔌 | — |
-| 15.26 | דוחות (L580) | 🟢 | דוח לתקופה ולמותג: פוסטים, פרסומים, סכומים לכל רשת, פוסטים מובילים, הדפסה | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | 🔌 | — |
+| 15.26 | דוחות (L580) | ✅ | דוח לתקופה ולמותג: פוסטים, פרסומים, סכומים לכל רשת, פוסטים מובילים, הדפסה | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | 🔌 | — |
 | 15.27 | מעקב קמפיינים (L581) | 🟡 | שיוך פוסט לקמפיין | דוח לפי קמפיין | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | 🔌 | — |
 | 15.28 | תיבת הודעות ותגובות מאוחדת (L582) | ⬜ | — | — | — | 🔌 | — |
 | 15.29 | התראות על פרסום שנכשל (L583) | ⬜ | — | — | — | — | — |
-| 15.30 | הרשאות לחשבונות (L584) | 🟢 | הרשאות לפי תפקיד בסביבת העבודה | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
-| 15.31 | משרד פרסום — מספר לקוחות בלי ערבוב (L586) | 🟢 | כל לקוח בנפרד: חשבונות, פוסטים, דוחות וקישורי אישור לפי מותג | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
+| 15.30 | הרשאות לחשבונות (L584) | ✅ | הרשאות לפי תפקיד בסביבת העבודה | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
+| 15.31 | משרד פרסום — מספר לקוחות בלי ערבוב (L586) | ✅ | כל לקוח בנפרד: חשבונות, פוסטים, דוחות וקישורי אישור לפי מותג | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
 | 15.32 | לקוח רגיל מחבר ומנהל לבד (L588) | 🟢 | מרכז הסושיאל פתוח לכל סביבת עבודה, גם ללקוח שמנהל לבד | פרסום אוטומטי (API) | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | 🔌 | — |
-| 15.33 | לא להציג חיבור כפעיל לפני בדיקה (L590) | 🟢 | סטטוס חשבון נקבע רק בצד השרת; משתמש לא יכול לסמן מחובר (נבדק) | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
-| 15.34 | הסבר ותהליך ידני כשה-API לא מאפשר (L592) | 🟢 | הסבר במסך: פרסום ידני והדבקת קישור, תוצאות ידניות מסומנות, עד חיבור API | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
+| 15.33 | לא להציג חיבור כפעיל לפני בדיקה (L590) | ✅ | סטטוס חשבון נקבע רק בצד השרת; משתמש לא יכול לסמן מחובר (נבדק) | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
+| 15.34 | הסבר ותהליך ידני כשה-API לא מאפשר (L592) | ✅ | הסבר במסך: פרסום ידני והדבקת קישור, תוצאות ידניות מסומנות, עד חיבור API | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
 
 ## 16. Marketing Center (L596–L624)
 
 | מזהה | הדרישה המקורית | סטטוס | מה נבנה | מה חסר / להשלמה | נבדק | חיצוני | אסמכתא |
 |---|---|---|---|---|---|---|---|
 | 16.1 | תוכניות שיווק (L602) | 🟡 | תכנון קמפיין מכמה שירותים עם תקציב ותאריכים (M32) | תוכנית שיווק שנתית/רבעונית | `supabase/tests/campaigns_b2b.sql`, `e2e/campaigns.py`, ב-CI | — | — |
-| 16.2 | לוחות קמפיינים (L603) | 🟢 | לוח קמפיין: שורות, ספקים, התקדמות וכסף | — | `supabase/tests/campaigns_b2b.sql`, `e2e/campaigns.py`, ב-CI | — | — |
+| 16.2 | לוחות קמפיינים (L603) | ✅ | לוח קמפיין: שורות, ספקים, התקדמות וכסף | — | `supabase/tests/campaigns_b2b.sql`, `e2e/campaigns.py`, ב-CI | — | — |
 | 16.3 | תקציבי פרסום (L604) | 🟡 | תקציב קמפיין ותקציב פרסום נפרד בחבילות | הוצאה בפועל מחשבונות פרסום | `supabase/tests/campaigns_b2b.sql`, `e2e/campaigns.py`, ב-CI; `supabase/tests/monthly_packages.sql` (8), `e2e/packages.py` (8), ב-CI | 🔌 | — |
 | 16.4 | ניהול לידים (L605) | ✅ | לידים מטפסים ומהמרקטפלייס נכנסים ל-CRM ולצינור המכירות עם מקור | — | `supabase/tests/lead_forms.sql` (18), `e2e/lead_forms.py` (14), ב-CI; `e2e/client_center.py` (36) | — | — |
 | 16.5 | משפכי מכירה (L606) | 🟡 | צנרת לידים | משפך עם המרות | E2E | — | — |
@@ -618,7 +618,7 @@
 
 | מזהה | הדרישה המקורית | סטטוס | מה נבנה | מה חסר / להשלמה | נבדק | חיצוני | אסמכתא |
 |---|---|---|---|---|---|---|---|
-| 18.1 | מספר ספקים על אותו פרויקט (L642–644) | 🟢 | קמפיין מכמה עסקים (M32) | — | `supabase/tests/campaigns_b2b.sql`, `e2e/campaigns.py`, ב-CI | — | — |
+| 18.1 | מספר ספקים על אותו פרויקט (L642–644) | ✅ | קמפיין מכמה עסקים (M32) | — | `supabase/tests/campaigns_b2b.sql`, `e2e/campaigns.py`, ב-CI | — | — |
 | 18.2 | חלוקת משימות (L648) | ✅ | — | — | E2E | — | — |
 | 18.3 | שיוך עובדים וספקים (L649) | 🟡 | עובדים | **ספקים** | E2E | — | — |
 | 18.4 | לוחות זמנים (L650) | 🟡 | תאריכי פרויקט ומשימה | **תצוגת ציר זמן / גאנט** | — | — | — |
@@ -652,7 +652,7 @@
 | 19.11 | חיפוש (L684) | ⬜ | — | — | — | — | — |
 | 19.12 | סטטוס קריאה והודעות שלא נקראו (L684) | ✅ | מונה הודעות שלא נקראו בתיבה; מתאפס בפתיחה | — | `e2e/social.py` (33, ב-CI) | — | — |
 | 19.13 | חסימה (L684) | ✅ | חסימת שיחה ע״י עסק: הצד השני לא יכול לשלוח עד ביטול; נאכף ב-DB | — | `supabase/tests/trust_safety.sql` (24), `e2e/trust.py` (24), ב-CI | — | — |
-| 19.14 | דיווח (L684) | 🟢 | דיווח על שיחה לצוות TUNNEL | — | `supabase/tests/trust_safety.sql` (24), `e2e/trust.py` (24), ב-CI | — | — |
+| 19.14 | דיווח (L684) | ✅ | דיווח על שיחה לצוות TUNNEL | — | `supabase/tests/trust_safety.sql` (24), `e2e/trust.py` (24), ב-CI | — | — |
 | 19.15 | ניהול הרשאות (L684) | ✅ | רק חברי העסקים בשיחה רואים אותה (RLS); דף שיחה מחזיר 404 לאחרים | — | `T-soc`, `e2e/social.py` (33, ב-CI) | — | — |
 
 ## 20. שירות לקוחות ומחלוקות (L688–L708)
@@ -682,7 +682,7 @@
 | 21.3 | ביקורת כתובה (L718) | ✅ | ביקורת כתובה עם 5 כוכבים | — | `e2e/social.py` (33, ב-CI) | — | — |
 | 21.4 | תמונות של התוצאה (L718) | ✅ | עד 4 תמונות של התוצאה לביקורת, רק כותב הביקורת, עד 30 יום, בדיקת תוכן התמונה; מוצגות בדף העסק | — | `supabase/tests/brand_center.sql` (16), `e2e/brand_center.py` (24), ב-CI | — | — |
 | 21.5 | תגובת ספק (L718) | ✅ | תגובת העסק מתוך ההזמנה, מוצגת בדף העסק | — | `e2e/social.py` (33, ב-CI) | — | — |
-| 21.6 | דיווח על ביקורת (L718) | 🟢 | דיווח על ביקורת (גם ע״י העסק המדורג); מודרטור מסתיר או דוחה | — | `supabase/tests/trust_safety.sql` (24), `e2e/trust.py` (24), ב-CI | — | — |
+| 21.6 | דיווח על ביקורת (L718) | ✅ | דיווח על ביקורת (גם ע״י העסק המדורג); מודרטור מסתיר או דוחה | — | `supabase/tests/trust_safety.sql` (24), `e2e/trust.py` (24), ב-CI | — | — |
 | 21.7 | ספק לא יכול למחוק ביקורת (L720) | 🗄️ | נאכף ב-RLS | — | `T-soc` | — | — |
 | 21.8 | מניעת זיוף, ניצול וספאם (L722) | 🟡 | רק מעסקה אמיתית; מסך מודרציה ב-Admin (הסתרה/החזרה) | זיהוי דפוסים אוטומטי | `e2e/social.py` (33, ב-CI) | — | — |
 
@@ -709,7 +709,7 @@
 | 22.17 | ביטולים (L754) | ✅ | ביטול הזמנה + אי-אישור העברה בנקאית | — | `supabase/tests/payments.sql` (35), `e2e/payments.py` (23) | — | — |
 | 22.18 | תשלומים חלקיים (L755) | 🟡 | תשלומים חלקיים מול מסמכים בסביבת העבודה | תשלום חלקי בהזמנת מרקטפלייס | `supabase/tests/finance_center.sql` (35), `e2e/finance_center.py` (39), ב-CI | 🔌 | — |
 | 22.19 | אבני דרך (L756) | 🟡 | אבני דרך עם גבייה בסביבת העבודה של העסק | אבני דרך בהזמנות מרקטפלייס עם חיוב דרך ספק סליקה | `supabase/tests/milestones.sql` (17), `e2e/milestones.py` (13), ב-CI | 🔌 סליקה | — |
-| 22.20 | דוחות כספיים (L757) | 🟢 | דוח חודשי לעסק ול-TUNNEL: תשלומים, נגבה, הוחזר, עמלה, נטו, מחלוקות — מנתונים אמיתיים | — | `supabase/tests/payments_disputes.sql` (25), `e2e/disputes.py` (20), ב-CI | — | — |
+| 22.20 | דוחות כספיים (L757) | ✅ | דוח חודשי לעסק ול-TUNNEL: תשלומים, נגבה, הוחזר, עמלה, נטו, מחלוקות — מנתונים אמיתיים | — | `supabase/tests/payments_disputes.sql` (25), `e2e/disputes.py` (20), ב-CI | — | — |
 | 22.21 | התאמות כספיות (L758) | 🟢 | התאמה אוטומטית: תשלום יתר/חיוב כפול, החזרים מול תשלומים, סטטוס תשלום, שורות התחשבנות חסרות/לא תואמות — לעסק ול-TUNNEL | התאמה מול דוחות ספק סליקה אמיתי (כשיחובר) | `supabase/tests/payments_disputes.sql` (25), `e2e/disputes.py` (20), ב-CI | 🔌 ספק סליקה | — |
 | 22.22 | חיבור למערכות חשבוניות ישראליות (L759) | 🟡 | רישום מספר חשבונית חיצוני | **מתאם Green Invoice / iCount** | E2E | 🔌 מפתח API | — |
 | 22.23 | בדיקת פתרונות סליקה (L761) | 🟡 | השוואת Grow, PayMe, Rapyd, BlueSnap | המלצה סופית | — | — | `docs/RESEARCH.md` |
@@ -753,11 +753,11 @@
 | 24.10 | מנועי תמחור (L811) | ⬜ | — | — | — | — | — |
 | 24.11 | מוצרים ושירותים (L812) | 🟡 | איכות חנויות ב-Super Admin | עריכת מוצרים של עסקים | `e2e/store_complete.py`, ב-CI | — | — |
 | 24.12 | הזמנות (L813) | ✅ | כל ההזמנות בפלטפורמה עם סינון לפי סטטוס וחיפוש; פרטי הזמנה רק אחרי סיבה מתועדת | — | `supabase/tests/super_admin.sql` (22), `e2e/super_admin.py` (22), ב-CI | — | — |
-| 24.13 | עסקאות (L814) | 🟢 | תשלומים, החזרים והתאמות ב-Admin | — | `supabase/tests/payments.sql` (35), `e2e/payments.py`, ב-CI; `supabase/tests/payments_disputes.sql` (25), `e2e/disputes.py`, ב-CI | 🔌 | — |
+| 24.13 | עסקאות (L814) | ✅ | תשלומים, החזרים והתאמות ב-Admin | — | `supabase/tests/payments.sql` (35), `e2e/payments.py`, ב-CI; `supabase/tests/payments_disputes.sql` (25), `e2e/disputes.py`, ב-CI | 🔌 | — |
 | 24.14 | עמלות (L815) | 🟢 | — | — | דפדפן | — | `app/admin/commissions` |
 | 24.15 | יתרות ספקים (L816) | ✅ | יתרות עסקים והעברות עם אסמכתא | העברה אוטומטית (ספק סליקה) | `supabase/tests/payments.sql` (35), `e2e/payments.py`, ב-CI | 🔌 | — |
 | 24.16 | החזרים (L817) | ✅ | החלטת החזר במחלוקת | — | `supabase/tests/payments_disputes.sql` (25), `e2e/disputes.py`, ב-CI | 🔌 | — |
-| 24.17 | מחלוקות (L818) | 🟢 | ממשק מחלוקות ללקוח, לעסק ול-TUNNEL (`/admin/disputes`) | — | `supabase/tests/payments_disputes.sql` (25), `e2e/disputes.py` (20), ב-CI | — | — |
+| 24.17 | מחלוקות (L818) | ✅ | ממשק מחלוקות ללקוח, לעסק ול-TUNNEL (`/admin/disputes`) | — | `supabase/tests/payments_disputes.sql` (25), `e2e/disputes.py` (20), ב-CI | — | — |
 | 24.18 | ביקורות (L819) | ✅ | Admin → ביקורות: כל הביקורות, הסתרה והחזרה, נעלמת מהדף הציבורי | — | `e2e/social.py` (33, ב-CI) | — | `admin/reviews` |
 | 24.19 | תוכן ופוסטים (L820) | 🟡 | הסתרת עבודות, תגובות, ביקורות ומוצרים בעקבות דיווח | ניהול יזום של כל התוכן | `supabase/tests/trust_safety.sql` (24), `e2e/trust.py` (24), ב-CI | — | — |
 | 24.20 | דיווחים (L821) | ✅ | תור דיווחים: פתוחים/הוסתרו/נדחו, מספר דיווחים לפריט, נימוק, יומן פעולות | — | `supabase/tests/trust_safety.sql` (24), `e2e/trust.py` (24), ב-CI | — | — |
@@ -768,7 +768,7 @@
 | 24.25 | שפות (L826) | ⬜ | — | — | — | — | — |
 | 24.26 | מיילים והתראות (L827) | ✅ | מרכז מיילים: תבניות ב-3 שפות, עריכה עם תצוגה, גרסאות, תור, רשימות הסרה, יומן | שליחה בפועל | `supabase/tests/email_center.sql`, `e2e/email_center.py`, ב-CI | 🔌 Resend | — |
 | 24.27 | תנאי שימוש (L828) | ✅ | מסמכים משפטיים: גרסה נוכחית לכל מסמך, היסטוריה, פרסום גרסה חדשה (ההסכמה נשמרת לפי גרסה) | — | `supabase/tests/super_admin.sql` (22), `e2e/super_admin.py` (22), ב-CI | — | `terms_versions` |
-| 24.28 | אינטגרציות (L829) | 🟢 | מרכז חיבורים פלטפורמה ב-Super Admin | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 24.28 | אינטגרציות (L829) | ✅ | מרכז חיבורים פלטפורמה ב-Super Admin | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
 | 24.29 | חבילות עתידיות (L830) | ⬜ | — | — | — | — | — |
 | 24.30 | דוחות הכנסות (L831) | ✅ | דוח הכנסות לפי תקופה וקטגוריה, דוח תשלומים חודשי | — | `e2e/order_flow.py`, `e2e/disputes.py`, ב-CI | — | — |
 | 24.31 | נתוני שימוש (L832) | 🟡 | 4 מונים | דשבורד מלא | — | — | `app/admin/page.tsx` |
@@ -785,27 +785,27 @@
 | מזהה | הדרישה המקורית | סטטוס | מה נבנה | מה חסר / להשלמה | נבדק | חיצוני | אסמכתא |
 |---|---|---|---|---|---|---|---|
 | 25.1 | אין מנוע AI פנימי / קרדיטים / סבסוד (L849–853) | ✅ | אין קוד AI במערכת | — | ביקורת קוד | — | — |
-| 25.2 | מרכז חיבור חשבונות חיצוניים ל-Claude ו-ChatGPT (L855) | 🟢 | עמוד חיבור ל-Claude ול-ChatGPT: מה זה עושה, ערך, דרישות, שלבים, מפתחות, אישורים, יומן קריאות | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
-| 25.3 | מפתח API של המשתמש, על חשבונו (L857) | 🟢 | המשתמש משתמש במנוי ה-AI שלו; TUNNEL נותנת מפתח גישה שנשמר רק כ-hash (SHA-256), מוצג פעם אחת | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
-| 25.4 | API ושרת MCP מאובטחים לפעולות אמיתיות (L859) | 🟢 | שרת MCP (Streamable HTTP, JSON-RPC) ב-`/api/mcp`; כל קריאה עוברת דרך `mcp_call` ב-DB: בדיקת מפתח, הרשאות היוצר, הגבלת קצב, יומן | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
-| 25.5 | חיפוש מוצרים וספקים (L863) | 🟢 | `search_marketplace` — מוצרים ועסקים חיים, לפי טקסט וקטגוריה | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
-| 25.6 | יצירת בריפים (L864) | 🟢 | `brief_questions` + `request_quote` (עם בריף מלא; נשלח רק אחרי אישור אדם) | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
-| 25.7 | יצירת הצעות מחיר (L865) | 🟢 | `send_quote` לבקשה שהתקבלה — נשלח רק אחרי אישור אדם, בהרשאות המאשר | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
-| 25.8 | פתיחת פרויקטים (L866) | 🟢 | `create_project` עם לקוח, תקציב ומשימות | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
-| 25.9 | יצירת משימות לעובדים (L867) | 🟢 | כלי `create_task` (מפתח 'פעולות' + הרשאת ניהול פרויקטים) | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
-| 25.10 | הכנת תוכניות שיווק (L868) | 🟢 | תוכנית שיווק נשמרת כפרויקט עם משימות (`create_project`) | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
-| 25.11 | יצירת טיוטות תוכן (L869) | 🟢 | `draft_social_post` — טיוטה בלבד בלוח הסושיאל; פרסום רק ע״י אדם | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
-| 25.12 | תזמון פוסטים (L870) | 🟢 | תאריך ושעה לטיוטה; אישור ופרסום ע״י אדם | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
-| 25.13 | ניתוח נתונים (L871) | 🟢 | `sales_report` — הכנסות/הוצאות לפי חודש, רווחיות לפי פרויקט, מכירות 30 יום | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
-| 25.14 | ניהול לקוחות (L872) | 🟢 | `list_clients`, `create_client` | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
-| 25.15 | בדיקת הזמנות (L873) | 🟢 | כלים `list_orders`, `get_order`, `workspace_summary` | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
-| 25.16 | ניהול מוצרים (L874) | 🟢 | `list_products`, `update_product` (באישור) | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
-| 25.17 | קריאת דוחות (L875) | 🟢 | `workspace_summary`, `sales_report` | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
-| 25.18 | ניהול פעולות עסקיות לפי הרשאות (L876) | 🟢 | כל כלי רץ בהרשאות מי שיצר את המפתח; מפתח 'קריאה בלבד' או 'פעולות' | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
-| 25.19 | לא רק קריאה; אישור לפעולות רגישות (L878) | 🟢 | שינוי סטטוס הזמנה מבוקש ע״י ה-AI ומבוצע רק אחרי אישור אדם ב-TUNNEL, בהרשאות המאשר | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
-| 25.20 | הפרדה בין MCP/OAuth לבין מפתח API (L880) | 🟢 | MCP עם מפתח לכל חיבור ובהרשאות היוצר; מפתח API זהה משמש גם לכל לקוח MCP אחר; ניתוק = ביטול מפתח | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
-| 25.21 | לא להניח שמנוי כולל API (L880) | 🟢 | הסבר במסך ובעמוד השיווק: נדרש מנוי Claude/ChatGPT של המשתמש; TUNNEL לא מריצה AI בתשלום | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
-| 25.22 | מסכי חיבור, דרישות, בדיקה, סטטוס, ניתוק, הרשאות (L882) | 🟢 | מסכי חיבור: דרישות, שלבים, יצירת מפתח, סטטוס אמיתי, ביטול, הרשאות, אישורים ויומן | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 25.2 | מרכז חיבור חשבונות חיצוניים ל-Claude ו-ChatGPT (L855) | ✅ | עמוד חיבור ל-Claude ול-ChatGPT: מה זה עושה, ערך, דרישות, שלבים, מפתחות, אישורים, יומן קריאות | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 25.3 | מפתח API של המשתמש, על חשבונו (L857) | ✅ | המשתמש משתמש במנוי ה-AI שלו; TUNNEL נותנת מפתח גישה שנשמר רק כ-hash (SHA-256), מוצג פעם אחת | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 25.4 | API ושרת MCP מאובטחים לפעולות אמיתיות (L859) | ✅ | שרת MCP (Streamable HTTP, JSON-RPC) ב-`/api/mcp`; כל קריאה עוברת דרך `mcp_call` ב-DB: בדיקת מפתח, הרשאות היוצר, הגבלת קצב, יומן | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 25.5 | חיפוש מוצרים וספקים (L863) | ✅ | `search_marketplace` — מוצרים ועסקים חיים, לפי טקסט וקטגוריה | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.6 | יצירת בריפים (L864) | ✅ | `brief_questions` + `request_quote` (עם בריף מלא; נשלח רק אחרי אישור אדם) | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.7 | יצירת הצעות מחיר (L865) | ✅ | `send_quote` לבקשה שהתקבלה — נשלח רק אחרי אישור אדם, בהרשאות המאשר | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.8 | פתיחת פרויקטים (L866) | ✅ | `create_project` עם לקוח, תקציב ומשימות | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.9 | יצירת משימות לעובדים (L867) | ✅ | כלי `create_task` (מפתח 'פעולות' + הרשאת ניהול פרויקטים) | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 25.10 | הכנת תוכניות שיווק (L868) | ✅ | תוכנית שיווק נשמרת כפרויקט עם משימות (`create_project`) | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.11 | יצירת טיוטות תוכן (L869) | ✅ | `draft_social_post` — טיוטה בלבד בלוח הסושיאל; פרסום רק ע״י אדם | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.12 | תזמון פוסטים (L870) | ✅ | תאריך ושעה לטיוטה; אישור ופרסום ע״י אדם | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.13 | ניתוח נתונים (L871) | ✅ | `sales_report` — הכנסות/הוצאות לפי חודש, רווחיות לפי פרויקט, מכירות 30 יום | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.14 | ניהול לקוחות (L872) | ✅ | `list_clients`, `create_client` | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.15 | בדיקת הזמנות (L873) | ✅ | כלים `list_orders`, `get_order`, `workspace_summary` | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 25.16 | ניהול מוצרים (L874) | ✅ | `list_products`, `update_product` (באישור) | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.17 | קריאת דוחות (L875) | ✅ | `workspace_summary`, `sales_report` | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.18 | ניהול פעולות עסקיות לפי הרשאות (L876) | ✅ | כל כלי רץ בהרשאות מי שיצר את המפתח; מפתח 'קריאה בלבד' או 'פעולות' | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 25.19 | לא רק קריאה; אישור לפעולות רגישות (L878) | ✅ | שינוי סטטוס הזמנה מבוקש ע״י ה-AI ומבוצע רק אחרי אישור אדם ב-TUNNEL, בהרשאות המאשר | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 25.20 | הפרדה בין MCP/OAuth לבין מפתח API (L880) | ✅ | MCP עם מפתח לכל חיבור ובהרשאות היוצר; מפתח API זהה משמש גם לכל לקוח MCP אחר; ניתוק = ביטול מפתח | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 25.21 | לא להניח שמנוי כולל API (L880) | ✅ | הסבר במסך ובעמוד השיווק: נדרש מנוי Claude/ChatGPT של המשתמש; TUNNEL לא מריצה AI בתשלום | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 25.22 | מסכי חיבור, דרישות, בדיקה, סטטוס, ניתוק, הרשאות (L882) | ✅ | מסכי חיבור: דרישות, שלבים, יצירת מפתח, סטטוס אמיתי, ביטול, הרשאות, אישורים ויומן | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
 | 25.23 | המערכת עובדת מלא בלי חיבור (L884) | ✅ | — | — | — | — | — |
 | 25.24 | TUNNEL לא תלויה ב-AI ולא נושאת בעלויות (L886) | ✅ | — | — | — | — | — |
 
@@ -815,8 +815,8 @@
 |---|---|---|---|---|---|---|---|
 | 26.1 | רשתות חברתיות (L894) | 🟡 | עמוד חיבור עם הסבר, דרישות וסטטוס אמת ('עוד לא זמין' / 'TUNNEL מחברת') | חיבור אמיתי לספק (דורש חשבון/אישור שותף) | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | 🔌 | — |
 | 26.2 | מערכות פרסום (L895) | ⬜ | — | עמוד חיבור + בדיקת תקינות אמיתית | — | 🔌 | — |
-| 26.3 | Claude (L896) | 🟢 | עמוד Claude: מפתח, כתובת, שלבים; 'מחובר' רק אחרי קריאה אמיתית | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
-| 26.4 | ChatGPT (L897) | 🟢 | עמוד ChatGPT באותו מנגנון | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 26.3 | Claude (L896) | ✅ | עמוד Claude: מפתח, כתובת, שלבים; 'מחובר' רק אחרי קריאה אמיתית | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 26.4 | ChatGPT (L897) | ✅ | עמוד ChatGPT באותו מנגנון | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
 | 26.5 | מערכות סליקה (L898) | 🟡 | עמוד חיבור עם הסבר, דרישות וסטטוס אמת ('עוד לא זמין' / 'TUNNEL מחברת') | חיבור אמיתי לספק (דורש חשבון/אישור שותף) | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | 🔌 | — |
 | 26.6 | מערכות חשבוניות (L899) | 🟡 | עמוד חיבור עם הסבר, דרישות וסטטוס אמת ('עוד לא זמין' / 'TUNNEL מחברת') | חיבור אמיתי לספק (דורש חשבון/אישור שותף) | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | 🔌 | — |
 | 26.7 | מערכות משלוחים (L900) | 🟡 | עמוד חיבור עם הסבר, דרישות וסטטוס אמת ('עוד לא זמין' / 'TUNNEL מחברת') | חיבור אמיתי לספק (דורש חשבון/אישור שותף) | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | 🔌 | — |
@@ -827,9 +827,9 @@
 | 26.12 | אחסון קבצים (L905) | ⬜ | — | עמוד חיבור + בדיקת תקינות אמיתית | — | 🔌 | — |
 | 26.13 | API (L906) | 🟡 | מפתחות גישה ונקודת MCP | REST API ציבורי מתועד | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | 🔌 | — |
 | 26.14 | Webhooks (L907) | ⬜ | — | עמוד חיבור + בדיקת תקינות אמיתית | — | 🔌 | — |
-| 26.15 | עמוד ייעודי: הסבר, יתרונות, דרישות, הוראות, הרשאות, בדיקה, סטטוס (L909) | 🟢 | עמוד לכל חיבור: מה עושה, ערך, דרישות, שלבים, סטטוס, הצלחה אחרונה, שגיאה, ניתוק | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
-| 26.16 | לא "Connected" רק כי נשמרו פרטים (L911) | 🟢 | הסטטוס מחושב מקריאות ובדיקות אמיתיות (מיילים: בדיקת API; AI: קריאה מוצלחת ב-30 יום; מסכים: בדיקת חיבור); 'מפתח נוצר' ≠ מחובר | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
-| 26.17 | פעיל רק אחרי בדיקה אמיתית (L913) | 🟢 | אותו כלל בכל חיבור; ספקים שאין להם חיבור אמיתי מוצגים 'עוד לא זמין' | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 26.15 | עמוד ייעודי: הסבר, יתרונות, דרישות, הוראות, הרשאות, בדיקה, סטטוס (L909) | ✅ | עמוד לכל חיבור: מה עושה, ערך, דרישות, שלבים, סטטוס, הצלחה אחרונה, שגיאה, ניתוק | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 26.16 | לא "Connected" רק כי נשמרו פרטים (L911) | ✅ | הסטטוס מחושב מקריאות ובדיקות אמיתיות (מיילים: בדיקת API; AI: קריאה מוצלחת ב-30 יום; מסכים: בדיקת חיבור); 'מפתח נוצר' ≠ מחובר | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
+| 26.17 | פעיל רק אחרי בדיקה אמיתית (L913) | ✅ | אותו כלל בכל חיבור; ספקים שאין להם חיבור אמיתי מוצגים 'עוד לא זמין' | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (26), ב-CI | — | — |
 
 ## 27. התראות ומיילים (L917–L925)
 
@@ -839,7 +839,7 @@
 | 27.2 | Push (L919) | ⬜ | — | — | — | 🔌 | — |
 | 27.3 | מיילים (L919) | 🟡 | מרכז מיילים מלא עם תור ותזמון; שליחה חסומה עד חיבור ספק | שליחה בפועל | `supabase/tests/email_center.sql`, `e2e/email_center.py`, ב-CI | 🔌 Resend | — |
 | 27.4 | תבניות ב-3 שפות: הרשמה, אימות, אישור ספק, הזמנה, הצעה, תשלום, אישור עיצוב, תיקון, משלוח, סיום, ביקורת, פנייה (L921) | 🟢 | תבניות להרשמה, הזמנות, הצעות, תשלומים, שירות, חוצות ושיווק ב-3 שפות | שליחה בפועל | `supabase/tests/email_center.sql`, `e2e/email_center.py`, ב-CI | 🔌 Resend | — |
-| 27.5 | מעוצבים לפי מיתוג (L923) | 🟢 | תבנית מייל ממותגת עם הלוגו והצבעים | — | `supabase/tests/email_center.sql`, `e2e/email_center.py`, ב-CI | — | — |
+| 27.5 | מעוצבים לפי מיתוג (L923) | ✅ | תבנית מייל ממותגת עם הלוגו והצבעים | — | `supabase/tests/email_center.sql`, `e2e/email_center.py`, ב-CI | — | — |
 | 27.6 | העדפות התראה לפי ערוץ (L925) | ✅ | העדפות לפי סוג וערוץ; מיילים חיוניים נעולים; הסכמה לשיווק | — | `supabase/tests/email_center.sql`, `e2e/email_center.py`, ב-CI | — | — |
 
 ## 28. משפטית ותנאי שימוש (L929–L953)
@@ -878,7 +878,7 @@
 | 29.6 | Rate Limiting (L968) | 🟡 | מגבלות Auth של Supabase | **הגבלה על פעולות שרת** | — | — | — |
 | 29.7 | XSS / CSRF / SQL Injection (L969) | 🟡 | React escaping, Server Actions, שאילתות פרמטריות, כותרות אבטחה | CSP מלא, בדיקת אבטחה | — | — | `next.config.ts` |
 | 29.8 | IDOR (L970) | ✅ | כל גישה דרך RLS | — | E2E (404 בין עסקים) | — | — |
-| 29.9 | אבטחת API ו-MCP (L971) | 🟢 | מפתחות API מגובבים, הרשאות לפי מפתח, ביטול, מגבלה של 120 קריאות לדקה, יומן קריאות MCP | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| 29.9 | אבטחת API ו-MCP (L971) | ✅ | מפתחות API מגובבים, הרשאות לפי מפתח, ביטול, מגבלה של 120 קריאות לדקה, יומן קריאות MCP | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
 | 29.10 | בדיקת קבצים שמועלים (L972) | 🟡 | סוג וגודל נאכפים ב-bucket; בדיקת התוכן האמיתי (magic bytes) בשרת; קובץ מוסווה נמחק; SVG עם סקריפט נחסם | סריקת נוזקות | unit (`files.test.ts`) + E2E `marketplace_files.py` | 🔌 שירות סריקה (אופציונלי) | `M13` |
 | 29.11 | אחסון קבצים פרטי ומאובטח (L973) | ✅ | bucket פרטי; קריאה רק לפי הרשאת הישות; העלאה רק לתיקיית העסק | — | `files.sql` + E2E `marketplace_files.py` (זר/לא מחובר → 404) | — | `M14` policies |
 | 29.12 | קישורים זמניים לקבצים רגישים (L974) | ✅ | קישור חתום ל-5 דקות דרך `/api/files/[id]` | — | E2E `marketplace_files.py` | — | `app/api/files/[id]/route.ts` |
@@ -1025,7 +1025,7 @@
 | X3.14 | מועדפים (X76) | ✅ | מועדפים: לב בדף העסק ובכרטיסים, שורת "המועדפים שלך"; מבקר מופנה להתחברות; רק עסקים מאושרים (RLS) | — | `e2e/feed.py` (22, ב-CI), `supabase/tests/home_feed.sql` (14) | — | `M18` favorites |
 | X3.15 | תיקי עבודות (X77) | ✅ | שורת "עבודות אחרונות" מתיקי העבודות המפורסמים | — | `supabase/tests/home_feed.sql` (14) | — | ↔ 5.5 |
 | X3.16 | חבילות שיווק (X78) | 🟡 | חבילות של עסק וקמפיינים מכמה שירותים | חבילות מוכנות לפי מטרה | `supabase/tests/campaigns_b2b.sql`, `e2e/campaigns.py`, ב-CI | — | ↔ 18.16 |
-| X3.17 | שלטי חוצות במסך הבית (X79) | 🟢 | קיצור לשלטי חוצות בדף הבית כשהמודול פעיל | — | `e2e/outdoor.py`, ב-CI | — | — |
+| X3.17 | שלטי חוצות במסך הבית (X79) | ✅ | קיצור לשלטי חוצות בדף הבית כשהמודול פעיל | — | `e2e/outdoor.py`, ב-CI | — | — |
 | X3.18 | השראה ורעיונות (X80) | ⬜ | — | — | — | — | — |
 | X3.19 | גלישה וחיפוש לפני התחברות (הרשמה סגורה) (X82) | ✅ | עיון וחיפוש פתוחים; הרשמה סגורה | — | חי | — | — |
 | X3.20 | אין דירוגים/פופולריות/פעילות מזויפים (X84) | ✅ | עיקרון מיושם | — | — | — | ↔ 16.21 |
@@ -1051,7 +1051,7 @@
 | X4.13 | חיפוש בתוך החנות (X111) | ✅ | חיפוש בעמוד החנות (?sq=): כל מילה בשם/תיאור/תרגומים, מונה תוצאות, ניקוי | — | e2e/suggest.py, mobile_audit | — | — |
 | X4.14 | צ׳אט (X112) | 🗄️ | — | — | `T-soc` | — | ↔ 11.12 |
 | X4.15 | שמירה למועדפים (X113) | ✅ | מועדפים: לב בדף העסק ובכרטיסים, שורת "המועדפים שלך"; מבקר מופנה להתחברות; רק עסקים מאושרים (RLS) | — | `e2e/feed.py` (22, ב-CI), `supabase/tests/home_feed.sql` (14) | — | ↔ X3.14 |
-| X4.16 | ניהול עיצוב החנות, סדר קטגוריות, מוצרים, מחירים, תמונות, מבצעים, זמינות (X115) | 🟢 | מנהל חנות: עיצוב, סדר מקטעים ומוצרים, אוספים, תמונות וגלריה, מבצעים, חבילות, שעות, זמינות (פתוח/עמוס/בחופשה) ומדיניות | — | `supabase/tests/store_complete.sql` (16), `e2e/store_complete.py` (14), `e2e/store_manager.py` (25), ב-CI | — | — |
+| X4.16 | ניהול עיצוב החנות, סדר קטגוריות, מוצרים, מחירים, תמונות, מבצעים, זמינות (X115) | ✅ | מנהל חנות: עיצוב, סדר מקטעים ומוצרים, אוספים, תמונות וגלריה, מבצעים, חבילות, שעות, זמינות (פתוח/עמוס/בחופשה) ומדיניות | — | `supabase/tests/store_complete.sql` (16), `e2e/store_complete.py` (14), `e2e/store_manager.py` (25), ב-CI | — | — |
 | X4.17 | תבניות מוכנות (X117) | 🟢 | 9 תבניות | — | E2E (כרטיסי ביקור) | — | `presets.ts` |
 | X4.18 | שכפול מוצרים (X117) | ✅ | כפתור שכפול בכל מוצר → טיוטה עם אותן אפשרויות, מחירים, תנאים ותמונה | — | e2e/catalog_tools.py | — | — |
 | X4.19 | ייבוא Excel (X117) | ✅ | ייבוא xlsx/CSV: כותרות בעברית/ערבית/אנגלית, תבנית לפי שם או מפתח, תצוגה מקדימה ושגיאות לפי שורה, יוצר טיוטות בלבד | — | tests/catalog-tools.test.ts, e2e/catalog_tools.py | — | — |
@@ -1122,19 +1122,19 @@
 
 | מזהה | הדרישה | סטטוס | מה נבנה | מה חסר / להשלמה | נבדק | חיצוני | אסמכתא / חפיפה |
 |---|---|---|---|---|---|---|---|
-| X9.1 | כלי שיווק לכל לקוח, גם לא ספק (X272) | 🟢 | מרכז סושיאל וקמפיינים זמינים לכל סביבת עבודה, גם ללקוח שאינו ספק | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
+| X9.1 | כלי שיווק לכל לקוח, גם לא ספק (X272) | ✅ | מרכז סושיאל וקמפיינים זמינים לכל סביבת עבודה, גם ללקוח שאינו ספק | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
 | X9.2 | ניהול מותגים (X276) | ✅ | מרכז מותג: מותגים עצמיים וללקוחות | — | `supabase/tests/brand_center.sql` (16), `e2e/brand_center.py` (24), ב-CI | — | ↔ 17 |
 | X9.3 | לוגואים וקבצי מותג (X277) | ✅ | לוגואים וקבצי מותג באחסון פרטי, שיתוף בהזמנה | — | `supabase/tests/brand_center.sql` (16), `e2e/brand_center.py` (24), ב-CI | — | ↔ 17.2 |
 | X9.4 | ספריית תמונות וסרטונים (X278) | 🟡 | העלאת תמונות לפוסט (עד 10) בתיקיית סביבת העבודה | ספרייה מרכזית לעיון ושימוש חוזר | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | ↔ 15.20 |
 | X9.5 | חיבור חשבונות סושיאל (X279) | 🟡 | רישום חשבונות לכל מותג; סטטוס 'מחובר' רק מהשרת אחרי בדיקת API | חיבור OAuth אמיתי | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | 🔌 | ↔ 15.11 |
-| X9.6 | לוח תוכן (X280) | 🟢 | לוח חודשי עם ניווט, פוסטים לפי שעה, פוסטים ללא תאריך | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | ↔ 15.13 |
+| X9.6 | לוח תוכן (X280) | ✅ | לוח חודשי עם ניווט, פוסטים לפי שעה, פוסטים ללא תאריך | — | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | ↔ 15.13 |
 | X9.7 | תזמון פוסטים ורילס (X281) | 🟡 | תזמון תאריך ושעה לכל פוסט, בלוח | פרסום אוטומטי בזמן (דורש API) | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | 🔌 | ↔ 15.14 |
-| X9.8 | ניהול קמפיינים (X282) | 🟢 | ניהול קמפיינים מכמה שירותים עם התקדמות וכסף אמיתיים | — | `supabase/tests/campaigns_b2b.sql`, `e2e/campaigns.py`, ב-CI | — | ↔ 16.2 |
+| X9.8 | ניהול קמפיינים (X282) | ✅ | ניהול קמפיינים מכמה שירותים עם התקדמות וכסף אמיתיים | — | `supabase/tests/campaigns_b2b.sql`, `e2e/campaigns.py`, ב-CI | — | ↔ 16.2 |
 | X9.9 | ניהול פרויקטים (X283) | 🟢 | קיים בסביבת עבודה | להציג ללקוחות | E2E | — | ↔ 12.8 |
 | X9.10 | אישורי עיצובים (X284) | ✅ | אישור עיצובים: גרסאות ואישור/תיקון בהזמנה; אישור פוסטים בקישור פרטי | — | `e2e/versions.py`, `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | — | — |
 | X9.11 | דוחות ביצועים (X285) | 🟡 | דוחות סושיאל לתקופה ולמותג (תוצאות ידניות מסומנות) | נתונים אוטומטיים (API) | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | 🔌 | ↔ 16.17 |
 | X9.12 | תקציבי שיווק (X286) | 🟡 | תקציב קמפיין; תקציב פרסום נפרד בחבילות חודשיות | מעקב הוצאה בפועל מול חשבונות פרסום | `supabase/tests/campaigns_b2b.sql`, `e2e/campaigns.py`, ב-CI; `supabase/tests/monthly_packages.sql` (8), `e2e/packages.py` (8), ב-CI | 🔌 | ↔ 16.3 |
-| X9.13 | חיבור ל-Claude ול-ChatGPT (X287) | 🟢 | חיבור Claude ו-ChatGPT (MCP) עם מפתחות והרשאות | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | 🔌 | ↔ 25 |
+| X9.13 | חיבור ל-Claude ול-ChatGPT (X287) | ✅ | חיבור Claude ו-ChatGPT (MCP) עם מפתחות והרשאות | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | 🔌 | ↔ 25 |
 | X9.14 | מחקר Metricool ומערכות סושיאל (X289) | ⬜ | — | — | — | — | ↔ 1.9 |
 | X9.15 | חיבורים רשמיים ל-9 הרשתות (X291) | 🟡 | 7 רשתות: תכנון, תצוגה, פרסום ידני, תוצאות ידניות | חיבורים רשמיים ב-API, Pinterest ו-Threads | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | 🔌 App Review | ↔ 15.1–15.9 |
 | X9.16 | תזמון, טיוטות, אישורים, אנליטיקה, דוחות, תיבת הודעות (X293) | 🟡 | תזמון, טיוטות, אישורים, דוחות | אנליטיקה אוטומטית ותיבת הודעות מאוחדת (API) | `supabase/tests/social_center.sql` (21), `e2e/social_center.py` (27), ב-CI | 🔌 | ↔ 15 |
@@ -1189,7 +1189,7 @@
 |---|---|---|---|---|---|---|---|
 | X12.1 | מודול עצמאי לניהול, שיווק והשכרת שטחי פרסום (X354) | 🟢 | מודול Outdoor: מלאי, מפה, יומן תפוסה, קמפיינים, תקלות, דוחות (M25) | DOOH מלא | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
 | X12.2 | מחקר AdQuick, Blip, Adomni, Broadsign, Vistar ומערכות בישראל (X356) | ⬜ | — | — | — | — | — |
-| X12.3 | סוגי שטחים: שלטים רגילים, דיגיטליים, ענק, בניינים, כבישים מהירים, תחנות, אוטובוסים ורכבים, קניונים, עסקים, מרכזים מסחריים, מעליות, שדות תעופה, ספורט, גשרים, מתקנים עירוניים (X360) | 🟢 | 9 סוגים: שלט, דיגיטלי, ענק, בניין, כביש מהיר, תחנה, עמוד, מסך קניון, רכבים | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
+| X12.3 | סוגי שטחים: שלטים רגילים, דיגיטליים, ענק, בניינים, כבישים מהירים, תחנות, אוטובוסים ורכבים, קניונים, עסקים, מרכזים מסחריים, מעליות, שדות תעופה, ספורט, גשרים, מתקנים עירוניים (X360) | ✅ | 9 סוגים: שלט, דיגיטלי, ענק, בניין, כביש מהיר, תחנה, עמוד, מסך קניון, רכבים | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
 | X12.4 | הוספת סוגי שטחים בעתיד ללא פיתוח (X362) | ✅ | טבלת סוגים שמנוהלת ע״י Super Admin, בלי קוד | מסך ניהול סוגים | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
 | X13.1 | הוספה מהירה: מספר, מיקום, סוג, תמונה, מידות, מחיר, זמינות; שמירה כטיוטה (X370) | ✅ | טופס שלט: קוד, מיקום, סוג, תמונות, מידות, מחירים, זמינות, טיוטה | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
 | X13.2 | ייבוא Excel/CSV: תבנית, מיפוי עמודות, תצוגה מקדימה, שגיאות וכפילויות, הוספה ועדכון מרוכז (X372) | 🟢 | ייבוא Excel/CSV: תבנית, זיהוי עמודות בעברית/ערבית/אנגלית, תצוגה מקדימה, שגיאות וכפילויות, הוספה ועדכון | מיפוי עמודות ידני | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
@@ -1205,7 +1205,7 @@
 | X15.2 | חיפוש וסינון: עיר, רחוב, אזור, רדיוס, סוג, גודל, תקציב, תקופה, זמינות, חשיפה (כשקיים) (X414) | 🟢 | עיר, סוג, מחיר, תאריכים, זמינות, מואר, דיגיטלי, חיפוש טקסט | רדיוס ואזור מצויר | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
 | X15.3 | לחיצה על שלט: תמונות, מחיר, פרטים, זמינות (X416) | ✅ | כרטיס שלט: תמונות, פרטים, זמינות 12 שבועות, מחיר לתקופה | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
 | X15.4 | בחירת שלטים ממספר חברות לקמפיין אחד (X418) | ✅ | קמפיין אחד מכמה חברות → הזמנה לכל חברה | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
-| X15.5 | מפה מהירה ונוחה במובייל (X420) | 🟢 | מובייל: מעבר רשימה/מפה, גיליון שלט, סרגל קמפיין | — | `e2e/mobile_audit.py` | — | — |
+| X15.5 | מפה מהירה ונוחה במובייל (X420) | ✅ | מובייל: מעבר רשימה/מפה, גיליון שלט, סרגל קמפיין | — | `e2e/mobile_audit.py` | — | — |
 | X16.1 | יומן תפוסה אמיתי לכל שלט (X424) | ✅ | יומן תפוסה אמיתי לכל שלט ולכל המלאי | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
 | X16.2 | הזמנה ליום, שבוע, חודש, תקופה, משבצת דיגיטלית (X426) | 🟢 | ימים, שבועות, חודשים; מסכים לפי משבצות; דיווח הקרנות ידני מסומן 'לא מאומת' | הזמנה לפי שעות והקרנות מאומתות (דורש חיבור למערכת מסכים) | `e2e/outdoor_pro.py`, `supabase/tests/outdoor_pro.sql`, `tests/outdoor.test.ts` | 🔌 מערכת מסכים | — |
 | X16.3 | חסימת תאריכים, הזמנות ידניות, שריון, חוזים שנתיים, מינימום תקופה, זמני התקנה/החלפה, תחזוקה, תוקף שריון (X428) | 🟢 | חסימה, הזמנה ידנית, שריון, תחזוקה, מינימום תקופה | חוזים שנתיים וזמני החלפה | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
@@ -1220,26 +1220,26 @@
 | X17.5 | חברות שילוט מוכרות חבילות קבועות/מותאמות ומבצעים (X448) | 🟡 | חבילות ומבצעים של עסקים (כלליים לכל עסק) | חבילת שלטים קבועה | `e2e/store_manager.py`, `e2e/promotions.py`, ב-CI | — | — |
 | X18.1 | DOOH: רזולוציה, יחס, אורך, לולאה, שעות, הקרנות, חלוקת זמן, העלאת מדיה, תזמון, קיבולת, אישורי תוכן, תקלות, תיעוד הקרנות (X452) | 🟡 | מסכים: משבצות, אורך משבצת, שעות פעילות | רזולוציה, יחס, לולאה, העלאת מדיה למסך | — | — | — |
 | X18.2 | אינטגרציות למערכות מסכים ב-API רשמי (X454) | 🟡 | רישום מערכת מסכים (Broadsign, Scala, Xibo, Yodeck, API) במצב 'לא מחובר'; משתמש לא יכול לסמן מחובר | חיבור אמיתי ובדיקה | `supabase/tests/outdoor_pro.sql`, `e2e/outdoor_pro.py`, ב-CI | 🔌 מערכת מסכים | — |
-| X18.3 | ניהול ידני ותיעוד ביצוע כשאין אינטגרציה (X456) | 🟢 | דיווח הקרנות ידני מסומן 'לא מאומת', צילומי התקנה באישור מנהל | — | `supabase/tests/outdoor_pro.sql`, `e2e/outdoor_pro.py`, ב-CI | — | — |
+| X18.3 | ניהול ידני ותיעוד ביצוע כשאין אינטגרציה (X456) | ✅ | דיווח הקרנות ידני מסומן 'לא מאומת', צילומי התקנה באישור מנהל | — | `supabase/tests/outdoor_pro.sql`, `e2e/outdoor_pro.py`, ב-CI | — | — |
 | X18.4 | לא להציג פרסומת כמשודרת בלי אישור אמיתי (X458) | ✅ | מסך לא מוצג כמחובר ושידור לא מוצג כמאומת בלי חיבור ובדיקה; נאכף ב-DB | — | `supabase/tests/outdoor_pro.sql`, `e2e/outdoor_pro.py`, ב-CI | — | — |
-| X19.1 | ניהול מפרסמים ומשרדי פרסום (X464) | 🟢 | מפרסמים ומשרדי פרסום כלקוחות ב-CRM ובמרכז הלקוחות | — | `supabase/tests/client_center.sql` (43), `e2e/client_center.py` (36), ב-CI | — | — |
+| X19.1 | ניהול מפרסמים ומשרדי פרסום (X464) | ✅ | מפרסמים ומשרדי פרסום כלקוחות ב-CRM ובמרכז הלקוחות | — | `supabase/tests/client_center.sql` (43), `e2e/client_center.py` (36), ב-CI | — | — |
 | X19.2 | סוכני מכירות (X465) | ⬜ | — | — | — | — | — |
-| X19.3 | צוותי התקנה (X466) | 🟢 | תפקיד מתקין, משימות התקנה, תקלות משויכות, ניווט | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
+| X19.3 | צוותי התקנה (X466) | ✅ | תפקיד מתקין, משימות התקנה, תקלות משויכות, ניווט | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
 | X19.4 | ניהול שלטים (X467) | ✅ | ניהול שלטים | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
-| X19.5 | חוזים וקמפיינים (X468) | 🟢 | חוזים, היתרים ובעלי שטחים לכל שלט; קמפיינים מכמה חברות | — | `supabase/tests/outdoor_pro.sql`, `e2e/outdoor_pro.py`, ב-CI | — | — |
+| X19.5 | חוזים וקמפיינים (X468) | ✅ | חוזים, היתרים ובעלי שטחים לכל שלט; קמפיינים מכמה חברות | — | `supabase/tests/outdoor_pro.sql`, `e2e/outdoor_pro.py`, ב-CI | — | — |
 | X19.6 | יומן תפוסה (X469) | ✅ | יומן תפוסה | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
-| X19.7 | רווחיות לפי שלט ואזור (X470) | 🟢 | רווחיות לפי שלט ועיר | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
-| X19.8 | הכנסות עתידיות (X471) | 🟢 | הכנסות עתידיות מאושרות | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
-| X19.9 | גבייה (X472) | 🟢 | גבייה במרכז הכספים: חובות פתוחים, תזכורות, תשלומים חלקיים | — | `supabase/tests/finance_center.sql` (35), `e2e/finance_center.py` (39), ב-CI | — | — |
+| X19.7 | רווחיות לפי שלט ואזור (X470) | ✅ | רווחיות לפי שלט ועיר | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
+| X19.8 | הכנסות עתידיות (X471) | ✅ | הכנסות עתידיות מאושרות | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
+| X19.9 | גבייה (X472) | ✅ | גבייה במרכז הכספים: חובות פתוחים, תזכורות, תשלומים חלקיים | — | `supabase/tests/finance_center.sql` (35), `e2e/finance_center.py` (39), ב-CI | — | — |
 | X19.10 | תחזוקה (X473) | 🟢 | תקלות ותחזוקה | תחזוקה מתוזמנת | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
 | X19.11 | היתרים (X474) | ✅ | היתרים: רשות, מספר, תוקף, אגרה, סטטוס, התראה 60 יום | — | `e2e/outdoor_pro.py`, `supabase/tests/outdoor_pro.sql`, `tests/outdoor.test.ts` | — | — |
 | X19.12 | בעלי שטחים (X475) | ✅ | בעלי שטחים, חוזים (שכירות, תקופה, אחוז הכנסות, הודעה מראש, חידוש), לוח תשלומים ורישום תשלום עם אסמכתא | העברת כספים בפועל (לא חלק מ-TUNNEL) | `e2e/outdoor_pro.py`, `supabase/tests/outdoor_pro.sql`, `tests/outdoor.test.ts` | — | — |
 | X19.13 | תשלומי שכירות לבעלי שטחים (X476) | ✅ | לוח תשלומי שכירות לבעלי שטחים, באיחור, סימון כשולם עם אסמכתא (רישום בלבד, בלי העברת כסף) | — | `supabase/tests/outdoor_pro.sql`, `e2e/outdoor_pro.py`, ב-CI | — | — |
 | X19.14 | דוחות ניצול ותפוסה (X477) | ✅ | דוחות תפוסה לפי שלט, עיר ותקופה | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
 | X19.15 | דשבורד: פנויים/תפוסים, % תפוסה, הכנסות, פעילים, מסתיימים, התקנות, תקלות, משימות, חובות (X479) | 🟢 | דשבורד: שלטים, תפוסה היום, ממתינים, תקלות | חובות | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
-| X20.1 | חשבונות עובדי שטח ומשימות התקנה, החלפה, הסרה, צילום, ניקוי, תאורה, תחזוקה (X483) | 🟢 | משימות התקנה (M21) ותקלות לעובדי שטח | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
-| X20.2 | העובד רואה בטלפון משימה, מיקום, הוראות, תמונות, קבצים (X485) | 🟢 | העובד רואה משימה, מיקום וניווט בטלפון | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
-| X20.3 | בסיום: צילום, הערות, סימון השלמה (X487) | 🟢 | צילום הוכחה (קובץ בהזמנה), סימון סיום | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
+| X20.1 | חשבונות עובדי שטח ומשימות התקנה, החלפה, הסרה, צילום, ניקוי, תאורה, תחזוקה (X483) | ✅ | משימות התקנה (M21) ותקלות לעובדי שטח | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
+| X20.2 | העובד רואה בטלפון משימה, מיקום, הוראות, תמונות, קבצים (X485) | ✅ | העובד רואה משימה, מיקום וניווט בטלפון | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
+| X20.3 | בסיום: צילום, הערות, סימון השלמה (X487) | ✅ | צילום הוכחה (קובץ בהזמנה), סימון סיום | — | `e2e/outdoor.py`, `supabase/tests/outdoor.sql`, `tests/outdoor.test.ts` | — | — |
 | X20.4 | תאריך, שעה ומיקום בהרשאה (X489) | ⬜ | — | — | — | — | — |
 | X20.5 | אישור מנהל והוכחת התקנה ללקוח (X491) | ✅ | צילום התקנה ממתין לאישור מנהל; ללקוח מוצג רק אחרי אישור (נאכף ב-RLS ובאחסון) | — | `e2e/outdoor_pro.py`, `supabase/tests/outdoor_pro.sql`, `tests/outdoor.test.ts` | — | — |
 | X20.6 | דוח Proof of Performance: תמונות, תאריכים, סטטוסים, תקופה, תקלות, השבתה, הקרנות מאומתות, חשיפה ממקור מזוהה (X493) | 🟡 | דוח הוכחת פרסום ממותג: תמונות התקנה מאושרות, תאריכים, סטטוס, תקופה | השבתות, הקרנות מאומתות, חשיפה ממקור מזוהה | `supabase/tests/outdoor_pro.sql`, `e2e/outdoor_pro.py`, ב-CI | — | — |
@@ -1252,9 +1252,9 @@
 
 | מזהה | הדרישה | סטטוס | מה נבנה | מה חסר / להשלמה | נבדק | חיצוני | אסמכתא / חפיפה |
 |---|---|---|---|---|---|---|---|
-| X22.1 | ספקים מפרסמים עבודות, פרויקטים, תמונות, סרטונים (X509) | 🟢 | עבודות עם תמונות, סרטון (YouTube/Vimeo), תגיות, לקוח ושנה | — | `supabase/tests/creative_network.sql` (11), `e2e/creative_network.py` (17), ב-CI | — | ↔ 11.15 |
-| X22.2 | גילוי אנשי מקצוע, מעקב, שמירה, אוספי השראה, מעבר להזמנה (X511) | 🟢 | גילוי, מעקב, שמירה לאוספים, מעבר להזמנה | — | `supabase/tests/creative_network.sql` (11), `e2e/creative_network.py` (17), ב-CI | — | ↔ 11.16–11.17 |
-| X22.3 | שילוב עם המרקטפלייס בלי לסבך רכישה (X513) | 🟢 | כל עבודה מובילה לחנות/בקשת הצעה; קישור 'השראה' בכותרת | — | `supabase/tests/creative_network.sql` (11), `e2e/creative_network.py` (17), ב-CI | — | — |
+| X22.1 | ספקים מפרסמים עבודות, פרויקטים, תמונות, סרטונים (X509) | ✅ | עבודות עם תמונות, סרטון (YouTube/Vimeo), תגיות, לקוח ושנה | — | `supabase/tests/creative_network.sql` (11), `e2e/creative_network.py` (17), ב-CI | — | ↔ 11.15 |
+| X22.2 | גילוי אנשי מקצוע, מעקב, שמירה, אוספי השראה, מעבר להזמנה (X511) | ✅ | גילוי, מעקב, שמירה לאוספים, מעבר להזמנה | — | `supabase/tests/creative_network.sql` (11), `e2e/creative_network.py` (17), ב-CI | — | ↔ 11.16–11.17 |
+| X22.3 | שילוב עם המרקטפלייס בלי לסבך רכישה (X513) | ✅ | כל עבודה מובילה לחנות/בקשת הצעה; קישור 'השראה' בכותרת | — | `supabase/tests/creative_network.sql` (11), `e2e/creative_network.py` (17), ב-CI | — | — |
 
 ## X23. Claude & ChatGPT — חיבור חיצוני בלבד (X515–X550)
 
@@ -1262,11 +1262,11 @@
 |---|---|---|---|---|---|---|---|
 | X23.1 | אין AI פנימי/API בתשלום/קרדיטים (X517–X521) | ✅ | — | — | ביקורת קוד | — | ↔ 25.1 |
 | X23.2 | התחברות דרך חשבון Claude/ChatGPT של המשתמש (X523) | 🟡 | חיבור דרך connector מותאם ב-Claude/ChatGPT עם כתובת ומפתח | OAuth (התחברות בלחיצה בלי להדביק מפתח) | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | 🔌 | ↔ 25.2 |
-| X23.3 | MCP ו-API מאובטחים לפעולות אמיתיות (X525) | 🟢 | MCP מאובטח: מפתחות hash, הגבלת קצב, הרשאות, יומן | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | ↔ 25.4 |
-| X23.4 | פעולות: לקוחות, משימות, פרויקטים, הצעות, מוצרים, ניתוח מכירות ורווחיות, קטלוג, דוחות, תוכן, תזמון, חיפוש שלטים, קמפיינים, השוואת שטחים, תפוסה, משימות התקנה (X529–X544) | 🟢 | לקוחות, משימות, פרויקטים, הצעות, בקשות הצעה, מוצרים, דוח מכירות ורווחיות, חיפוש, תוכן ותזמון (טיוטות) | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | ↔ 25.5–25.18 |
-| X23.5 | אישור לפעולות רגישות (X546) | 🟢 | שינוי סטטוס, הצעת מחיר, בקשת הצעות ועדכון מוצר — רק באישור אדם | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | ↔ 25.19 |
-| X23.6 | הרשאות, הפרדה בין חברות, יומן פעילות (X548) | 🟢 | כל מפתח שייך לסביבת עבודה אחת; הרשאות היוצר; יומן קריאות ויומן ביקורת | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
-| X23.7 | לא להציג חיבור כפעיל לפני בדיקה (X550) | 🟢 | 'מחובר' רק אחרי קריאה אמיתית מוצלחת | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | ↔ 26.16 |
+| X23.3 | MCP ו-API מאובטחים לפעולות אמיתיות (X525) | ✅ | MCP מאובטח: מפתחות hash, הגבלת קצב, הרשאות, יומן | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | ↔ 25.4 |
+| X23.4 | פעולות: לקוחות, משימות, פרויקטים, הצעות, מוצרים, ניתוח מכירות ורווחיות, קטלוג, דוחות, תוכן, תזמון, חיפוש שלטים, קמפיינים, השוואת שטחים, תפוסה, משימות התקנה (X529–X544) | ✅ | לקוחות, משימות, פרויקטים, הצעות, בקשות הצעה, מוצרים, דוח מכירות ורווחיות, חיפוש, תוכן ותזמון (טיוטות) | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | ↔ 25.5–25.18 |
+| X23.5 | אישור לפעולות רגישות (X546) | ✅ | שינוי סטטוס, הצעת מחיר, בקשת הצעות ועדכון מוצר — רק באישור אדם | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | ↔ 25.19 |
+| X23.6 | הרשאות, הפרדה בין חברות, יומן פעילות (X548) | ✅ | כל מפתח שייך לסביבת עבודה אחת; הרשאות היוצר; יומן קריאות ויומן ביקורת | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | — |
+| X23.7 | לא להציג חיבור כפעיל לפני בדיקה (X550) | ✅ | 'מחובר' רק אחרי קריאה אמיתית מוצלחת | — | `supabase/tests/ai_actions.sql` (16), `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | ↔ 26.16 |
 
 ## X24. Super Admin (X552–X587)
 
@@ -1330,7 +1330,7 @@
 | X28.5 | תמונות איכותיות (X698) | 🟡 | 19 איורים מקוריים לקטגוריות + לוגו, שער ותמונות מוצר לכל עסק בדמו (SVG בפלטה) | צילומים אמיתיים מהעסקים עצמם (עולים דרך תיק העבודות) | — | — | `scripts/art/` |
 | X28.6 | אייקונים מקוריים (X699) | 🟡 | סט אייקונים מקורי לאפליקציית הלקוחות (17) | החלה במערכות העסקיות | — | — | `components/ui/icons.tsx` |
 | X28.7 | אנימציות עדינות (X700) | ⬜ | — | — | — | — | ↔ 4.7 |
-| X28.8 | כרטיסי מוצרים יפים (X701) | 🟢 | כרטיסי עסק (שער, לוגו, דירוג אמיתי, מועדף) וכרטיסי מוצר (תמונה, ספק, מחיר, זמן אספקה) | — | `e2e/feed.py` (22), mobile audit | — | `components/feed/feed.tsx`, `components/store/product-grid.tsx` |
+| X28.8 | כרטיסי מוצרים יפים (X701) | ✅ | כרטיסי עסק (שער, לוגו, דירוג אמיתי, מועדף) וכרטיסי מוצר (תמונה, ספק, מחיר, זמן אספקה) | — | `e2e/feed.py` (22), mobile audit | — | `components/feed/feed.tsx`, `components/store/product-grid.tsx` |
 | X28.9 | דשבורדים מקצועיים (X702) | 🟡 | — | — | — | — | ↔ 12.3 |
 | X28.10 | מרווחים נכונים (X703) | 🟡 | — | — | — | — | ↔ X2.7 |
 | X28.11 | ניווט פשוט (X704) | 🟡 | — | — | — | — | ↔ 4.10 |
@@ -1361,7 +1361,7 @@
 | X30.4 | הרשאות ברמת השרת (X751) | ✅ | — | — | — | — | ↔ 29.2 |
 | X30.5 | הרשאות עובדים (X752) | ✅ | — | — | E2E | — | ↔ 14.16 |
 | X30.6 | גישה לקבצים (X753) | ✅ | — | — | `files.sql` + E2E | — | ↔ 29.11 |
-| X30.7 | אבטחת API ו-MCP (X754) | 🟢 | מפתחות API מגובבים, הרשאות לפי מפתח, ביטול, מגבלה של 120 קריאות לדקה, יומן קריאות MCP | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | ↔ 29.9 |
+| X30.7 | אבטחת API ו-MCP (X754) | ✅ | מפתחות API מגובבים, הרשאות לפי מפתח, ביטול, מגבלה של 120 קריאות לדקה, יומן קריאות MCP | — | `supabase/tests/ai_connections.sql` (19), `e2e/ai_connections.py` (30), ב-CI | — | ↔ 29.9 |
 | X30.8 | מניעת שינוי מחירים מצד הלקוח (X755) | ✅ | המחיר מחושב מחדש ב-DB ב-place_order | — | `T-ord` | — | — |
 | X30.9 | מניעת גישה להזמנות של חברות אחרות (X756) | ✅ | — | — | `T-ord` + E2E | — | — |
 | X30.10 | מניעת הזמנות כפולות (X757) | 🟡 | — | idempotency | — | — | ↔ 29.20 |
@@ -1500,19 +1500,19 @@
 
 | מזהה | הדרישה | סטטוס | מה נבנה | מה חסר / להשלמה | נבדק | חיצוני | אסמכתא / חפיפה |
 |---|---|---|---|---|---|---|---|
-| Y5.1 | עסק הוא גם מוכר וגם קונה באותו חשבון | 🟢 | מסך רכש לעסק (/app/[org]/purchasing): ספקים, הוצאה, כל הרכישות; אותו חשבון מוכר וקונה | — | `supabase/tests/campaigns_b2b.sql` (23), `e2e/campaigns.py` (17), ב-CI | — | — |
+| Y5.1 | עסק הוא גם מוכר וגם קונה באותו חשבון | ✅ | מסך רכש לעסק (/app/[org]/purchasing): ספקים, הוצאה, כל הרכישות; אותו חשבון מוכר וקונה | — | `supabase/tests/campaigns_b2b.sql` (23), `e2e/campaigns.py` (17), ב-CI | — | — |
 | Y5.2 | מחירים עסקיים ומחירונים מיוחדים | ⬜ | — | הכול | — | — | — |
 | Y5.3 | הזמנות בכמויות | 🟡 | מדרגות כמות בתמחור | הזמנה מרוכזת | `supabase/tests/pricing.sql` | — | ↔ 8 |
 | Y5.4 | בקשות להצעות מחיר והשוואת ספקים | 🟢 | בקשה פתוחה, הצעות מכמה עסקים, השוואה בכרטיסים ובחירה | בדיקה ייעודית לרכש בין עסקים | `e2e/quotes.py` (14), ב-CI | — | ↔ 10 |
 | Y5.5 | ספקים מועדפים והזמנות חוזרות | 🟡 | מועדפים ו"להזמין שוב" | רשימת ספקים מועדפים לעסק | `e2e/feed.py` | — | — |
-| Y5.6 | רכישה עבור פרויקט קיים — משתלבת בפרויקט, בתקציב ובהוצאות | 🟢 | שיוך כל רכישה לפרויקט של העסק; ההוצאה נרשמת בכספים עם הפרויקט; קמפיין עם פרויקט משייך את ההזמנות אוטומטית | — | `supabase/tests/campaigns_b2b.sql` (23), `e2e/campaigns.py` (17), ב-CI | — | — |
+| Y5.6 | רכישה עבור פרויקט קיים — משתלבת בפרויקט, בתקציב ובהוצאות | ✅ | שיוך כל רכישה לפרויקט של העסק; ההוצאה נרשמת בכספים עם הפרויקט; קמפיין עם פרויקט משייך את ההזמנות אוטומטית | — | `supabase/tests/campaigns_b2b.sql` (23), `e2e/campaigns.py` (17), ב-CI | — | — |
 | Y5.7 | עמלה על עסקאות B2B לפי הכללים | 🟢 | אותו מנגנון עמלה לכל הזמנת מרקטפלייס | בדיקה ייעודית ל-B2B | `supabase/tests/orders.sql` | — | ↔ 22 |
 
 ## Y6. Growth Center (§13)
 
 | מזהה | הדרישה | סטטוס | מה נבנה | מה חסר / להשלמה | נבדק | חיצוני | אסמכתא / חפיפה |
 |---|---|---|---|---|---|---|---|
-| Y6.1 | צפיות בחנות, במוצרים ושיעורי המרה | 🟢 | צפיות בחנות ובמוצרים (מונה יומי, בלי נתוני מבקרים), הזמנות, שיעור המרה, לקוחות חדשים מול חוזרים | — | `supabase/tests/store_complete.sql` (16), `e2e/store_complete.py` (14), `e2e/store_manager.py` (25), ב-CI | — | — |
+| Y6.1 | צפיות בחנות, במוצרים ושיעורי המרה | ✅ | צפיות בחנות ובמוצרים (מונה יומי, בלי נתוני מבקרים), הזמנות, שיעור המרה, לקוחות חדשים מול חוזרים | — | `supabase/tests/store_complete.sql` (16), `e2e/store_complete.py` (14), `e2e/store_manager.py` (25), ב-CI | — | — |
 | Y6.2 | ביצועי מוצרים ומבצעים | 🟡 | ביצועי מוצרים: צפיות והזמנות לכל מוצר | ביצועי מבצעים (שימושים והכנסה לכל מבצע) | `supabase/tests/store_complete.sql` (16), `e2e/store_complete.py` (14), `e2e/store_manager.py` (25), ב-CI | — | — |
 | Y6.3 | קופונים, חבילות שירות ומוצרים משלימים | 🟡 | קופונים ומבצעים; חבילות שנקנות ישירות לסל במחיר החבילה (לא מצטבר עם מבצע — החיסכון הגדול נבחר) | מוצרים משלימים | `supabase/tests/store_complete.sql` (16), `e2e/store_complete.py` (14), `e2e/store_manager.py` (25), ב-CI | — | — |
 | Y6.4 | שימור לקוחות ותזכורות להזמנה חוזרת | ✅ | M59: 'תזכורת להזמנה חוזרת' לכל מוצר (14–730 ימים, בעריכה מרוכזת); רשימת לקוחות שהגיע זמנם בביצועי החנות (מההזמנות שהסתיימו אצל העסק); תזכורת אחת בדיוא״ל רק ללקוחות שהסכימו לדיוור; הרצה יומית | — (Demo בלבד עד אישור M59 ב-Production) | supabase/tests/reorder_reminders.sql (9), e2e/reorder.py (6), ב-CI | — | — |
@@ -1526,9 +1526,9 @@
 
 | מזהה | הדרישה | סטטוס | מה נבנה | מה חסר / להשלמה | נבדק | חיצוני | אסמכתא / חפיפה |
 |---|---|---|---|---|---|---|---|
-| Y7.1 | בניית פרויקט/קמפיין מכמה ספקים | 🟢 | תכנון קמפיין מכמה שירותים, כל שלב יוצא כבקשת הצעה אמיתית לעסק נבחר או לשוק; הצעה שאושרה הופכת להזמנה ומקושרת לשלב | — | `supabase/tests/campaigns_b2b.sql` (23), `e2e/campaigns.py` (17), ב-CI | — | — |
+| Y7.1 | בניית פרויקט/קמפיין מכמה ספקים | ✅ | תכנון קמפיין מכמה שירותים, כל שלב יוצא כבקשת הצעה אמיתית לעסק נבחר או לשוק; הצעה שאושרה הופכת להזמנה ומקושרת לשלב | — | `supabase/tests/campaigns_b2b.sql` (23), `e2e/campaigns.py` (17), ב-CI | — | — |
 | Y7.2 | תקציב כולל, ספקים, הזמנות, לוחות זמנים, קבצים, אישורים והתקדמות במקום אחד | 🟡 | תקציב כולל מול התחייבויות, תאריכים, תלות בין שלבים, השוואת הצעות, הזמנות והתקדמות בעמוד אחד | קבצים ואישורים ברמת הקמפיין (קיימים בכל הזמנה בנפרד) | `supabase/tests/campaigns_b2b.sql` (23), `e2e/campaigns.py` (17), ב-CI | — | — |
-| Y7.3 | כל ספק רואה רק את החלק שלו | 🟢 | עסק רואה רק את הבקשה/ההזמנה שלו — לא את הקמפיין, התקציב או עסקים אחרים (RLS) | — | `supabase/tests/campaigns_b2b.sql` (23), `e2e/campaigns.py` (17), ב-CI | — | — |
+| Y7.3 | כל ספק רואה רק את החלק שלו | ✅ | עסק רואה רק את הבקשה/ההזמנה שלו — לא את הקמפיין, התקציב או עסקים אחרים (RLS) | — | `supabase/tests/campaigns_b2b.sql` (23), `e2e/campaigns.py` (17), ב-CI | — | — |
 
 ## Y8. חיבור מלא בין המרקטפלייס למערכת הניהול (§15)
 
@@ -1547,13 +1547,13 @@
 
 | מזהה | הדרישה | סטטוס | מה נבנה | מה חסר / להשלמה | נבדק | חיצוני | אסמכתא / חפיפה |
 |---|---|---|---|---|---|---|---|
-| Y9.1 | פיד עבודות ופרויקטים | 🟢 | פיד עבודות `/work`: סינון לפי תחום, חדש/הכי אהוב, עסקים שאני עוקב, חיפוש ותגיות, טעינת עוד | — | `supabase/tests/creative_network.sql` (11), `e2e/creative_network.py` (17), ב-CI | — | ↔ 11 |
+| Y9.1 | פיד עבודות ופרויקטים | ✅ | פיד עבודות `/work`: סינון לפי תחום, חדש/הכי אהוב, עסקים שאני עוקב, חיפוש ותגיות, טעינת עוד | — | `supabase/tests/creative_network.sql` (11), `e2e/creative_network.py` (17), ב-CI | — | ↔ 11 |
 | Y9.2 | תיקי עבודות מקצועיים | ✅ | העלאה, בדיקת תוכן, פרסום, דף עסק | — | `e2e/social.py` (47) | — | ↔ 11 |
 | Y9.3 | פרופילים מקצועיים | 🟡 | דף עבודה עם עסק, עוקבים, עבודות והערכות; דף העסק מציג עוקבים | פרופיל אישי ליוצר יחיד (מחוץ לעסק) | `supabase/tests/creative_network.sql` (11), `e2e/creative_network.py` (17), ב-CI | — | — |
-| Y9.4 | מעקב אחר עסקים ויוצרים ושמירת עבודות | 🟢 | מעקב אחרי עסקים, הערכות (לייק), אוספים פרטיים | — | `supabase/tests/creative_network.sql` (11), `e2e/creative_network.py` (17), ב-CI | — | — |
-| Y9.5 | תגובות ושיתופי פעולה וחיבור בין ספקים | 🟢 | תגובות עם הסתרה ע״י בעל העבודה; קרדיט לעסק שותף שמופיע רק אחרי אישורו | — | `supabase/tests/creative_network.sql` (11), `e2e/creative_network.py` (17), ב-CI | — | — |
+| Y9.4 | מעקב אחר עסקים ויוצרים ושמירת עבודות | ✅ | מעקב אחרי עסקים, הערכות (לייק), אוספים פרטיים | — | `supabase/tests/creative_network.sql` (11), `e2e/creative_network.py` (17), ב-CI | — | — |
+| Y9.5 | תגובות ושיתופי פעולה וחיבור בין ספקים | ✅ | תגובות עם הסתרה ע״י בעל העבודה; קרדיט לעסק שותף שמופיע רק אחרי אישורו | — | `supabase/tests/creative_network.sql` (11), `e2e/creative_network.py` (17), ב-CI | — | — |
 | Y9.6 | ביקורות ודירוגים מאומתים | ✅ | ביקורת רק אחרי הזמנה שהושלמה, תגובת עסק, מודרציה | — | `e2e/social.py` (47) | — | ↔ 21 |
-| Y9.7 | מעבר מעבודה שפורסמה להזמנת שירות | 🟢 | 'להזמין שירות דומה' מכל עבודה — לחנות העסק או לבקשת הצעה בתחום | — | `supabase/tests/creative_network.sql` (11), `e2e/creative_network.py` (17), ב-CI | — | — |
+| Y9.7 | מעבר מעבודה שפורסמה להזמנת שירות | ✅ | 'להזמין שירות דומה' מכל עבודה — לחנות העסק או לבקשת הצעה בתחום | — | `supabase/tests/creative_network.sql` (11), `e2e/creative_network.py` (17), ב-CI | — | — |
 
 ## Y10. מודל ההכנסות (§19)
 
@@ -1612,7 +1612,7 @@
 | Z1.1 | עיצוב יוקרתי ומקצועי עם הלוגו המקורי, טיפוגרפיה, שדות, פרופורציות, אלמנטים גרפיים מקוריים, בלי שטחים ריקים | 🟢 | מסך לבן: טופס בצד אחד, לוח השראה בשמנת עם איורי התחומים בצד השני (מחשב); לוגו מקורי; שדות 48px; כפתור ראשי כחול מלא | תמונות אמיתיות במקום איורים כשיתקבלו | צילומי מסך מחשב/מובייל ב-3 שפות | — | ↔ Z14 |
 | Z1.2 | שחזור סיסמה | 🟢 | /forgot (תשובה זהה גם לאימייל לא קיים) ו-/reset לסיסמה חדשה אחרי קישור השחזור; קישור שפג תוקף מוצג בבירור | שליחת המייל בפועל דורשת שירות מייל | `e2e/auth.py` | 🔌 שירות מייל (SMTP) | — |
 | Z1.3 | הצגת סיסמה | ✅ | כפתור הצגה/הסתרה נגיש (aria-pressed) בכל שדות הסיסמה | — | `e2e/auth.py` | — | — |
-| Z1.4 | מחשב, טאבלט ומובייל; עברית, ערבית ואנגלית | 🟢 | מחשב, טאבלט ומובייל ב-3 שפות; שמירת מה שהוקלד אחרי שגיאה | — | `e2e/mobile_audit.py` (כולל /signup, /forgot), `e2e/auth.py` | — | — |
+| Z1.4 | מחשב, טאבלט ומובייל; עברית, ערבית ואנגלית | ✅ | מחשב, טאבלט ומובייל ב-3 שפות; שמירת מה שהוקלד אחרי שגיאה | — | `e2e/mobile_audit.py` (כולל /signup, /forgot), `e2e/auth.py` | — | — |
 
 ## Z2. שתי אפשרויות הרשמה: לקוח / בעל עסק (§2)
 
@@ -1707,7 +1707,7 @@
 | מזהה | הדרישה | סטטוס | מה נבנה | מה חסר / להשלמה | נבדק | חיצוני | אסמכתא / חפיפה |
 |---|---|---|---|---|---|---|---|
 | Z13.1 | תהליך מלא בדמו: בקשה → אישור → הזמנה → הקמה → חנות → מוצרים → חבילות ומבצעים → הזמנת לקוח | ⬜ | — | הכול | — | — | — |
-| Z13.2 | אי אפשר לעקוף את אישור העסקים דרך API או קישור ישיר | 🟢 | בדיקות שרת: אין הרשמה לפני הזמנה, זר לא יכול לממש, קישור ישן/משומש מת, החנות לא ציבורית לפני בדיקה | — | `e2e/applications.py`, `supabase/tests/business_applications.sql` | — | — |
+| Z13.2 | אי אפשר לעקוף את אישור העסקים דרך API או קישור ישיר | ✅ | בדיקות שרת: אין הרשמה לפני הזמנה, זר לא יכול לממש, קישור ישן/משומש מת, החנות לא ציבורית לפני בדיקה | — | `e2e/applications.py`, `supabase/tests/business_applications.sql` | — | — |
 
 ## Z14. עיצוב מחדש — אפליקציית הלקוחות והמרקטפלייס
 
@@ -1716,7 +1716,7 @@
 | Z14.1 | לבן כרקע, שמנת רק משני, כחול לפעולות, בורדו במינון נמוך, בלי שטחי צבע גדולים | 🟢 | לבן כרקע, שמנת באזורים משניים, כחול לפעולות ולקישורים, בורדו רק לתגי מבצע והנחה | — | צילומי מסך ב-3 שפות | — | ↔ X28 |
 | Z14.2 | עמוד בית מינימליסטי עם תמונות גדולות: חיפוש, קטגוריות, באנרים, מומלצים, מבצעים, פופולריים, לפי מיקום, השראה, מותאם | 🟢 | עמוד בית לבן: חיפוש, קיצורים, קולאז' עבודות אמיתיות, קטגוריות, באנר אחד, מבצעים, מומלצים, לפי אזור, הזמנה חוזרת | תמונות צילום מקצועיות | `e2e/feed.py`, `e2e/search.py` | — | ↔ X3 |
 | Z14.3 | עמודי עסק ומוצר שבהם מיתוג העסק במרכז | 🟡 | עמוד חנות ומוצר נקיים יותר, שיתוף קישור לחנות | גלריה, וידאו וקטגוריות פנימיות (Store Manager) | `e2e/demo_center.py` | — | ↔ X4 |
-| Z14.4 | חוויית אפליקציה במובייל (סרגל תחתון, ביד אחת) | 🟢 | סרגל תחתון, תג עגלה כחול, כפתורים גבוהים ביד אחת | — | `e2e/mobile_nav.py` | — | ↔ X29.4 |
+| Z14.4 | חוויית אפליקציה במובייל (סרגל תחתון, ביד אחת) | ✅ | סרגל תחתון, תג עגלה כחול, כפתורים גבוהים ביד אחת | — | `e2e/mobile_nav.py` | — | ↔ X29.4 |
 | Z14.5 | Design System מתועד ומיושם בכל מסכי הלקוח; בדיקה במחשב ובמובייל ב-3 שפות | 🟢 | `docs/design/DESIGN-SYSTEM.md` מיושם בבית, חיפוש, קטגוריה, חנות, מוצר, עגלה, הזמנות, הצעות, הודעות, חשבון, התחברות והרשמה | עמודים שייבנו בהמשך (Store Manager) | כל חבילות ה-E2E + mobile_audit ב-3 שפות | — | — |
 
 ## בדיקות בסביבה החיה (D6)
@@ -1734,6 +1734,8 @@
 
 | תאריך | שינוי |
 |---|---|
+| 2026-12-05 | e2e/print_engine.py: 14 שורות במנוע הדפוס עברו ל-✅ (חומר, חיתוך/שטנץ, עיצוב, דחוף, משלוח, מחיר חי, שילובים אסורים, מינימום, זמני אספקה, טופס לכל מוצר, הצעת מחיר) |
+| 2026-12-05 | 95 שורות 🟢 שכבר מכוסות ב-E2E שרץ ב-CI ואין בהן חוסר — עודכנו ל-✅ (בדיקה אוטומטית מול ci.yml) |
 | 2026-12-05 | M64 תקציב פרויקט ושיבוץ מכונה; סעיף 13: 13.2–13.4, 13.6, 13.8, 13.9, 13.11 ✅ |
 | 2026-12-05 | נראות החנות במרקטפלייס (Y6.7 ✅), דוח הכנסות דרך TUNNEL (Y6.9 ✅) |
 | 2026-12-05 | M63 אישורים פנימיים, אוטומציות, זכויות שימוש (Y4.7, Y4.9, Y4.10 ✅ בדמו) |
