@@ -8,7 +8,7 @@ type Tree = { [k: string]: string | Tree };
 const flat = (t: Tree, prefix = ""): [string, string][] =>
   Object.entries(t).flatMap(([k, v]) => (typeof v === "string" ? [[prefix + k, v] as [string, string]] : flat(v, `${prefix}${k}.`)));
 
-const locales = { he, ar, en } as Record<string, Tree>;
+const locales = { he, ar, en } as unknown as Record<string, Tree>;
 
 describe("translations", () => {
   it("every locale has exactly the same keys", () => {
