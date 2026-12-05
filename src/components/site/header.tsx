@@ -58,6 +58,7 @@ export async function SiteHeader({ search = true }: { search?: boolean }) {
             <Link href="/favorites" className={buttonClass("ghost", "sm", "gap-1.5")}><IconHeart className="size-5" />{t("tabFavorites")}</Link>
             <LocaleSwitcher />
           </nav>
+          <Link href="/favorites" aria-label={t("tabFavorites")} className="grid size-11 place-items-center rounded-full text-ink hover:bg-mist md:hidden"><IconHeart className="size-6" /></Link>
           {notifications && (
             <Link href="/notifications" aria-label={t("notifications", { count: unread })} className="relative grid size-11 place-items-center rounded-full text-ink hover:bg-mist">
               <IconBell className="size-6" />

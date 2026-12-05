@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>TUNNEL uses the camera to photograph files, sign sites and delivery proof that you attach to an order.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>TUNNEL opens your photos so you can attach them to an order or a message.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>TUNNEL saves proofs and final files you download.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>

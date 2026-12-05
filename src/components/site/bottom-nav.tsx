@@ -1,7 +1,7 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { IconHeart, IconHome, IconReceipt, IconSearch, IconUser } from "@/components/ui/icons";
+import { IconHome, IconReceipt, IconSearch, IconSpark, IconUser } from "@/components/ui/icons";
 
 /** Phone tab bar (Wolt-style): always reachable with the thumb, labels under icons, safe-area aware. */
 export function BottomNav({ badge }: { badge?: number }) {
@@ -11,8 +11,8 @@ export function BottomNav({ badge }: { badge?: number }) {
     { href: "/", label: t("tabHome"), Icon: IconHome, on: path === "/" },
     { href: "/search", label: t("tabSearch"), Icon: IconSearch, on: path.startsWith("/search") || path.startsWith("/c/") },
     { href: "/orders", label: t("tabOrders"), Icon: IconReceipt, on: path.startsWith("/orders"), badge },
-    { href: "/favorites", label: t("tabFavorites"), Icon: IconHeart, on: path.startsWith("/favorites") },
-    { href: "/account", label: t("tabAccount"), Icon: IconUser, on: path.startsWith("/account") || path.startsWith("/messages") },
+    { href: "/campaigns", label: t("tabMarketing"), Icon: IconSpark, on: path.startsWith("/campaigns") || path.startsWith("/request") || path.startsWith("/quotes") },
+    { href: "/account", label: t("tabAccount"), Icon: IconUser, on: path.startsWith("/account") || path.startsWith("/messages") || path.startsWith("/favorites") },
   ];
   return (
     <nav id="bottom-nav" aria-label="TUNNEL" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">

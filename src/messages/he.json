@@ -1640,7 +1640,8 @@
     "dealsRail": "מבצעים עכשיו",
     "share": "שיתוף",
     "linkCopied": "הקישור הועתק",
-    "notifications": "התראות ({count} חדשות)"
+    "notifications": "התראות ({count} חדשות)",
+    "tabMarketing": "השיווק שלי"
   },
   "product": {
     "step1": "בוחרים כמות ואפשרויות — המחיר מתעדכן מיד.",

@@ -38,4 +38,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- order updates as notifications (Android 13+ asks the user) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- photograph a print file, a sign site or delivery evidence -->
+    <uses-permission android:name="android.permission.CAMERA" />
 </manifest>

@@ -13,6 +13,15 @@ cloud workspace where this was prepared.
 - `android/`, `ios/` — native projects with the TUNNEL icon (Cassis `#351E28` + Cool Blue `#D7EFFF`) and splash.
 - The web app itself is an installable PWA (manifest, icons, service worker, offline page) — see `e2e/pwa.py`.
 
+## Native features prepared
+- Plugins: `@capacitor/push-notifications`, `@capacitor/camera`, `@capacitor/app` (synced into both projects).
+- Permissions: Android `POST_NOTIFICATIONS`, `CAMERA`; iOS camera and photo-library usage descriptions.
+- The web app's `NativeBridge` (src/components/pwa/native-bridge.tsx) runs only inside the app: after sign-in it asks
+  for notification permission, saves the device token (`register_push_device`, migration M65) and opens a
+  notification's page when tapped. Tested with a simulated Capacitor bridge in `e2e/native_bridge.py`.
+- Still needed to actually send: `google-services.json` (Firebase) in `android/app/`, an APNs key in Firebase or a
+  push service, and a server job that sends to `push_devices` — none are connected yet.
+
 ## Build (on a developer machine)
 1. `cd apps/mobile && npm install && npx cap sync`
 2. Android: install Android Studio → `npx cap open android` → Build › Generate Signed Bundle (AAB).
