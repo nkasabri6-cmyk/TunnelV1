@@ -81,8 +81,8 @@
   "id": "7",
   "title": "מנוע מסחר ומכירת מוצרים",
   "counts": {
-   "done": 6,
-   "built": 7,
+   "done": 12,
+   "built": 1,
    "partial": 6,
    "db": 0,
    "external": 0,
@@ -107,8 +107,8 @@
   "id": "9",
   "title": "Creative Brief Engine",
   "counts": {
-   "done": 1,
-   "built": 7,
+   "done": 2,
+   "built": 6,
    "partial": 1,
    "db": 0,
    "external": 0,
@@ -120,8 +120,8 @@
   "id": "10",
   "title": "מנוע הזמנות והצעות מחיר",
   "counts": {
-   "done": 7,
-   "built": 8,
+   "done": 9,
+   "built": 6,
    "partial": 2,
    "db": 0,
    "external": 0,
@@ -276,8 +276,8 @@
   "id": "22",
   "title": "תשלומים ומודל הכנסות",
   "counts": {
-   "done": 9,
-   "built": 9,
+   "done": 13,
+   "built": 5,
    "partial": 6,
    "db": 0,
    "external": 0,

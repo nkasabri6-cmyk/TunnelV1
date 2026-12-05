@@ -1062,7 +1062,7 @@ begin
              case when f.config->'pricing'->>'mode' = 'fixed' then '{"quantity":1}'::jsonb
                   else jsonb_build_object('quantity', (f.config->'pricing'->'quantity'->>'min')::int,
                          'options', jsonb_build_object(f.config->'options'->0->>'key', f.config->'options'->0->'choices'->0->>'value')) end,
-             '{}'::jsonb, now() - interval '2 days'
+             '{"has_design": "yes"}'::jsonb, now() - interval '2 days'
         from public.offerings f where f.org_id = demo.org('orly-print-demo') and f.title in ('פוסטרים 50×70', 'מדבקות בחיתוך')$s$;
     execute $s$select public.cart_reminders_run(now())$s$;
   end if;

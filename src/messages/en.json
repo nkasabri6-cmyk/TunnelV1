@@ -943,7 +943,7 @@
     "usageRights": "Usage rights",
     "sourceFiles": "Source files included",
     "err_notOpen": "Online ordering isn't open yet. You can already request quotes.",
-    "err_briefIncomplete": "The brief is incomplete.",
+    "err_briefIncomplete": "One product's brief is incomplete. Open it from the cart, fill in the required brief fields and add it again.",
     "err_priceChanged": "The price or options changed. Check your selection again.",
     "err_addressRequired": "Shipping address is missing.",
     "err_ownWorkspace": "You can't order from your own workspace.",

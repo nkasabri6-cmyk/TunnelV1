@@ -73,7 +73,8 @@ export async function placeOrder(_: OrderState, form: FormData): Promise<OrderSt
     p_address: p.data.fulfillment === "shipping" ? { city: p.data.city, street: p.data.street, zip: p.data.zip, phone: p.data.phone } : null,
     p_note: p.data.note,
   });
-  if (error) return { error: orderError(error.message), detail: error.message.includes(":") ? error.message.split(":").slice(1).join(":").trim().slice(0, 140) : undefined };
+  // raw database details (e.g. a missing brief field's key) are never shown to the customer
+  if (error) { const k = orderError(error.message); return { error: k, detail: k === "briefIncomplete" || !error.message.includes(":") ? undefined : error.message.split(":").slice(1).join(":").trim().slice(0, 140) }; }
   const ids = data as string[];
   revalidatePath("/", "layout");
   redirect({ href: ids.length === 1 ? `/orders/${ids[0]}` : `/orders`, locale });
