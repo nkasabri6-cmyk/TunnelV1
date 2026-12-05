@@ -822,12 +822,12 @@
   "id": "Y6",
   "title": "Growth Center",
   "counts": {
-   "done": 0,
+   "done": 1,
    "built": 1,
    "partial": 4,
    "db": 0,
    "external": 0,
-   "missing": 4
+   "missing": 3
   },
   "total": 9
  },

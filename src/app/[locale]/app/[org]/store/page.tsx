@@ -276,6 +276,9 @@ export default async function StoreManager({ params, searchParams }: { params: P
     const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
     const { data: cust } = complete ? await supabase.rpc("store_customer_stats", { p_org: ws.id, p_days: 30 }) : { data: null };
     const cs = cust as { new: number; returning: number; customers: number; repeat_all_time: number } | null;
+    // M58: products waiting in customers' carts for over a day (counts only; absent before the migration)
+    const { data: openCarts, error: cartsErr } = await supabase.rpc("store_open_carts", { p_org: ws.id });
+    const carts = cartsErr ? null : ((openCarts ?? []) as { offering_id: string; title: string; carts: number; oldest: string }[]);
     const [{ data: views }, { data: orders }, { count: favs }, { count: rfqs }] = await Promise.all([
       supabase.from("store_views").select("offering_id, day, views").eq("org_id", ws.id).gte("day", since),
       supabase.from("orders").select("id, subtotal, status, order_items(offering_id, title, price)").eq("vendor_org_id", ws.id).gte("created_at", since),
@@ -322,6 +325,17 @@ export default async function StoreManager({ params, searchParams }: { params: P
           )}
           <p className="mt-3 text-xs text-ink-soft">{t("viewsNote")}</p>
         </section>
+        {carts && (
+          <section className={card} data-testid="open-carts">
+            <h2 className="text-lg font-bold">{t("openCarts")}</h2>
+            {carts.length === 0 ? <p className="mt-3 text-ink-soft">{t("openCartsNone")}</p> : (
+              <ol className="mt-3 divide-y divide-line">
+                {carts.map((c) => <li key={c.offering_id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm" data-cart-offering={c.title}><span className="min-w-0 flex-1 font-semibold">{c.title}</span><span className="font-bold" data-carts={c.carts}>{t("openCartsN", { n: c.carts })}</span><span className="text-ink-soft">{t("openCartsSince", { date: format.dateTime(new Date(c.oldest), { day: "numeric", month: "short" }) })}</span></li>)}
+              </ol>
+            )}
+            <p className="mt-3 text-xs text-ink-soft">{t("openCartsNote")}</p>
+          </section>
+        )}
         <section className={card}>
           <h2 className="text-lg font-bold">{t("topProducts")}</h2>
           <ol className="mt-3 divide-y divide-line">

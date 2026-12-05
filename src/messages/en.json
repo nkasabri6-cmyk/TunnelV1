@@ -685,7 +685,12 @@
     "searchGo": "Search",
     "searchResults": "{n} products for “{q}”.",
     "searchClear": "Show all",
-    "searchNone": "Nothing in this store matches."
+    "searchNone": "Nothing in this store matches.",
+    "openCarts": "Products waiting in carts",
+    "openCartsNone": "No open carts with your products right now.",
+    "openCartsN": "{n, plural, one {1 cart} other {# carts}}",
+    "openCartsSince": "oldest since {date}",
+    "openCartsNote": "Carts not ordered for over a day. TUNNEL sends the customer one reminder (per their settings); no customer details are shown."
   },
   "catalog": {
     "title_page": "Catalog & pricing",

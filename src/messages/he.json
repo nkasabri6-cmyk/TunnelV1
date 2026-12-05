@@ -685,7 +685,12 @@
     "searchGo": "חיפוש",
     "searchResults": "{n} מוצרים עבור „{q}”.",
     "searchClear": "הצגת הכול",
-    "searchNone": "אין בחנות מוצר שמתאים לחיפוש."
+    "searchNone": "אין בחנות מוצר שמתאים לחיפוש.",
+    "openCarts": "מוצרים שמחכים בסלים",
+    "openCartsNone": "אין כרגע סלים פתוחים עם המוצרים שלכם.",
+    "openCartsN": "{n, plural, one {סל אחד} other {# סלים}}",
+    "openCartsSince": "הוותיק מ-{date}",
+    "openCartsNote": "סלים שלא הוזמנו יותר מיממה. TUNNEL שולחת ללקוח תזכורת אחת (לפי ההגדרות שלו); לא מוצגים פרטי לקוחות."
   },
   "catalog": {
     "title_page": "קטלוג ומחירון",

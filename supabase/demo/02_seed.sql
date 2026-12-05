@@ -170,6 +170,7 @@ begin
   update public.finance_entries set order_id = null where order_id is not null;
   delete from public.orders;
   delete from public.cart_items;
+  if to_regclass('public.cart_reminders') is not null then execute 'delete from public.cart_reminders'; end if;
   delete from public.file_assets;
   delete from public.invitations;
   delete from public.vendor_applications;
@@ -1045,6 +1046,17 @@ begin
         ('מוסך אלון', '053-1212343', null, 'google', 'cpc', 'brand')) x(n, p, m, s, md, c)
       where f.slug = 'instagram-audit' and f.org_id = demo.org('gal-agency-demo')$s$;
     execute $s$update public.deals set stage = 'won', value = 450000 where org_id = demo.org('gal-agency-demo') and title like 'בדיקת אינסטגרם — מסעדת הגפן'$s$;
+  end if;
+  -- abandoned carts (M58): Yael (copywriting studio) left two print products in her cart two days ago; the daily run reminds her once
+  if to_regclass('public.cart_reminders') is not null then
+    execute $s$insert into public.cart_items(user_id, offering_id, selection, brief, created_at)
+      select demo.uid('copy_owner'), f.id,
+             case when f.config->'pricing'->>'mode' = 'fixed' then '{"quantity":1}'::jsonb
+                  else jsonb_build_object('quantity', (f.config->'pricing'->'quantity'->>'min')::int,
+                         'options', jsonb_build_object(f.config->'options'->0->>'key', f.config->'options'->0->'choices'->0->>'value')) end,
+             '{}'::jsonb, now() - interval '2 days'
+        from public.offerings f where f.org_id = demo.org('orly-print-demo') and f.title in ('פוסטרים 50×70', 'מדבקות בחיתוך')$s$;
+    execute $s$select public.cart_reminders_run(now())$s$;
   end if;
   -- today's automatic outdoor reminders (M49), as the daily scheduler would queue them
   if to_regprocedure('public.outdoor_reminders_run(date)') is not null then perform public.outdoor_reminders_run(current_date); end if;

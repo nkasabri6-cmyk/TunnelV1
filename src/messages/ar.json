@@ -685,7 +685,12 @@
     "searchGo": "بحث",
     "searchResults": "{n} منتجات لـ «{q}».",
     "searchClear": "عرض الكل",
-    "searchNone": "لا يوجد منتج مطابق في المتجر."
+    "searchNone": "لا يوجد منتج مطابق في المتجر.",
+    "openCarts": "منتجات تنتظر في السلال",
+    "openCartsNone": "لا سلال مفتوحة بمنتجاتكم الآن.",
+    "openCartsN": "{n, plural, one {سلة واحدة} other {# سلال}}",
+    "openCartsSince": "الأقدم منذ {date}",
+    "openCartsNote": "سلال لم تُطلب منذ أكثر من يوم. ترسل TUNNEL تذكيرًا واحدًا للزبون (حسب إعداداته)؛ لا تُعرض بيانات الزبائن."
   },
   "catalog": {
     "title_page": "الكتالوج والأسعار",

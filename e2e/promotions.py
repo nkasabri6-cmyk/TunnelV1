@@ -66,9 +66,11 @@ with sync_playwright() as p:
     go(f"{BASE}/cart")
     seen(pg.get_by_text(f"הנחה: מבצע בדיקה {RUN}"), "cart shows the automatic deal")
     box = pg.get_by_label(re.compile("קופון: Brandit"))
-    box.fill("NOTREAL"); pg.get_by_role("button", name="הפעלה").first.click()
+    # the cart may hold other businesses' items too: use this business's coupon form
+    apply = box.locator("xpath=ancestor::form[1]").get_by_role("button", name="הפעלה")
+    box.fill("NOTREAL"); apply.click()
     seen(pg.get_by_role("alert").filter(has_text="הקוד לא תקף"), "invalid coupon refused")
-    pg.get_by_label(re.compile("קופון: Brandit")).fill("opening15"); pg.get_by_role("button", name="הפעלה").first.click()
+    pg.get_by_label(re.compile("קופון: Brandit")).fill("opening15"); apply.click()
     seen(pg.get_by_text("OPENING15").or_(pg.get_by_text("opening15")), "coupon remembered for this business")
     seen(pg.get_by_text("הנחה: קופון פתיחה"), "coupon beats the smaller deal (15% of ₪2,550 > ₪50)")
     ok(pg.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), "no horizontal scroll in the cart (390px)")
