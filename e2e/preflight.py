@@ -83,6 +83,17 @@ with sync_playwright() as p:
     seen(pg.get_by_text("העסק ביקש קובץ מתוקן:"), "customer sees the request in the timeline")
     seen(pg.get_by_text("נא לייצא ב-A5 עם 3 מ״מ גלישה"), "with the note")
 
+    # 8.36 preview: the PDF opens inside the page, through the private link
+    prow = pg.locator("li").filter(has_text="flyer-bad").first
+    prow.get_by_role("button", name="תצוגה מקדימה").click()
+    dlg = pg.get_by_role("dialog", name=re.compile("תצוגה מקדימה: .*flyer-bad"))
+    expect(dlg).to_be_visible(); frame = dlg.locator("iframe")
+    expect(frame).to_have_attribute("src", re.compile(r"^/api/files/[0-9a-f-]{36}$")); ok(True, "preview dialog with the file")
+    with pg.expect_response(lambda r: "/storage/v1/object/sign/" in r.url and r.status == 200, timeout=20000) as rr:
+        pg.evaluate("src => fetch(src).then(r => r.status)", frame.get_attribute("src"))
+    ok(rr.value.headers.get("content-type", "").startswith("application/pdf"), "the private link serves the PDF")
+    dlg.get_by_role("button", name="סגירה").click(); expect(dlg).to_be_hidden(); ok(True, "preview closes")
+
     ok(not errors, f"page errors: {errors}")
     print(f"PREFLIGHT E2E PASSED ({checks} checks)")
     b.close()

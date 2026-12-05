@@ -1,5 +1,6 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { removeFile } from "@/lib/actions/files";
+import { FilePreview } from "./file-preview";
 import { FileName } from "@/components/files/file-name";
 import { formatBytes } from "@/lib/files/rules";
 import { createClient } from "@/lib/supabase/server";
@@ -10,6 +11,7 @@ import { getUser } from "@/lib/session";
 
 type Row = { id: string; name: string; mime: string; size: number; purpose: string; note: string | null; uploaded_by: string; org_id: string; created_at: string };
 
+const THUMB = /^image\/(png|jpeg|webp|gif)$/;
 const kindLabel = (mime: string) =>
   mime === "application/pdf" ? "PDF" : mime.startsWith("image/") ? mime.split("/")[1].replace("vnd.adobe.photoshop", "PSD").replace("svg+xml", "SVG").toUpperCase()
     : mime.startsWith("font/") ? "FONT" : mime.startsWith("video/") ? "VIDEO" : mime.startsWith("audio/") ? "AUDIO" : mime.includes("zip") ? "ZIP"
@@ -35,7 +37,10 @@ export async function FileList({ entityType, entityId, orgNames, emptyText, fixR
     <ul className="divide-y divide-line border-y border-line">
       {rows.map((f) => (
         <li key={f.id} className="grid grid-cols-[auto_1fr_auto] items-center gap-3 py-3">
-          <span aria-hidden className="grid h-11 w-11 place-items-center rounded-[10px] bg-tunnel-tint text-[0.65rem] font-extrabold tracking-wide text-tunnel">{kindLabel(f.mime)}</span>
+          {THUMB.test(f.mime)
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src={`/api/files/${f.id}`} alt="" loading="lazy" className="h-11 w-11 rounded-[10px] bg-mist object-cover ring-1 ring-line" data-thumb={f.id} />
+            : <span aria-hidden className="grid h-11 w-11 place-items-center rounded-[10px] bg-tunnel-tint text-[0.65rem] font-extrabold tracking-wide text-tunnel">{kindLabel(f.mime)}</span>}
           <span className="min-w-0">
             <a href={`/api/files/${f.id}`} target="_blank" rel="noopener" className="block truncate font-semibold text-ink hover:text-tunnel hover:underline"><FileName name={f.name} /></a>
             <span className="block text-sm text-ink-soft">
@@ -46,7 +51,8 @@ export async function FileList({ entityType, entityId, orgNames, emptyText, fixR
             {checks.get(f.id) && <PreflightBox summary={checks.get(f.id)!.summary} checks={checks.get(f.id)!.result.checks ?? []} />}
             {fixRequests && f.purpose === "print_file" && <FixRequest file={f.id} />}
           </span>
-          <span className="flex items-center gap-1">
+          <span className="flex flex-wrap items-center justify-end gap-1">
+            {(THUMB.test(f.mime) || f.mime === "application/pdf") && <FilePreview id={f.id} name={f.name} mime={f.mime} />}
             <a href={`/api/files/${f.id}?download=1`} className="rounded-full px-3 py-1.5 text-sm font-semibold text-tunnel hover:bg-tunnel-tint">{t("download")}</a>
             {user?.id === f.uploaded_by && (
               <form action={removeFile}>

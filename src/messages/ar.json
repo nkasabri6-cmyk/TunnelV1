@@ -1232,7 +1232,10 @@
     "appDocsTitle": "مستندات الطلب",
     "appDocsIntro": "أرفق شهادة المشتغل أو شهادة التسجيل، وتأكيد إدارة الحساب البنكي. يراها فريق TUNNEL فقط.",
     "noAppDocs": "لم تُرفق مستندات.",
-    "event_fix_requested": "طلب العمل ملفًا مُصحَّحًا:"
+    "event_fix_requested": "طلب العمل ملفًا مُصحَّحًا:",
+    "preview": "معاينة",
+    "previewOf": "معاينة: {name}",
+    "close": "إغلاق"
   },
   "demo": {
     "metaTitle": "Demo Center",

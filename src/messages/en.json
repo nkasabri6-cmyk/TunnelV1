@@ -1232,7 +1232,10 @@
     "appDocsTitle": "Application documents",
     "appDocsIntro": "Attach your business registration certificate and a bank account confirmation. Only the TUNNEL team sees them.",
     "noAppDocs": "No documents attached.",
-    "event_fix_requested": "The business asked for a fixed file:"
+    "event_fix_requested": "The business asked for a fixed file:",
+    "preview": "Preview",
+    "previewOf": "Preview: {name}",
+    "close": "Close"
   },
   "demo": {
     "metaTitle": "Demo Center",

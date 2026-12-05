@@ -1232,7 +1232,10 @@
     "appDocsTitle": "מסמכים לבקשה",
     "appDocsIntro": "צרפו תעודת עוסק או תעודת התאגדות, ואישור ניהול חשבון בנק. רק צוות TUNNEL יראה אותם.",
     "noAppDocs": "לא צורפו מסמכים.",
-    "event_fix_requested": "העסק ביקש קובץ מתוקן:"
+    "event_fix_requested": "העסק ביקש קובץ מתוקן:",
+    "preview": "תצוגה מקדימה",
+    "previewOf": "תצוגה מקדימה: {name}",
+    "close": "סגירה"
   },
   "demo": {
     "metaTitle": "Demo Center",
