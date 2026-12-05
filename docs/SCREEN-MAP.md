@@ -1,6 +1,6 @@
 # מפת מסכים — TUNNEL
 
-נוצר אוטומטית מ-`src/app` (162 מסכים). כל מסך זמין בעברית (ללא קידומת), בערבית (`/ar`) ובאנגלית (`/en`).
+נוצר אוטומטית מ-`src/app` (165 מסכים). כל מסך זמין בעברית (ללא קידומת), בערבית (`/ar`) ובאנגלית (`/en`).
 להרצה מחדש: `python3 scripts/screen-map.py`.
 
 ## Super Admin / צוות TUNNEL
@@ -45,6 +45,8 @@
 
 | נתיב | תיאור |
 |---|---|
+| `/app/[org]/approvals` | Internal approvals: anyone in the business asks; owners and roles allowed to decide approve or reject with a reason. |
+| `/app/[org]/automations` | Automations: ready-made rules a business turns on and tunes; the daily run (and new orders) carry them out. |
 | `/app/[org]/brand` | Brand center: the workspace's own brand(s) and, for agencies, each client's brand — colors, fonts, voice, guidelines and files. |
 | `/app/[org]/catalog/[id]` | — |
 | `/app/[org]/catalog` | — |
@@ -106,6 +108,7 @@
 | `/app/[org]/requests/[id]` | — |
 | `/app/[org]/requests/new` | — |
 | `/app/[org]/requests` | — |
+| `/app/[org]/rights` | Usage rights: which photos, videos, music, fonts and texts the business may use, from whom, where and until when. |
 | `/app/[org]/sell` | — |
 | `/app/[org]/settings` | — |
 | `/app/[org]/social` | Marketing & Social center: calendar, posts, accounts and reports for every brand the workspace runs. |

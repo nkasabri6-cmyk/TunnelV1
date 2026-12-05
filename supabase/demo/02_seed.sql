@@ -1070,6 +1070,22 @@ begin
   if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'offerings' and column_name = 'reorder_days') then
     execute $s$update public.offerings set reorder_days = 25 where org_id = demo.org('orly-print-demo') and title = 'כרטיסי ביקור פרימיום'$s$;
   end if;
+  -- approvals, automations and usage rights (M63) at the agency
+  if to_regclass('public.approval_requests') is not null then
+    perform demo.act('agency_employee');
+    execute $s$select public.request_approval(demo.org('gal-agency-demo'), 'expense', 'חבילת תמונות מאגר לקמפיין החורף', '12 תמונות ברישיון מסחרי, לאתר ולרשתות', 48000, null)$s$;
+    execute $s$select public.request_approval(demo.org('gal-agency-demo'), 'discount', '10% הנחה לרשת צעד על הריטיינר', 'הלקוח ביקש לקראת חידוש השנה', null, null)$s$;
+    perform demo.act('agency_owner');
+    execute $s$insert into public.org_automations(org_id, recipe, enabled, days) values
+      (demo.org('gal-agency-demo'), 'task_due', true, 1), (demo.org('gal-agency-demo'), 'deal_idle', true, 14),
+      (demo.org('gal-agency-demo'), 'rights_expiring', true, 30), (demo.org('gal-agency-demo'), 'approval_waiting', true, 2)$s$;
+    execute $s$insert into public.media_rights(org_id, title, media_kind, source, licensor, license, usage_scope, territories, starts_on, expires_on) values
+      (demo.org('gal-agency-demo'), 'תמונות חורף — מאגר', 'image', 'stock', 'מאגר תמונות', 'רישיון מסחרי סטנדרטי', 'אתר ורשתות חברתיות, בלי דפוס', 'ישראל', current_date - 60, current_date + 20),
+      (demo.org('gal-agency-demo'), 'מוזיקה לסרטון ההשקה', 'music', 'licensed', 'ספריית מוזיקה', 'רישיון לשנה', 'סרטונים ברשתות', 'עולמי', current_date - 340, current_date + 25),
+      (demo.org('gal-agency-demo'), 'גופן המותג של צעד', 'font', 'client', 'רשת צעד', 'רישיון שולחני ואינטרנט', 'כל החומרים של הלקוח', null, null, null),
+      (demo.org('gal-agency-demo'), 'צילומי חנות 2025', 'image', 'creator', 'עומר בן דוד', 'זכויות מלאות ללקוח', 'כל שימוש', null, current_date - 400, current_date - 10)$s$;
+    execute $s$select public.automations_run()$s$;
+  end if;
   -- today's automatic outdoor reminders (M49), as the daily scheduler would queue them
   if to_regprocedure('public.outdoor_reminders_run(date)') is not null then perform public.outdoor_reminders_run(current_date); end if;
   update demo.marker set seeded_at = now(), seed_runs = seed_runs + 1;

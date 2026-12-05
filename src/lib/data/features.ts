@@ -186,3 +186,10 @@ export const hasLeadForms = cache(async () => {
   const { error } = await supabase.from("lead_forms").select("id").limit(1);
   return !error;
 });
+
+/** M63: internal approvals, automations and usage rights. */
+export const hasOpsSuite = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("approval_requests").select("id", { head: true, count: "exact" }).limit(1);
+  return !error;
+});

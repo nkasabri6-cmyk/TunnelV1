@@ -9,7 +9,7 @@ KEY = os.environ.get("DEMO_ACCESS_KEY", "")
 AXE = pathlib.Path(__file__).resolve().parents[1].joinpath("node_modules/axe-core/axe.min.js").read_text()
 PUBLIC = ["/", "/search?q=כרטיס", "/c/print", "/v/orly-print-demo", "/help", "/login", "/sell", "/legal", "/work"]
 CUSTOMER = ["/account", "/orders", "/cart", "/messages", "/account/security"]
-AGENCY = ["/app/gal-agency-demo/projects", "/app/gal-agency-demo/team-chat", "/app/gal-agency-demo/clients/forms", "/app/gal-agency-demo/social", "/app/gal-agency-demo/brand"]
+AGENCY = ["/app/gal-agency-demo/projects", "/app/gal-agency-demo/team-chat", "/app/gal-agency-demo/clients/forms", "/app/gal-agency-demo/social", "/app/gal-agency-demo/brand", "/app/gal-agency-demo/approvals", "/app/gal-agency-demo/automations", "/app/gal-agency-demo/rights"]
 ADMIN = ["/admin", "/admin/reports", "/admin/content", "/admin/support"]
 BUSINESS = ["/app/orly-print-demo", "/app/orly-print-demo/catalog", "/app/orly-print-demo/orders", "/app/orly-print-demo/clients", "/app/orly-print-demo/finance"]
 only = [p for p in os.environ.get("PAGES", "").split(",") if p]

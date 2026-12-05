@@ -6,7 +6,7 @@ import type { BusinessType } from "./validation";
  */
 export type ModuleKey =
   | "overview" | "clients" | "projects" | "tasks" | "documents" | "finance"
-  | "orders" | "requests" | "catalog" | "team" | "sell" | "settings" | "messages" | "support" | "portfolio" | "promotions" | "outdoor" | "store" | "purchasing" | "integrations" | "social" | "operations" | "mediaKit" | "brand" | "teamChat";
+  | "orders" | "requests" | "catalog" | "team" | "sell" | "settings" | "messages" | "support" | "portfolio" | "promotions" | "outdoor" | "store" | "purchasing" | "integrations" | "social" | "operations" | "mediaKit" | "brand" | "teamChat" | "approvals" | "automations" | "rights";
 export type ModuleGroup = "work" | "business" | "market" | "admin";
 /** `requires`: any one of these permissions grants the module (RLS still decides what rows are visible). */
 export type WorkspaceModule = { key: ModuleKey; href: string; group: ModuleGroup; requires?: string[]; types?: BusinessType[] };
@@ -37,6 +37,8 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
   { key: "operations", href: "/operations", group: "work", requires: ["projects.view", "projects.view_all", "projects.manage"], types: ["print_house", "signage", "photographer", "production_company", "events", "promo_products", "outdoor_media", "ad_agency", "content_creator", "influencer"] },
   { key: "mediaKit", href: "/media-kit", group: "market", requires: ["catalog.manage"], types: ["influencer", "content_creator"] },
   { key: "brand", href: "/brand", group: "business" },
+  { key: "approvals", href: "/approvals", group: "work" },
+  { key: "rights", href: "/rights", group: "business", requires: ["projects.view", "brand.manage", "social.view"] },
   { key: "clients", href: "/clients", group: "business", requires: ["clients.view"] },
   { key: "documents", href: "/documents", group: "business", requires: ["orders.view", "finance.view"] },
   { key: "finance", href: "/finance", group: "business", requires: ["finance.view"] },
@@ -51,6 +53,7 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
   { key: "sell", href: "/sell", group: "market", requires: ["vendor.manage"] },
   { key: "team", href: "/team", group: "admin", requires: ["members.view"] },
   { key: "integrations", href: "/integrations", group: "admin", requires: ["integrations.manage"] },
+  { key: "automations", href: "/automations", group: "admin", requires: ["org.manage"] },
   { key: "settings", href: "/settings", group: "admin", requires: ["org.manage"] },
   { key: "support", href: "/support", group: "admin" },
 ];
