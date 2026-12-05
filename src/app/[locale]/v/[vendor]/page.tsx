@@ -10,7 +10,8 @@ import { SiteFooter } from "@/components/site/footer";
 import { ProductGrid } from "@/components/store/product-grid";
 import { mediaUrl } from "@/lib/media";
 import { IconChat, IconPin, IconStar } from "@/components/ui/icons";
-import { listings, vendor } from "@/lib/data/store";
+import { listings, vendor, type Listing } from "@/lib/data/store";
+import { variants } from "@/lib/domain/search-words";
 import { ContactForm } from "@/components/social/forms";
 import { FavoriteButton } from "@/components/feed/feed";
 import { Stars } from "@/components/social/stars";
@@ -37,18 +38,21 @@ const POLICIES = ["cancellation", "changes", "delivery", "files", "returns"] as 
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 const ALL_SECTIONS = ["featured", "collections", "products", "packages", "gallery", "videos", "portfolio", "reviews", "about"];
 
-type P = { params: Promise<{ locale: Locale; vendor: string }> };
+type P = { params: Promise<{ locale: Locale; vendor: string }>; searchParams?: Promise<{ sq?: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const v = await vendor((await params).vendor);
   return v ? { title: v.name, description: v.page?.tagline ?? undefined } : {};
 }
 
-export default async function VendorPage({ params }: P) {
+export default async function VendorPage({ params, searchParams }: P) {
   const { locale, vendor: slug } = await params;
+  const sq = String((await searchParams)?.sq ?? "").slice(0, 80).trim();
   setRequestLocale(locale);
   const v = await vendor(slug);
   if (!v) notFound();
-  const items = await listings({ vendor: v.id });
+  const allItems = await listings({ vendor: v.id });
+  // X4.13: search inside this store (every word must match the title, summary or a translation)
+  const items = sq ? allItems.filter((i) => storeMatch(i, sq)) : allItems;
   const t = await getTranslations("store");
   const tb = await getTranslations("businessTypes");
   const ts = await getTranslations("social");
@@ -182,7 +186,15 @@ export default async function VendorPage({ params }: P) {
             if (k === "products") return (
               <section key={k} id="products" aria-labelledby="products-h" className="scroll-mt-36 pt-8">
                 <h2 id="products-h" className="mb-5 text-[1.35rem] font-bold sm:text-2xl">{collections.length ? t("allProducts") : ta("products")}</h2>
-                {items.length ? <ProductGrid items={items} locale={locale} showVendor={false} /> : <p className="text-ink-soft">{t("noOfferings")}</p>}
+                {allItems.length > 3 && (
+                  <form action="#products" method="get" role="search" className="mb-5 flex max-w-md gap-2" data-testid="store-search">
+                    <label htmlFor="sq" className="sr-only">{t("searchStore")}</label>
+                    <input id="sq" name="sq" type="search" defaultValue={sq} placeholder={t("searchStore")} className="h-11 w-0 min-w-0 flex-1 rounded-full border border-line bg-paper px-4" />
+                    <button className="h-11 shrink-0 rounded-full bg-ink px-5 font-semibold text-paper">{t("searchGo")}</button>
+                  </form>
+                )}
+                {sq && <p className="mb-4 text-ink-soft" role="status" data-testid="store-search-result">{t("searchResults", { n: items.length, q: sq })} <Link href={`/v/${slug}#products`} className="font-semibold text-tunnel underline-offset-4 hover:underline">{t("searchClear")}</Link></p>}
+                {items.length ? <ProductGrid items={items} locale={locale} showVendor={false} /> : <p className="text-ink-soft">{sq ? t("searchNone") : t("noOfferings")}</p>}
               </section>);
             if (k === "packages") return (
               <section key={k} id="packages" aria-labelledby="packages-h" className="scroll-mt-36 pt-12" data-testid="store-packages">
@@ -323,4 +335,10 @@ export default async function VendorPage({ params }: P) {
       <SiteFooter />
     </>
   );
+}
+
+const fold = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0591-\u05C7\u064B-\u065F]/g, "");
+function storeMatch(i: Listing, q: string) {
+  const hay = fold([i.title, i.summary ?? "", ...Object.values(i.translations ?? {}).flatMap((x) => [x.title ?? "", x.summary ?? ""])].join(" "));
+  return fold(q).split(/\s+/).filter((w) => w.length > 1).every((w) => variants(w).some((v) => hay.includes(v)));
 }

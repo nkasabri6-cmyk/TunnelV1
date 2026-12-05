@@ -1,7 +1,8 @@
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
+import { CatalogImport } from "@/components/catalog/catalog-import";
+import { CatalogTable } from "@/components/catalog/catalog-table";
 import type { Locale } from "@/i18n/routing";
-import { Notice, StatusPill } from "@/components/ui/notice";
+import { Notice } from "@/components/ui/notice";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { createFromPreset } from "@/lib/actions/catalog";
 import { PRESETS } from "@/lib/domain/presets";
@@ -26,19 +27,7 @@ export default async function CatalogPage({ params }: { params: Promise<{ locale
       {ws.vendor_status !== "approved" && <div className="mt-6"><Notice tone="warn">{t("notApproved")}</Notice></div>}
 
       {(items?.length ?? 0) > 0 && (
-        <ul className="mt-10 divide-y divide-line border-y border-line">
-          {items!.map((i) => (
-            <li key={i.id}>
-              <Link href={`/app/${ws.slug}/catalog/${i.id}`} className="flex flex-wrap items-center justify-between gap-3 py-4 hover:text-tunnel">
-                <span className="text-lg font-bold">{i.title}</span>
-                <span className="flex items-center gap-3 text-sm">
-                  {i.price_from !== null && <span className="text-ink-soft">{t("from")} <span dir="ltr">{shekel(i.price_from, loc)}</span></span>}
-                  <StatusPill status={i.status === "published" ? "approved" : i.status === "archived" ? "rejected" : "pending"}>{t(`status_${i.status}`)}</StatusPill>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <CatalogTable orgId={ws.id} orgSlug={ws.slug} items={items!.map((i) => ({ id: i.id, title: i.title, status: i.status, quote: i.price_from === null, price: i.price_from !== null ? shekel(i.price_from, loc) : null }))} />
       )}
 
       <section className="mt-12">
@@ -60,6 +49,7 @@ export default async function CatalogPage({ params }: { params: Promise<{ locale
           ))}
         </ul>
       </section>
+      <CatalogImport orgId={ws.id} templates={PRESETS.map((p) => ({ key: p.key, title: p.title[locale] }))} />
     </div>
   );
 }

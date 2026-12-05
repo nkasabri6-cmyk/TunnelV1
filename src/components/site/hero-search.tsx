@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { CometArc } from "@/components/brand/comet-arc";
+import { SearchSuggest } from "@/components/site/search-suggest";
 
 /** The search field used across the site: icon, 18px text (no iOS zoom), button inside, never wider than its container. */
 export function SearchBar({ action, label, placeholder, cta, defaultValue, size = "lg" }: {
@@ -14,8 +15,8 @@ export function SearchBar({ action, label, placeholder, cta, defaultValue, size 
           <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
           <path d="m15.5 15.5 5 5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
         </svg>
-        <input id="q" name="q" type="search" required minLength={2} defaultValue={defaultValue} placeholder={placeholder} enterKeyHint="search" autoComplete="off"
-          className={`${h} w-0 min-w-0 flex-1 bg-transparent px-1 text-[1.0625rem] text-ink placeholder:text-ink-soft/80 focus:outline-none ${size === "lg" ? "sm:text-lg" : ""} [&::-webkit-search-cancel-button]:hidden`} />
+        <SearchSuggest action={action} placeholder={placeholder} defaultValue={defaultValue}
+          className={`${h} w-full min-w-0 bg-transparent px-1 text-[1.0625rem] text-ink placeholder:text-ink-soft/80 focus:outline-none ${size === "lg" ? "sm:text-lg" : ""} [&::-webkit-search-cancel-button]:hidden`} />
         <button className={`${h} shrink-0 rounded-full bg-tunnel px-5 text-base font-bold text-paper transition-colors hover:bg-tunnel-deep focus-visible:outline-offset-[3px] ${size === "lg" ? "sm:px-7" : "sm:px-6"}`}>
           {cta}
         </button>

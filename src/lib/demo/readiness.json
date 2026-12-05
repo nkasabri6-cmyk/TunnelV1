@@ -471,12 +471,12 @@
   "id": "X4",
   "title": "חנויות ספקים",
   "counts": {
-   "done": 4,
+   "done": 8,
    "built": 5,
    "partial": 4,
    "db": 3,
    "external": 0,
-   "missing": 4
+   "missing": 0
   },
   "total": 20
  },
@@ -499,10 +499,10 @@
   "counts": {
    "done": 2,
    "built": 0,
-   "partial": 2,
+   "partial": 3,
    "db": 0,
    "external": 0,
-   "missing": 1
+   "missing": 0
   },
   "total": 5
  },
