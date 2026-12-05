@@ -4745,5 +4745,21 @@
     "products": "{n} products",
     "business": "Business",
     "clearRecent": "Clear recent searches"
+  },
+  "catFilters": {
+    "label": "Filter products",
+    "any": "Any",
+    "maxPrice": "Starting price up to",
+    "lead": "Turnaround",
+    "upTo": "Up to {n} days",
+    "sort": "Sort",
+    "sort_new": "Newest",
+    "sort_price_asc": "Price: low to high",
+    "sort_price_desc": "Price: high to low",
+    "sort_fast": "Fastest",
+    "apply": "Show results",
+    "clear": "Clear filters",
+    "count": "{n} of {total} products",
+    "none": "No products match these filters."
   }
 }

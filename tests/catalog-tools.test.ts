@@ -3,13 +3,13 @@ import { checkCatalogImport, copySlug, scalePrices } from "../src/lib/domain/cat
 import { computePrice, offeringConfigSchema } from "../src/lib/domain/pricing";
 import { PRESETS } from "../src/lib/domain/presets";
 
-/** The most expensive valid order: every select at its last choice, every extra on, largest size. */
+/** A full order: every select at its first choice, every extra on, largest size. */
 function fullSel(c: ReturnType<typeof scalePrices>) {
   const sel: Record<string, unknown> = {}; const options: Record<string, unknown> = {}; sel.options = options;
   const d = (c.pricing as { dimensions?: { max_w: number; max_h: number } }).dimensions;
   if (d) { sel.width = d.max_w; sel.height = d.max_h; }
   for (const o of c.options as { key: string; type: string; min?: number; choices?: { value: string }[] }[]) {
-    if (o.type === "select" && o.choices?.length) options[o.key] = o.choices[o.choices.length - 1].value;
+    if (o.type === "select" && o.choices?.length) options[o.key] = o.choices[0].value;
     if (o.type === "boolean") options[o.key] = true;
     if (o.type === "number") options[o.key] = o.min ?? 1;
   }

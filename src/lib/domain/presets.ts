@@ -155,6 +155,138 @@ export const PRESETS: Preset[] = [
     },
   },
   {
+    key: "menus", category: "menus", kind: "physical", lead: 4,
+    title: L("תפריטים", "قوائم طعام", "Menus"),
+    config: {
+      pricing: { mode: "configurable", unit: "piece", setup_fee: 4000, min_total: 15000,
+        tiers: [{ min_qty: 20, unit_price: 1400 }, { min_qty: 100, unit_price: 900 }, { min_qty: 500, unit_price: 550 }],
+        quantity: { min: 20, max: 5000, step: 10, presets: [20, 50, 100, 250] } },
+      options: [
+        { key: "format", type: "select", required: true, label: L("פורמט", "الشكل", "Format"),
+          choices: [
+            { value: "a4_single", label: L("A4 דף בודד", "A4 ورقة واحدة", "A4 single sheet") },
+            { value: "a4_folded", label: L("A4 מקופל (4 עמודים)", "A4 مطوي (4 صفحات)", "A4 folded (4 pages)"), price: { mode: "per_unit", amount: 350 } },
+            { value: "a3_folded", label: L("A3 מקופל", "A3 مطوي", "A3 folded"), price: { mode: "per_unit", amount: 700 } },
+            { value: "dl", label: L("DL צר (10×21)", "DL ضيق (10×21)", "DL slim (10×21)"), price: { mode: "per_unit", amount: -300 } },
+          ] },
+        { key: "finish", type: "select", required: true, label: L("גימור", "التشطيب", "Finish"),
+          choices: [
+            { value: "paper", label: L("נייר 300 גרם", "ورق 300 غ", "300gsm paper") },
+            { value: "laminated", label: L("למינציה עמידה למים", "تغليف مقاوم للماء", "Waterproof lamination"), price: { mode: "per_unit", amount: 250 } },
+            { value: "pvc", label: L("PVC קשיח", "PVC صلب", "Rigid PVC"), price: { mode: "per_unit", amount: 900 }, lead_days: 2 },
+          ] },
+        sides, rush, design,
+      ],
+      rules: [],
+    },
+  },
+  {
+    key: "magnets", category: "magnets", kind: "physical", lead: 4,
+    title: L("מגנטים", "مغناطيس", "Magnets"),
+    config: {
+      pricing: { mode: "configurable", unit: "piece", setup_fee: 3000, min_total: 12000,
+        tiers: [{ min_qty: 100, unit_price: 190 }, { min_qty: 500, unit_price: 95 }, { min_qty: 2000, unit_price: 55 }],
+        quantity: { min: 100, max: 20000, step: 100, presets: [100, 250, 500, 1000] } },
+      options: [
+        { key: "size", type: "select", required: true, label: L("גודל", "المقاس", "Size"),
+          choices: [
+            { value: "card", label: L("כרטיס ביקור 9×5", "بطاقة 9×5", "Business card 9×5") },
+            { value: "a6", label: L("A6", "A6", "A6"), price: { mode: "per_unit", amount: 80 } },
+            { value: "a5", label: L("A5", "A5", "A5"), price: { mode: "per_unit", amount: 190 } },
+          ] },
+        { key: "thickness", type: "select", required: true, label: L("עובי", "السماكة", "Thickness"),
+          choices: [{ value: "0_4", label: L("0.4 מ״מ", "0.4 مم", "0.4 mm") }, { value: "0_8", label: L("0.8 מ״מ (חזק)", "0.8 مم (قوي)", "0.8 mm (strong)"), price: { mode: "per_unit", amount: 35 } }] },
+        { key: "shape", type: "select", required: true, label: L("צורה", "الشكل", "Shape"),
+          choices: [{ value: "rect", label: L("מלבן", "مستطيل", "Rectangle") }, { value: "diecut", label: L("חיתוך בצורה", "قص حسب الشكل", "Die-cut shape"), price: { mode: "fixed", amount: 12000 }, lead_days: 2 }] },
+        rush, design,
+      ],
+      rules: [],
+    },
+  },
+  {
+    key: "folders", category: "folders-envelopes", kind: "physical", lead: 6,
+    title: L("פולדרים ומעטפות", "ملفات ومغلفات", "Folders and envelopes"),
+    config: {
+      pricing: { mode: "configurable", unit: "piece", setup_fee: 8000, min_total: 40000,
+        tiers: [{ min_qty: 100, unit_price: 950 }, { min_qty: 500, unit_price: 520 }, { min_qty: 2000, unit_price: 310 }],
+        quantity: { min: 100, max: 10000, step: 50, presets: [100, 250, 500, 1000] } },
+      options: [
+        { key: "type", type: "select", required: true, label: L("סוג", "النوع", "Type"),
+          choices: [
+            { value: "folder", label: L("פולדר A4 עם כיס", "ملف A4 بجيب", "A4 folder with pocket") },
+            { value: "envelope_dl", label: L("מעטפה DL", "مغلف DL", "DL envelope"), price: { mode: "per_unit", amount: -700 } },
+            { value: "envelope_c4", label: L("מעטפה C4", "مغلف C4", "C4 envelope"), price: { mode: "per_unit", amount: -450 } },
+          ] },
+        { key: "card_slit", type: "boolean", required: false, label: L("חריץ לכרטיס ביקור", "شق لبطاقة العمل", "Business card slit"), price: { mode: "per_unit", amount: 30 } },
+        { key: "lamination", type: "boolean", required: false, label: L("למינציה", "تغليف", "Lamination"), price: { mode: "per_unit", amount: 120 } },
+        rush, design,
+      ],
+      // the card slit is only for folders
+      rules: [{ when: { type: "envelope_dl" }, forbid: { card_slit: [true] } }, { when: { type: "envelope_c4" }, forbid: { card_slit: [true] } }],
+    },
+  },
+  {
+    key: "notepads", category: "notepads", kind: "physical", lead: 5,
+    title: L("פנקסים וטפסים", "دفاتر ونماذج", "Notepads and forms"),
+    config: {
+      pricing: { mode: "configurable", unit: "piece", base_price: 600, setup_fee: 5000, min_total: 20000,
+        tiers: [], quantity: { min: 10, max: 2000, step: 10, presets: [10, 25, 50, 100] } },
+      options: [
+        { key: "sheets", type: "number", required: true, label: L("דפים בפנקס", "أوراق في الدفتر", "Sheets per pad"), min: 25, max: 100, step: 25,
+          price: { mode: "per_unit_per_value", amount: 12 } },
+        { key: "size", type: "select", required: true, label: L("גודל", "المقاس", "Size"),
+          choices: [{ value: "a6", label: L("A6", "A6", "A6"), price: { mode: "per_unit", amount: -200 } }, { value: "a5", label: L("A5", "A5", "A5") }, { value: "a4", label: L("A4", "A4", "A4"), price: { mode: "per_unit", amount: 400 } }] },
+        { key: "copies", type: "select", required: true, label: L("העתקים", "النسخ", "Copies"),
+          choices: [{ value: "single", label: L("דף אחד", "ورقة واحدة", "Single sheet") }, { value: "carbonless_2", label: L("כפולה (NCR)", "مزدوج (NCR)", "Duplicate (NCR)"), price: { mode: "per_unit", amount: 900 } }, { value: "numbered", label: L("ממוספר", "مرقّم", "Numbered"), price: { mode: "per_unit", amount: 300 } }] },
+        rush, design,
+      ],
+      rules: [],
+    },
+  },
+  {
+    key: "posters", category: "posters", kind: "physical", lead: 2,
+    title: L("פוסטרים", "ملصقات حائط", "Posters"),
+    config: {
+      pricing: { mode: "configurable", unit: "piece", setup_fee: 1500, min_total: 6000,
+        tiers: [{ min_qty: 1, unit_price: 3500 }, { min_qty: 10, unit_price: 2200 }, { min_qty: 50, unit_price: 1400 }],
+        quantity: { min: 1, max: 1000, step: 1, presets: [1, 5, 10, 25] } },
+      options: [
+        { key: "size", type: "select", required: true, label: L("גודל", "المقاس", "Size"),
+          choices: [{ value: "a3", label: L("A3", "A3", "A3"), price: { mode: "per_unit", amount: -1500 } }, { value: "50x70", label: L("50×70", "50×70", "50×70") }, { value: "70x100", label: L("70×100", "70×100", "70×100"), price: { mode: "per_unit", amount: 2000 } }] },
+        { key: "paper", type: "select", required: true, label: L("נייר", "الورق", "Paper"),
+          choices: paper([["150g", "כרומו 150 גרם", "كروم 150 غ", "150gsm", 0], ["photo", "נייר צילום", "ورق صور", "Photo paper", 900], ["canvas", "קנבס", "كانفاس", "Canvas", 4500]]) },
+        rush, design,
+      ],
+      rules: [],
+    },
+  },
+  {
+    key: "packaging_box", category: "boxes", kind: "physical", lead: 12,
+    title: L("קופסאות מודפסות לפי מידה", "علب مطبوعة حسب المقاس", "Custom printed boxes"),
+    config: {
+      // three dimensions: the price grows with each centimetre of length, width and height (more cardboard per box)
+      pricing: { mode: "configurable", unit: "piece", base_price: 150, setup_fee: 45000, min_total: 120000,
+        tiers: [], quantity: { min: 100, max: 50000, step: 50, presets: [100, 250, 500, 1000, 2500] } },
+      options: [
+        { key: "length_cm", type: "number", required: true, label: L("אורך (ס״מ)", "الطول (سم)", "Length (cm)"), min: 5, max: 60, step: 1, price: { mode: "per_unit_per_value", amount: 9 } },
+        { key: "width_cm", type: "number", required: true, label: L("רוחב (ס״מ)", "العرض (سم)", "Width (cm)"), min: 5, max: 60, step: 1, price: { mode: "per_unit_per_value", amount: 9 } },
+        { key: "height_cm", type: "number", required: true, label: L("גובה (ס״מ)", "الارتفاع (سم)", "Height (cm)"), min: 2, max: 40, step: 1, price: { mode: "per_unit_per_value", amount: 7 } },
+        { key: "material", type: "select", required: true, label: L("חומר", "المادة", "Material"),
+          choices: [
+            { value: "duplex", label: L("קרטון דופלקס", "كرتون دوبلكس", "Duplex board") },
+            { value: "corrugated", label: L("קרטון גלי", "كرتون مموج", "Corrugated"), price: { mode: "per_unit", amount: 120 } },
+            { value: "rigid", label: L("קשיח (יוקרה)", "صلب (فاخر)", "Rigid (premium)"), price: { mode: "per_unit", amount: 900 }, lead_days: 7 },
+          ] },
+        { key: "print", type: "select", required: true, label: L("הדפסה", "الطباعة", "Print"),
+          choices: [{ value: "outside", label: L("מבחוץ", "من الخارج", "Outside") }, { value: "both", label: L("מבחוץ ומבפנים", "من الخارج والداخل", "Outside and inside"), price: { mode: "per_unit", amount: 140 } }] },
+        { key: "window", type: "boolean", required: false, label: L("חלון שקוף", "نافذة شفافة", "Clear window"), price: { mode: "per_unit", amount: 60 } },
+        { key: "sample", type: "boolean", required: false, label: L("דוגמה פיזית לפני ייצור", "عينة قبل الإنتاج", "Physical sample before production"), price: { mode: "fixed", amount: 25000 }, lead_days: 4 },
+        design,
+      ],
+      rules: [{ when: { material: "rigid" }, forbid: { window: [true] } }],
+    },
+  },
+  {
     key: "logo", category: "logo", kind: "service", lead: 7,
     title: L("עיצוב לוגו", "تصميم شعار", "Logo design"),
     config: {

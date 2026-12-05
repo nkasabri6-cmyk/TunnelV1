@@ -5,7 +5,8 @@ import { PRESETS } from "./presets";
 export function scalePrices(config: OfferingConfig, pct: number): OfferingConfig {
   if (!Number.isFinite(pct) || pct < -90 || pct > 300) throw new Error("pct out of range");
   const f = 1 + pct / 100;
-  const money = (n: unknown) => (typeof n === "number" ? Math.max(0, Math.round(n * f * 100) / 100) : n);
+  // negative amounts (a cheaper choice, e.g. a smaller size) scale too
+  const money = (n: unknown) => (typeof n === "number" ? Math.round(n * f * 100) / 100 : n);
   const c = structuredClone(config) as unknown as Record<string, unknown>;
   const p = c.pricing as Record<string, unknown> | undefined;
   if (p) {

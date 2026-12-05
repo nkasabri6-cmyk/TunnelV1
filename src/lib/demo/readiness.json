@@ -68,9 +68,9 @@
   "id": "6",
   "title": "Marketplace — כל עולם השיווק",
   "counts": {
-   "done": 0,
+   "done": 3,
    "built": 0,
-   "partial": 19,
+   "partial": 16,
    "db": 0,
    "external": 0,
    "missing": 0
@@ -367,9 +367,9 @@
   "id": "29",
   "title": "אבטחה ותשתיות",
   "counts": {
-   "done": 7,
+   "done": 8,
    "built": 3,
-   "partial": 9,
+   "partial": 8,
    "db": 0,
    "external": 1,
    "missing": 3
