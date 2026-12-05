@@ -380,12 +380,12 @@
   "id": "30",
   "title": "אופן הפיתוח",
   "counts": {
-   "done": 4,
+   "done": 6,
    "built": 2,
    "partial": 8,
    "db": 0,
    "external": 0,
-   "missing": 4
+   "missing": 2
   },
   "total": 18
  },
@@ -408,10 +408,10 @@
   "counts": {
    "done": 4,
    "built": 0,
-   "partial": 2,
+   "partial": 3,
    "db": 0,
    "external": 0,
-   "missing": 1
+   "missing": 0
   },
   "total": 7
  },
