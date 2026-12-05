@@ -5,7 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import { TextField } from "@/components/ui/field";
 import { OpsForm } from "@/components/operations/forms";
 import { JobForm } from "@/components/operations/job-form";
-import { addCrew, addJobResource, logTime, removeCrew, removeJobResource } from "@/lib/actions/operations";
+import { addCrew, addJobResource, assignMachine, logTime, removeCrew, removeJobResource } from "@/lib/actions/operations";
 import { hasOperations } from "@/lib/data/features";
 import { jobKindsFor } from "@/lib/domain/modules";
 import { requireWorkspace } from "@/lib/session";
@@ -67,6 +67,11 @@ export default async function JobPage({ params }: { params: Promise<{ locale: Lo
             <li key={r.resource_id} className="flex items-center gap-2"><span className="rounded-full bg-mist px-2 py-0.5 text-xs">{t(`r_${rname.get(r.resource_id)?.kind ?? "equipment"}`)}</span><b>{rname.get(r.resource_id)?.name}</b>
               {rname.get(r.resource_id)?.kind === "material" && <span className="tn-num">× {r.qty} {rname.get(r.resource_id)?.unit}</span>}
               {manage && <OpsForm action={removeJobResource} submit={t("remove")} variant="ghost" size="sm" className="ms-auto flex"><input type="hidden" name="job" value={id} /><input type="hidden" name="resource" value={r.resource_id} /></OpsForm>}</li>))}</ul>
+          {manage && job.kind === "production_run" && resources.some((r) => r.kind === "machine") && !onJob.some((r) => rname.get(r.resource_id)?.kind === "machine") && (
+            <OpsForm action={assignMachine} submit={t("assignMachine")} variant="primary" size="sm" className="mt-3 flex flex-wrap items-center gap-2" testId="assign-machine">
+              <input type="hidden" name="job" value={id} />
+            </OpsForm>
+          )}
           {manage && resources.length > 0 && (
             <OpsForm action={addJobResource} submit={t("addResource")} variant="quiet" size="sm" className="mt-3 flex flex-wrap items-end gap-2" testId="add-resource">
               <input type="hidden" name="job" value={id} />

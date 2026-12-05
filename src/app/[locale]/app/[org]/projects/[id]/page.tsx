@@ -13,7 +13,8 @@ import { TASK_COLUMNS, contactLabel, getContactOptions, getMembers } from "@/lib
 import { minutesFmt, shekelFmt } from "@/lib/domain/documents";
 import { requireWorkspace } from "@/lib/session";
 import { openProjectChat } from "@/lib/actions/team-chat";
-import { hasMilestones, hasTeamChat } from "@/lib/data/features";
+import { hasBudgets, hasMilestones, hasTeamChat } from "@/lib/data/features";
+import { ProjectBudget } from "@/components/ops/project-budget";
 import { ProjectMilestones } from "@/components/milestones/milestones";
 import { createClient } from "@/lib/supabase/server";
 
@@ -104,6 +105,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ locale
         )}
       </section>
 
+      {(await hasBudgets()) && (can("projects.view_all") || can("finance.view") || can("projects.manage")) && <ProjectBudget orgId={ws.id} projectId={p.id} manage={can("projects.manage") || can("finance.manage")} />}
       {(await hasMilestones()) && <ProjectMilestones projectId={p.id} slug={ws.slug} manage={can("projects.manage")} bill={can("finance.manage") || can("orders.manage")} work={can("projects.manage") || can("projects.view")} />}
 
       <section aria-labelledby="project-files" className="mt-12">

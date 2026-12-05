@@ -135,3 +135,13 @@ export async function saveMediaKit(_: OpsState, f: FormData): Promise<OpsState> 
   if (error) return err(error.message);
   done(); return { ok: "saved" };
 }
+
+/** 13.3: put a production run on the free machine with the lightest week. */
+export async function assignMachine(_: OpsState, f: FormData): Promise<OpsState> {
+  const job = uuid.safeParse(f.get("job"));
+  if (!job.success || !(await getUser())) return { error: "validation" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("assign_machine", { p_job: job.data });
+  if (error) return error.message.includes("no free machine") ? { error: "noMachine" } : error.message.includes("already assigned") ? { error: "hasMachine" } : err(error.message);
+  done(); return { ok: "machineAssigned", detail: String(data) } as OpsState;
+}

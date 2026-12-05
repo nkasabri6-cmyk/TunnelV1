@@ -17,7 +17,7 @@ export function OpsForm({ action, children, submit, className = "grid gap-3", va
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" variant={variant} size={size} disabled={pending} aria-busy={pending}>{submit}</Button>
         {state && <span role="status" className={`text-sm font-semibold ${state.error ? "text-bad" : "text-ok"}`}>
-          {state.error ? (state.error === "busy" && state.detail ? t("busy", { title: state.detail }) : t(`e_${state.error}`)) : t(state.ok!)}</span>}
+          {state.error ? (state.error === "busy" && state.detail ? t("busy", { title: state.detail }) : t(`e_${state.error}`)) : state.ok === "machineAssigned" ? t("machineAssigned", { name: state.detail ?? "" }) : t(state.ok!)}</span>}
       </div>
     </form>
   );

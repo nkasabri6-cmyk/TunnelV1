@@ -78,3 +78,24 @@ export async function deleteRight(_: OpsState, f: FormData): Promise<OpsState> {
   if (error || !count) return { error: "forbidden" };
   refresh(); return { ok: "deleted" };
 }
+
+export async function saveBudgetLine(_: OpsState, f: FormData): Promise<OpsState> {
+  if (!(await getUser())) return { error: "failed" };
+  const p = z.object({ org: z.uuid(), project: z.uuid(), category: z.enum(["crew", "equipment", "location", "set", "media", "printing", "suppliers", "subcontractors", "travel", "talent", "software", "other"]),
+    label: z.string().trim().min(2).max(120), planned: z.coerce.number().min(0).max(10000000) })
+    .safeParse({ org: f.get("org"), project: f.get("project"), category: f.get("category"), label: f.get("label"), planned: f.get("planned") });
+  if (!p.success) return { error: "validation" };
+  const supabase = await createClient();
+  const { error } = await supabase.from("project_budget_lines").insert({ org_id: p.data.org, project_id: p.data.project, category: p.data.category, label: p.data.label, planned: Math.round(p.data.planned * 100) });
+  if (error) return { error: err(error.message) };
+  refresh(); return { ok: "added" };
+}
+
+export async function deleteBudgetLine(_: OpsState, f: FormData): Promise<OpsState> {
+  const id = z.uuid().safeParse(f.get("id"));
+  if (!id.success || !(await getUser())) return { error: "failed" };
+  const supabase = await createClient();
+  const { error, count } = await supabase.from("project_budget_lines").delete({ count: "exact" }).eq("id", id.data);
+  if (error || !count) return { error: "forbidden" };
+  refresh(); return { ok: "deleted" };
+}

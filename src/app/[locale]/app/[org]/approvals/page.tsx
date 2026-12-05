@@ -18,7 +18,7 @@ export default async function Approvals({ params, searchParams }: { params: Prom
   setRequestLocale(locale);
   const { profile, ws, can } = await requireWorkspace(locale, org);
   if (!(await hasOpsSuite())) notFound();
-  const t = await getTranslations("ops");
+  const t = await getTranslations("opsSuite");
   const format = await getFormatter();
   const decider = can("approvals.decide");
   const s = (await searchParams).s === "all" ? "all" : "pending";

@@ -193,3 +193,10 @@ export const hasOpsSuite = cache(async () => {
   const { error } = await supabase.from("approval_requests").select("id", { head: true, count: "exact" }).limit(1);
   return !error;
 });
+
+/** M64: project budgets (planned vs actual). */
+export const hasBudgets = cache(async () => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("project_budget_lines").select("id", { head: true, count: "exact" }).limit(1);
+  return !error;
+});

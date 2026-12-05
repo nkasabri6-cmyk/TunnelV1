@@ -19,7 +19,7 @@ export default async function Rights({ params }: { params: Promise<{ locale: Loc
   setRequestLocale(locale);
   const { ws, can } = await requireWorkspace(locale, org);
   if (!(await hasOpsSuite())) notFound();
-  const t = await getTranslations("ops");
+  const t = await getTranslations("opsSuite");
   const format = await getFormatter();
   const edit = can("brand.manage") || can("projects.manage");
   const supabase = await createClient();

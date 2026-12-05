@@ -1086,6 +1086,13 @@ begin
       (demo.org('gal-agency-demo'), 'צילומי חנות 2025', 'image', 'creator', 'עומר בן דוד', 'זכויות מלאות ללקוח', 'כל שימוש', null, current_date - 400, current_date - 10)$s$;
     execute $s$select public.automations_run()$s$;
   end if;
+  -- project budget (M64): the agency's winter campaign, planned vs what was already spent
+  if to_regclass('public.project_budget_lines') is not null then
+    execute $s$insert into public.project_budget_lines(org_id, project_id, category, label, planned, sort)
+      select p.org_id, p.id, v.c, v.l, v.a, v.s from public.projects p,
+        (values ('media', 'תקציב מדיה — מטא וגוגל', 1500000, 1), ('crew', 'צלם ועורך', 600000, 2), ('set', 'סט לצילומי החורף', 250000, 3), ('printing', 'שילוט בחנויות', 400000, 4)) v(c, l, a, s)
+       where p.title = 'קמפיין חורף — רשת צעד' and p.org_id = demo.org('gal-agency-demo')$s$;
+  end if;
   -- today's automatic outdoor reminders (M49), as the daily scheduler would queue them
   if to_regprocedure('public.outdoor_reminders_run(date)') is not null then perform public.outdoor_reminders_run(current_date); end if;
   update demo.marker set seeded_at = now(), seed_runs = seed_runs + 1;

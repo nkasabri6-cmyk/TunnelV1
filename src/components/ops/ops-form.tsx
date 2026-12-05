@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 export function OpsForm({ action, children, submit, variant = "primary", testid, className = "grid gap-3" }: {
   action: (s: OpsState, f: FormData) => Promise<OpsState>; children: React.ReactNode; submit: React.ReactNode; variant?: "primary" | "quiet"; testid?: string; className?: string;
 }) {
-  const t = useTranslations("ops");
+  const t = useTranslations("opsSuite");
   const [state, run, pending] = useActionState<OpsState, FormData>(action, null);
   const [, start] = useTransition();
   return (

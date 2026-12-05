@@ -18,7 +18,7 @@ export default async function Automations({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
   const { ws, can } = await requireWorkspace(locale, org);
   if (!(await hasOpsSuite())) notFound();
-  const t = await getTranslations("ops");
+  const t = await getTranslations("opsSuite");
   const format = await getFormatter();
   const manage = can("org.manage");
   const supabase = await createClient();

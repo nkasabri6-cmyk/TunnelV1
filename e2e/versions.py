@@ -69,6 +69,23 @@ with sync_playwright() as p:
     seen(v.get_by_text("Make the almond icon bigger"), "customer note on v1")
 
     ok(v.locator("[data-used]").get_attribute("data-used") == "1", "vendor sees rounds used")
+
+    # 13.4 designer cycle to the end: the customer approves v2, the designer sends the source files, the customer gets them
+    be("Yossi Mizrahi")
+    pg.goto(f"{BASE}/en/orders/{order_id}", wait_until="networkidle")
+    pg.get_by_role("button", name=re.compile("^Approve")).first.click(); pg.wait_for_load_state("networkidle")
+    seen(pg.get_by_test_id("order-versions").locator('[data-version="2"][data-decision="approved"]'), "v2 approved")
+    be("Nour Khatib")
+    pg.goto(BASE + href, wait_until="networkidle")
+    pg.get_by_text("Deliverable", exact=True).click()
+    pg.locator("input[type=file]").set_input_files([{"name": f"logo-sources-{RUN}.pdf", "mimeType": "application/pdf", "buffer": PDF}])
+    seen(pg.get_by_text("Saved"), "source files uploaded as a deliverable")
+    be("Yossi Mizrahi")
+    pg.goto(f"{BASE}/en/orders/{order_id}", wait_until="networkidle")
+    fin = pg.get_by_test_id("order-versions").get_by_role("link", name=f"logo-sources-{RUN}.pdf")
+    seen(fin, "customer sees the final files")
+    st = pg.request.get(BASE + fin.get_attribute("href"), max_redirects=0).status
+    ok(st in (302, 303, 307), f"customer can open the final files: {st}")
     ok(not errors, f"page errors: {errors}")
     print(f"VERSIONS E2E PASSED ({checks} checks)")
     b.close()
