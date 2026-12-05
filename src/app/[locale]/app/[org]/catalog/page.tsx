@@ -19,6 +19,8 @@ export default async function CatalogPage({ params }: { params: Promise<{ locale
   const supabase = await createClient();
   const { data: items } = await supabase.from("offerings").select("id,title,status,price_from,kind,updated_at,slug").eq("org_id", ws.id).order("updated_at", { ascending: false });
   const loc = (await getLocale()) as Locale;
+  // M59: repeat-order days per product (absent before that migration)
+  const reorderOn = !(await supabase.from("offerings").select("reorder_days").limit(1)).error;
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -27,7 +29,7 @@ export default async function CatalogPage({ params }: { params: Promise<{ locale
       {ws.vendor_status !== "approved" && <div className="mt-6"><Notice tone="warn">{t("notApproved")}</Notice></div>}
 
       {(items?.length ?? 0) > 0 && (
-        <CatalogTable orgId={ws.id} orgSlug={ws.slug} items={items!.map((i) => ({ id: i.id, title: i.title, status: i.status, quote: i.price_from === null, price: i.price_from !== null ? shekel(i.price_from, loc) : null }))} />
+        <CatalogTable reorder={reorderOn} orgId={ws.id} orgSlug={ws.slug} items={items!.map((i) => ({ id: i.id, title: i.title, status: i.status, quote: i.price_from === null, price: i.price_from !== null ? shekel(i.price_from, loc) : null }))} />
       )}
 
       <section className="mt-12">

@@ -1058,6 +1058,10 @@ begin
         from public.offerings f where f.org_id = demo.org('orly-print-demo') and f.title in ('פוסטרים 50×70', 'מדבקות בחיתוך')$s$;
     execute $s$select public.cart_reminders_run(now())$s$;
   end if;
+  -- repeat orders (M59): the print house expects business cards to be reordered after 25 days
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'offerings' and column_name = 'reorder_days') then
+    execute $s$update public.offerings set reorder_days = 25 where org_id = demo.org('orly-print-demo') and title = 'כרטיסי ביקור פרימיום'$s$;
+  end if;
   -- today's automatic outdoor reminders (M49), as the daily scheduler would queue them
   if to_regprocedure('public.outdoor_reminders_run(date)') is not null then perform public.outdoor_reminders_run(current_date); end if;
   update demo.marker set seeded_at = now(), seed_runs = seed_runs + 1;

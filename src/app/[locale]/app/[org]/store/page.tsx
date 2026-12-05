@@ -278,6 +278,8 @@ export default async function StoreManager({ params, searchParams }: { params: P
     const cs = cust as { new: number; returning: number; customers: number; repeat_all_time: number } | null;
     // M58: products waiting in customers' carts for over a day (counts only; absent before the migration)
     const { data: openCarts, error: cartsErr } = await supabase.rpc("store_open_carts", { p_org: ws.id });
+    const { data: dueRows, error: dueErr } = await supabase.rpc("store_reorder_due", { p_org: ws.id });
+    const due = dueErr ? null : ((dueRows ?? []) as { offering_id: string; product: string; customer: string; last_order_at: string; due_at: string }[]);
     const carts = cartsErr ? null : ((openCarts ?? []) as { offering_id: string; title: string; carts: number; oldest: string }[]);
     const [{ data: views }, { data: orders }, { count: favs }, { count: rfqs }] = await Promise.all([
       supabase.from("store_views").select("offering_id, day, views").eq("org_id", ws.id).gte("day", since),
@@ -325,6 +327,23 @@ export default async function StoreManager({ params, searchParams }: { params: P
           )}
           <p className="mt-3 text-xs text-ink-soft">{t("viewsNote")}</p>
         </section>
+        {due && (
+          <section className={card} data-testid="reorder-due">
+            <h2 className="text-lg font-bold">{t("reorderDue")}</h2>
+            {due.length === 0 ? <p className="mt-3 text-ink-soft">{t("reorderNone")}</p> : (
+              <ol className="mt-3 divide-y divide-line">
+                {due.map((d, i) => (
+                  <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm" data-due={d.customer}>
+                    <span className="min-w-0 flex-1"><span className="font-semibold">{d.customer}</span> · {d.product}</span>
+                    <span className="text-ink-soft">{t("reorderLast", { date: format.dateTime(new Date(d.last_order_at), { day: "numeric", month: "short", year: "numeric" }) })}</span>
+                    <span className={`font-bold ${new Date(d.due_at) <= new Date() ? "text-wine" : ""}`}>{t("reorderDueOn", { date: format.dateTime(new Date(d.due_at), { day: "numeric", month: "short" }) })}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+            <p className="mt-3 text-xs text-ink-soft">{t("reorderNote")}</p>
+          </section>
+        )}
         {carts && (
           <section className={card} data-testid="open-carts">
             <h2 className="text-lg font-bold">{t("openCarts")}</h2>

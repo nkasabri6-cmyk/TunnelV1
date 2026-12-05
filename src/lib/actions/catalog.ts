@@ -104,6 +104,7 @@ const bulkInput = z.object({
     z.object({ kind: z.literal("lead"), days: z.number().int().min(1).max(365) }),
     z.object({ kind: z.literal("shipping"), agorot: z.number().int().min(0).max(10000000) }),
     z.object({ kind: z.literal("price"), pct: z.number().min(-90).max(300).refine((n) => n !== 0) }),
+    z.object({ kind: z.literal("reorder"), days: z.number().int().min(14).max(730).nullable() }),
   ]),
 });
 export type BulkState = { ok?: true; done?: number; failed?: { title: string; error: string }[]; error?: string } | null;
@@ -119,7 +120,8 @@ export async function bulkOfferings(input: z.infer<typeof bulkInput>): Promise<B
   let done = 0; const failed: { title: string; error: string }[] = [];
   for (const r of rows) {
     const patch = op.kind === "status" ? { status: op.status } : op.kind === "lead" ? { lead_time_days: op.days }
-      : op.kind === "shipping" ? { shipping_fee: op.agorot } : { config: scalePrices(r.config as OfferingConfig, op.pct) };
+      : op.kind === "shipping" ? { shipping_fee: op.agorot } : op.kind === "reorder" ? { reorder_days: op.days }
+      : { config: scalePrices(r.config as OfferingConfig, op.pct) };
     if (op.kind === "price" && (r.config as OfferingConfig).pricing.mode === "quote") { failed.push({ title: r.title, error: "quoteOnly" }); continue; }
     const { error, count } = await supabase.from("offerings").update(patch, { count: "exact" }).eq("id", r.id);
     if (error || !count) failed.push({ title: r.title, error: error?.message.includes("approved vendors") ? "notApproved" : error ? dbErrorKey(error.message) : "forbidden" });

@@ -73,7 +73,7 @@ with sync_playwright() as p:
     be("מנהל/ת המערכת")
     pg.goto(f"{BASE}/admin/email", wait_until="networkidle")
     seen(pg.get_by_text("סביבת דמו: שום מייל לא יוצא"), "demo banner")
-    ok(pg.locator("[data-count]").first.get_attribute("data-count") == "108", "108 templates listed (incl. new lead)")
+    ok(pg.locator("[data-count]").first.get_attribute("data-count") == "109", "109 templates listed (incl. new lead, reorder)")
     pg.get_by_label("חיפוש תבנית").fill("outdoor"); pg.get_by_role("button", name="חיפוש תבנית").click(); pg.wait_for_load_state("networkidle")
     ok(pg.locator("[data-count]").first.get_attribute("data-count") == "14", "14 outdoor templates")
     pg.goto(f"{BASE}/admin/email/order-accepted?l=he", wait_until="networkidle")

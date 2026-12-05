@@ -690,7 +690,12 @@
     "openCartsNone": "No open carts with your products right now.",
     "openCartsN": "{n, plural, one {1 cart} other {# carts}}",
     "openCartsSince": "oldest since {date}",
-    "openCartsNote": "Carts not ordered for over a day. TUNNEL sends the customer one reminder (per their settings); no customer details are shown."
+    "openCartsNote": "Carts not ordered for over a day. TUNNEL sends the customer one reminder (per their settings); no customer details are shown.",
+    "reorderDue": "Customers due to reorder",
+    "reorderNone": "No one is due right now. Set a repeat-order reminder for products in the catalog.",
+    "reorderLast": "Last order {date}",
+    "reorderDueOn": "Due {date}",
+    "reorderNote": "From your completed orders, by the days you set per product (next 14 days). Customers who agreed to marketing get one reminder."
   },
   "catalog": {
     "title_page": "Catalog & pricing",
@@ -4727,7 +4732,10 @@
     "ie_shipping_fee": "invalid shipping fee",
     "importNow": "Import {n} drafts",
     "imported": "{n} drafts added.",
-    "importedFailed": "{n} rows weren't added."
+    "importedFailed": "{n} rows weren't added.",
+    "op_reorder": "Repeat-order reminder",
+    "val_reorder": "Days (empty to turn off)",
+    "reorderHint": "After how many days customers usually order again (14–730). See who's due in store performance; customers who agreed to marketing get one reminder."
   },
   "suggest": {
     "label": "Search suggestions",

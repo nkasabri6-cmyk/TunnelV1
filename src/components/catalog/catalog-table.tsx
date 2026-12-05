@@ -9,13 +9,13 @@ type Item = { id: string; title: string; status: "draft" | "published" | "archiv
 const field = "h-11 rounded-[12px] border border-line bg-paper px-3";
 
 /** The catalog list: search, select several, change them together, or copy one as a new draft. */
-export function CatalogTable({ items, orgId, orgSlug }: { items: Item[]; orgId: string; orgSlug: string }) {
+export function CatalogTable({ items, orgId, orgSlug, reorder = false }: { items: Item[]; orgId: string; orgSlug: string; reorder?: boolean }) {
   const t = useTranslations("catalogTools");
   const tc = useTranslations("catalog");
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<"" | Item["status"]>("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [op, setOp] = useState<"status" | "lead" | "shipping" | "price">("status");
+  const [op, setOp] = useState<"status" | "lead" | "shipping" | "price" | "reorder">("status");
   const [val, setVal] = useState("published");
   const [res, setRes] = useState<BulkState>(null);
   const [pending, start] = useTransition();
@@ -27,11 +27,13 @@ export function CatalogTable({ items, orgId, orgSlug }: { items: Item[]; orgId: 
     const ids = [...picked]; const n = Number(val);
     const o = op === "status" ? { kind: "status" as const, status: val as Item["status"] }
       : op === "lead" ? { kind: "lead" as const, days: n }
-      : op === "shipping" ? { kind: "shipping" as const, agorot: Math.round(n * 100) } : { kind: "price" as const, pct: n };
+      : op === "shipping" ? { kind: "shipping" as const, agorot: Math.round(n * 100) }
+      : op === "reorder" ? { kind: "reorder" as const, days: val.trim() === "" ? null : n } : { kind: "price" as const, pct: n };
     start(async () => setRes(await bulkOfferings({ orgId, ids, op: o })));
   }
   const valid = op === "status" ? true : op === "lead" ? Number.isInteger(Number(val)) && Number(val) >= 1 && Number(val) <= 365
-    : op === "shipping" ? val !== "" && Number(val) >= 0 : val !== "" && Number(val) !== 0 && Number(val) >= -90 && Number(val) <= 300;
+    : op === "shipping" ? val !== "" && Number(val) >= 0
+    : op === "reorder" ? val.trim() === "" || (Number.isInteger(Number(val)) && Number(val) >= 14 && Number(val) <= 730) : val !== "" && Number(val) !== 0 && Number(val) >= -90 && Number(val) <= 300;
 
   return (
     <div className="mt-10 grid gap-4" data-testid="catalog-table">
@@ -51,6 +53,7 @@ export function CatalogTable({ items, orgId, orgSlug }: { items: Item[]; orgId: 
               <select value={op} onChange={(e) => { const v = e.target.value as typeof op; setOp(v); setVal(v === "status" ? "published" : ""); setRes(null); }} className={`${field} text-ink`} data-testid="bulk-op">
                 <option value="status">{t("op_status")}</option><option value="price">{t("op_price")}</option>
                 <option value="lead">{t("op_lead")}</option><option value="shipping">{t("op_shipping")}</option>
+                {reorder && <option value="reorder">{t("op_reorder")}</option>}
               </select>
             </label>
             {op === "status" ? (
@@ -68,6 +71,7 @@ export function CatalogTable({ items, orgId, orgSlug }: { items: Item[]; orgId: 
             <button type="button" onClick={() => { setPicked(new Set()); setRes(null); }} className="h-11 rounded-full px-4 font-semibold underline-offset-4 hover:underline">{t("clear")}</button>
           </div>
           {op === "price" && <p className="text-sm opacity-90">{t("priceHint")}</p>}
+          {op === "reorder" && <p className="text-sm opacity-90">{t("reorderHint")}</p>}
         </div>
       )}
       {res && (
