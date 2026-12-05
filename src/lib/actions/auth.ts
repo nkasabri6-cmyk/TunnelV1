@@ -85,9 +85,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   if (!parsed.success) return { error: form.get("terms") !== "on" ? "termsRequired" : "validation", values };
   const next = safeNext(form.get("next"));
   const supabase = await createClient();
-  // Closed beta: the database blocks the insert anyway; checking first gives a clear message.
-  const { data: allowed } = await supabase.rpc("signup_allowed", { p_email: parsed.data.email });
-  if (!allowed) return { error: "signupClosed", values };
+  // Closed beta: the database refuses the new account (no pre-check, so nobody can probe which addresses are invited).
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,

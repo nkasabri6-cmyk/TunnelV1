@@ -3,7 +3,7 @@ the password and is stopped at the code screen — every page leads there until 
 is refused; the right one lets them in; they turn it off and the next sign-in needs only the password.
 Uses a throwaway account made with the local service key. Run (local stack):
   set -a; . ./.env.local.e2e; set +a; DEMO_ACCESS_KEY=<key> python3 e2e/mfa.py"""
-import base64, hashlib, hmac, json, os, struct, time, urllib.request
+import base64, hashlib, hmac, json, os, struct, time, urllib.error, urllib.request
 from playwright.sync_api import sync_playwright, expect
 
 BASE = os.environ.get("BASE", "http://localhost:3000")
@@ -52,6 +52,26 @@ with sync_playwright() as p:
     expect(pg.get_by_role("status")).to_contain_text("wrong or expired", timeout=15000); ok(True, "wrong code refused when turning on")
     code.fill(totp(secret)); pg.get_by_role("button", name="Confirm and turn on").click()
     expect(pg.locator("[data-mfa=on]")).to_be_visible(timeout=15000); ok(True, "turned on")
+
+    # the database and API, not only the screens: a password-only session is refused everywhere
+    PK = os.environ["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"]
+    def call(method, path, token, body=None):
+        r = urllib.request.Request(f"{SB}{path}", method=method, data=json.dumps(body).encode() if body is not None else None,
+            headers={"apikey": PK, "authorization": f"Bearer {token}", "content-type": "application/json"})
+        try:
+            with urllib.request.urlopen(r) as res: return res.status, res.read().decode()
+        except urllib.error.HTTPError as e: return e.code, e.read().decode()
+    st, body = call("POST", "/auth/v1/token?grant_type=password", PK, {"email": email, "password": pw}); aal1 = json.loads(body)["access_token"]
+    for path, what in [("/rest/v1/profiles?select=id", "own profile"), ("/rest/v1/organizations?select=id", "workspaces"), ("/rest/v1/notifications?select=id", "notifications")]:
+        st, body = call("GET", path, aal1); ok(st == 401 and "mfa_required" in body, f"API refuses {what} without the code: {st} {body[:80]}")
+    st, body = call("POST", "/rest/v1/rpc/cart_discounts", aal1, {}); ok(st == 401, f"functions refused before they run: {st}")
+    st, body = call("PATCH", "/rest/v1/profiles?id=not.is.null", aal1, {"full_name": "Hacked"}); ok(st == 401, f"writes refused: {st}")
+    st, body = call("POST", "/storage/v1/object/list/files", aal1, {"prefix": ""}); ok(st != 200 or body.strip() in ("[]", ""), f"storage shows nothing: {st} {body[:80]}")
+    st, body = call("GET", "/auth/v1/user", aal1); fid = [f for f in json.loads(body)["factors"] if f["status"] == "verified"][0]["id"]
+    st, body = call("POST", f"/auth/v1/factors/{fid}/challenge", aal1, {}); cid = json.loads(body)["id"]
+    time.sleep(31 - time.time() % 30)
+    st, body = call("POST", f"/auth/v1/factors/{fid}/verify", aal1, {"challenge_id": cid, "code": totp(secret)}); aal2 = json.loads(body)["access_token"]
+    st, body = call("GET", "/rest/v1/profiles?select=full_name", aal2); ok(st == 200 and "MFA Tester" in body, f"with the code the API answers: {st}")
 
     logout(); login()
     ok("/en/mfa" in pg.url and "next=" in pg.url, f"password alone stops at the code screen: {pg.url}")

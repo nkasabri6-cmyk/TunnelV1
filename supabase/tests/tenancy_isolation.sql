@@ -113,7 +113,7 @@ begin
   select count(*) into n from public.vendor_applications where org_id = org_a;
   if n <> 0 then raise exception 'FAIL designer reads vendor application'; end if;
   checks := checks + 1;
-  if public.resolve_commission_bps(org_a, cat_bc) <> 1000 then raise exception 'FAIL commission'; end if;
+  execute 'reset role'; if public.resolve_commission_bps(org_a, cat_bc) <> 1000 then raise exception 'FAIL commission'; end if; execute 'set local role authenticated';
   checks := checks + 1;
 
   -- platform admin (assigned server-side) can approve

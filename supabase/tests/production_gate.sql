@@ -24,12 +24,12 @@ begin
 
   -- no proof → the business may start
   perform public.transition_order(ord2, 'in_production', null);
-  if public.order_proof_state(ord2) <> 'none' then raise exception 'FAIL none'; end if;
+  execute 'reset role'; if public.order_proof_state(ord2) <> 'none' then raise exception 'FAIL none'; end if; execute 'set local role authenticated';
   checks := checks + 1;
 
   -- proof sent → waiting → blocked
   p1 := public.register_file(org_v, 'order', ord, org_v::text || '/' || gen_random_uuid()::text || '-proof1.pdf', 'proof1.pdf', 'application/pdf', 900, 'proof');
-  if public.order_proof_state(ord) <> 'waiting' then raise exception 'FAIL waiting'; end if;
+  execute 'reset role'; if public.order_proof_state(ord) <> 'waiting' then raise exception 'FAIL waiting'; end if; execute 'set local role authenticated';
   begin perform public.transition_order(ord, 'in_production', null); ok := false; exception when others then ok := sqlerrm like '%proof not approved%'; end;
   if not ok then raise exception 'FAIL blocked while waiting'; end if;
   -- changes requested → still blocked
@@ -45,7 +45,7 @@ begin
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims', json_build_object('sub', u_v, 'role', 'authenticated')::text, true);
   p2 := public.register_file(org_v, 'order', ord, org_v::text || '/' || gen_random_uuid()::text || '-proof2.pdf', 'proof2.pdf', 'application/pdf', 900, 'proof');
-  if public.order_proof_state(ord) <> 'waiting' then raise exception 'FAIL new proof waiting'; end if;
+  execute 'reset role'; if public.order_proof_state(ord) <> 'waiting' then raise exception 'FAIL new proof waiting'; end if; execute 'set local role authenticated';
   perform set_config('request.jwt.claims', json_build_object('sub', u_b, 'role', 'authenticated')::text, true);
   perform public.decide_proof(ord, p2, 'approved', null);
   perform set_config('request.jwt.claims', json_build_object('sub', u_v, 'role', 'authenticated')::text, true);
