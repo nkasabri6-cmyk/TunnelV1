@@ -32,8 +32,13 @@ with sync_playwright() as p:
     be("אבי שטרן")
     pg.goto(f"{BASE}/he/app/north-signs-demo", wait_until="networkidle")
     seen(pg.locator("nav a[href$='/operations']"), "operations in the signage menu")
-    pg.goto(O + "?w=0", wait_until="networkidle")
-    seen(pg.get_by_test_id("schedule").locator("[data-job]"), "seeded jobs in the week")
+    # the seeded jobs are 1–2 days ahead: on a Friday or Saturday they fall in next week
+    found = 0
+    for w in ("0", "1"):
+        pg.goto(O + "?w=" + w, wait_until="networkidle")
+        found = pg.get_by_test_id("schedule").locator("[data-job]").count()
+        if found: break
+    ok(found > 0, "seeded jobs in this week or the next")
 
     # ---------------- new measurement job with sizes → area
     pg.goto(O + "/job/new", wait_until="networkidle")
