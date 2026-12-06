@@ -1,4 +1,5 @@
 "use client";
+import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 export type BriefField = {
@@ -83,4 +84,25 @@ export function briefErrors(fields: BriefField[], v: BriefAnswers): string[] {
     if (f.type === "date") return !/^\d{4}-\d{2}-\d{2}$/.test(String(a));
     return false;
   }).map((f) => f.key);
+}
+
+/**
+ * 9.7: a brief being filled is kept as a draft in this browser (per product or category) and restored on return;
+ * cleared once the brief is sent. Browser storage can be missing or full — then it simply isn't kept.
+ */
+export function useBriefDraft(key: string): [BriefAnswers, (v: BriefAnswers) => void, boolean, () => void] {
+  const storageKey = `tunnel-brief:${key}`;
+  const [value, setValue] = React.useState<BriefAnswers>({});
+  const [restored, setRestored] = React.useState(false);
+  React.useEffect(() => {
+    try { const raw = localStorage.getItem(storageKey); if (raw) { const v = JSON.parse(raw); if (v && typeof v === "object" && Object.keys(v).length) { setValue(v); setRestored(true); } } } catch { /* no storage */ }
+  }, [storageKey]);
+  const set = (v: BriefAnswers) => { setValue(v); try { if (Object.keys(v).length) localStorage.setItem(storageKey, JSON.stringify(v)); else localStorage.removeItem(storageKey); } catch { /* no storage */ } };
+  const clear = () => { setValue({}); setRestored(false); try { localStorage.removeItem(storageKey); } catch { /* no storage */ } };
+  return [value, set, restored, clear];
+}
+
+export function DraftNote({ onClear }: { onClear: () => void }) {
+  const t = useTranslations("briefInfo");
+  return <p role="status" className="flex flex-wrap items-center gap-2 rounded-[12px] bg-[#D7EFFF] px-3 py-2 text-sm text-[#351E28]" data-testid="brief-draft">{t("draftRestored")}<button type="button" onClick={onClear} className="font-semibold underline-offset-4 hover:underline">{t("draftClear")}</button></p>;
 }

@@ -4914,5 +4914,24 @@
     "bc_talent": "Talent",
     "bc_software": "Software",
     "bc_other": "Other"
+  },
+  "briefInfo": {
+    "askTitle": "Ask the customer for missing details",
+    "askWhat": "What's missing?",
+    "askSend": "Send to the customer",
+    "askSent": "Sent. The customer will be notified.",
+    "editTitle": "Update the brief",
+    "editSave": "Save the brief",
+    "editSaved": "Brief updated; the business was notified.",
+    "infoBanner": "The business asked for more details:",
+    "e_note": "Write what's missing (at least 3 characters).",
+    "e_closed": "The order is no longer open for changes.",
+    "e_forbidden": "Not allowed.",
+    "e_failed": "That didn't work. Try again.",
+    "e_incomplete": "Fill in the marked required fields.",
+    "evInfo": "The business asked for more details",
+    "evUpdated": "The brief was updated",
+    "draftRestored": "We restored the draft you started.",
+    "draftClear": "Clear draft"
   }
 }

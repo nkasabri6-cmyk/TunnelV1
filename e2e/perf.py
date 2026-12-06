@@ -3,6 +3,7 @@ checks budgets: server response, Largest Contentful Paint, layout shift and the 
 Run: DEMO_ACCESS_KEY=<key> python3 e2e/perf.py   (numbers are printed; exits non-zero over budget)"""
 import gzip, os, sys
 from playwright.sync_api import sync_playwright
+import hydration
 
 BASE = os.environ.get("BASE", "http://localhost:3000")
 KEY = os.environ.get("DEMO_ACCESS_KEY", "")
@@ -16,7 +17,7 @@ with sync_playwright() as p:
       new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true });"""
     def fresh():  # a new phone profile per page: empty cache, slower CPU
         ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
-        pg = ctx.new_page()
+        pg = ctx.new_page(); hydration.install(pg)
         if KEY: pg.goto(f"{BASE}/api/demo/enter?key={KEY}", wait_until="networkidle")
         ctx.new_cdp_session(pg).send("Emulation.setCPUThrottlingRate", {"rate": 4})
         pg.add_init_script(INIT)

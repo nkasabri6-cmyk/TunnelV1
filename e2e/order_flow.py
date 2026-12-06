@@ -3,6 +3,7 @@
 Needs the demo build (TUNNEL_ENV=demo) and the demo seed. Run: DEMO_ACCESS_KEY=<key> python3 e2e/order_flow.py"""
 import os, re, time
 from playwright.sync_api import sync_playwright, expect
+import hydration
 
 BASE = os.environ.get("BASE", "http://localhost:3000")
 KEY = os.environ.get("DEMO_ACCESS_KEY", "")
@@ -25,7 +26,7 @@ PDF = b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Page
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
-    pg = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True).new_page()
+    pg = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True).new_page(); hydration.install(pg)
     errors = []; pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(f"{BASE}/api/demo/enter?key={KEY}", wait_until="networkidle")
 

@@ -5,6 +5,7 @@ Uses a throwaway account made with the local service key. Run (local stack):
   set -a; . ./.env.local.e2e; set +a; DEMO_ACCESS_KEY=<key> python3 e2e/mfa.py"""
 import base64, hashlib, hmac, json, os, struct, time, urllib.error, urllib.request
 from playwright.sync_api import sync_playwright, expect
+import hydration
 
 BASE = os.environ.get("BASE", "http://localhost:3000")
 KEY = os.environ.get("DEMO_ACCESS_KEY", "")
@@ -29,7 +30,7 @@ urllib.request.urlopen(req).read()
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
-    ctx = b.new_context(viewport={"width": 390, "height": 844}); pg = ctx.new_page()
+    ctx = b.new_context(viewport={"width": 390, "height": 844}); pg = ctx.new_page(); hydration.install(pg)
     errors = []; pg.on("pageerror", lambda e: errors.append(str(e)))
     if KEY: pg.goto(f"{BASE}/api/demo/enter?key={KEY}", wait_until="networkidle")
     def login():

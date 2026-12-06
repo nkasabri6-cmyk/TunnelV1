@@ -7,6 +7,7 @@ Run: python3 e2e/marketplace_files.py
 """
 import os, re, tempfile, time
 from playwright.sync_api import sync_playwright, expect
+import hydration
 
 BASE = os.environ.get("BASE", "http://localhost:3000")
 RUN = str(int(time.time()))[-6:]
@@ -80,7 +81,7 @@ with sync_playwright() as p:
     pages = []
     def ctx():
         c = browser.new_context(viewport={"width": 1366, "height": 950})
-        pg = c.new_page()
+        pg = c.new_page(); hydration.install(pg)
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pages.append(pg)
         return pg

@@ -4,6 +4,7 @@ and tapping a notification opens its page; outside the app nothing happens. Run 
   set -a; . ./.env.local.e2e; set +a; DEMO_ACCESS_KEY=<key> python3 e2e/native_bridge.py"""
 import json, os, time, urllib.request
 from playwright.sync_api import sync_playwright
+import hydration
 
 BASE = os.environ.get("BASE", "http://localhost:3000"); KEY = os.environ.get("DEMO_ACCESS_KEY", "")
 SB = os.environ["NEXT_PUBLIC_SUPABASE_URL"]; SR = os.environ["LOCAL_SERVICE_ROLE_KEY"]
@@ -23,7 +24,7 @@ FAKE = """window.__asked = 0; window.Capacitor = { isNativePlatform: () => true,
 window.__tap = (link) => window.Capacitor.Plugins.PushNotifications._l.pushNotificationActionPerformed({ notification: { data: { link } } });""" % TOKEN
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
-    app = b.new_context(viewport={"width": 390, "height": 844}); app.add_init_script(FAKE); pg = app.new_page()
+    app = b.new_context(viewport={"width": 390, "height": 844}); app.add_init_script(FAKE); pg = app.new_page(); hydration.install(pg)
     pg.goto(f"{BASE}/api/demo/enter?key={KEY}", wait_until="networkidle")
     pg.goto(f"{BASE}/", wait_until="networkidle"); pg.wait_for_timeout(500)
     ok(pg.evaluate("window.__asked") == 0, "not asked before signing in")

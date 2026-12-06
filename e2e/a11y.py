@@ -3,6 +3,7 @@ Arabic and English. Fails on any serious or critical violation (WCAG 2.1 A/AA ru
 Run: DEMO_ACCESS_KEY=<key> python3 e2e/a11y.py   (PAGES=/,/help to limit)"""
 import json, os, pathlib, sys
 from playwright.sync_api import sync_playwright
+import hydration
 
 BASE = os.environ.get("BASE", "http://localhost:3000")
 KEY = os.environ.get("DEMO_ACCESS_KEY", "")
@@ -17,7 +18,7 @@ found = []; pages = 0
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
-    ctx = b.new_context(viewport={"width": 1280, "height": 900}); pg = ctx.new_page()
+    ctx = b.new_context(viewport={"width": 1280, "height": 900}); pg = ctx.new_page(); hydration.install(pg)
     if KEY: pg.goto(f"{BASE}/api/demo/enter?key={KEY}", wait_until="networkidle")
     def be(name):
         pg.goto(f"{BASE}/demo", wait_until="networkidle")

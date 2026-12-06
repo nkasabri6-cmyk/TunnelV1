@@ -2,6 +2,7 @@
 Run: BASE=http://localhost:3000 python3 e2e/auth.py"""
 import os, re, time
 from playwright.sync_api import sync_playwright
+import hydration
 
 BASE = os.environ.get("BASE", "http://localhost:3000")
 RUN = str(int(time.time()))
@@ -13,7 +14,7 @@ def ok(c, label):
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
-    pg = b.new_context(viewport={"width": 1280, "height": 900}).new_page()
+    pg = b.new_context(viewport={"width": 1280, "height": 900}).new_page(); hydration.install(pg)
     # two-way choice
     pg.goto(f"{BASE}/en/signup", wait_until="networkidle")
     ok(pg.get_by_role("link", name=re.compile("I'm a customer")).is_visible(), "customer choice shown")

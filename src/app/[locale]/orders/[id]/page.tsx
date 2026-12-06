@@ -9,6 +9,8 @@ import { IconArrowBack, IconChat, IconCheck } from "@/components/ui/icons";
 import { OrderActions } from "@/components/orders/order-actions";
 import { ProofCard } from "@/components/orders/proof-card";
 import { OrderTimeline } from "@/components/orders/timeline";
+import { BriefEditor } from "@/components/orders/brief-info";
+import type { BriefAnswers, BriefField } from "@/components/orders/brief-form";
 import { FileList } from "@/components/files/file-list";
 import { FileUploader } from "@/components/files/file-uploader";
 import { ReviewForm } from "@/components/social/forms";
@@ -42,7 +44,7 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
   const { data: o } = await supabase.from("orders").select("*").eq("id", id).in("buyer_org_id", ws.map((w) => w.id)).maybeSingle();
   if (!o) notFound();
   const [{ data: items }, { data: names }, { data: page }, { data: proofs }, { data: decisions, error: decisionsError }, { data: review }, { data: events }] = await Promise.all([
-    supabase.from("order_items").select("id,title,selection,price,spec_snapshot,offering_id,offerings(cover_path)").eq("order_id", id),
+    supabase.from("order_items").select("id,title,selection,price,spec_snapshot,offering_id,category_id,brief,offerings(cover_path)").eq("order_id", id),
     supabase.rpc("org_display_names", { p_ids: [o.vendor_org_id] }),
     supabase.from("vendor_pages").select("logo_path").eq("org_id", o.vendor_org_id).maybeSingle(),
     supabase.from("file_assets").select("id,name,created_at").eq("entity_type", "order").eq("entity_id", id).eq("purpose", "proof").is("deleted_at", null).order("created_at", { ascending: false }),
@@ -65,6 +67,19 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
   const buyer = ws.find((w) => w.id === o.buyer_org_id)!;
   const reason = (events ?? []).find((e) => e.to_status === o.status && e.note && !/^(payment|file|proof|work):/.test(e.note))?.note;
   const money = (a: number) => <span dir="ltr">{shekel(a, locale)}</span>;
+  // 9.9: the customer completes the brief while the order is being prepared; a business request is shown on top
+  const editable = ["pending_vendor", "accepted", "in_production"].includes(o.status);
+  const sorted = [...(events ?? [])].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const lastAsk = sorted.filter((e) => e.note?.startsWith("brief:info_requested:")).pop();
+  const answered = lastAsk && sorted.some((e) => e.note === "brief:updated" && e.created_at > lastAsk.created_at);
+  const infoAsked = editable && !!lastAsk && !answered;
+  const infoNote = lastAsk?.note?.split("\n").slice(1).join("\n") ?? "";
+  const tbi = await getTranslations("briefInfo");
+  const briefs = new Map<string, BriefField[]>();
+  if (editable) await Promise.all((items ?? []).map(async (i) => {
+    const { data: tpl } = await supabase.rpc("brief_for_category", { p_category: (i as { category_id: string }).category_id });
+    briefs.set(i.id, ((tpl as { fields?: BriefField[] } | null)?.fields ?? []));
+  }));
   // steps the business opened for this order (counts only; internal tasks stay private)
   const { data: progress } = await supabase.rpc("order_progress", { p_order: o.id });
   const prog = progress as { total: number; done: number } | null;
@@ -132,6 +147,9 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
           {moves.length > 0 && <OrderActions orderId={o.id} moves={moves} outdoor={o.source === "outdoor"} />}
 
           {/* What was ordered */}
+          {infoAsked && (
+            <p role="status" className="rounded-[20px] bg-[#D7EFFF] p-4 text-[#351E28]" data-testid="info-banner"><span className="font-bold">{tbi("infoBanner")}</span> <span className="whitespace-pre-line" dir="auto">{infoNote}</span></p>
+          )}
           <section aria-labelledby="items" className="rounded-[24px] bg-paper p-5 ring-1 ring-line">
             <h2 id="items" className="text-lg font-extrabold">{t("whatOrdered")}</h2>
             <ul className="mt-3 grid gap-4">
@@ -149,6 +167,9 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
                       </p>
                     </div>
                     <span className="font-bold">{money(i.price)}</span>
+                    {editable && (briefs.get(i.id)?.length ?? 0) > 0 && (
+                      <div className="col-span-3"><BriefEditor itemId={i.id} fields={briefs.get(i.id)!} initial={(i.brief ?? {}) as BriefAnswers} open={infoAsked} /></div>
+                    )}
                   </li>
                 );
               })}

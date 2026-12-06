@@ -4,6 +4,7 @@ can open it; stops sharing and the designer loses it; the reviewer adds a photo 
 on the business page. Run: DEMO_ACCESS_KEY=<key> python3 e2e/brand_center.py"""
 import os, re, tempfile, time
 from playwright.sync_api import sync_playwright, expect
+import hydration
 
 BASE = os.environ.get("BASE", "http://localhost:3000")
 KEY = os.environ.get("DEMO_ACCESS_KEY", "")
@@ -22,13 +23,14 @@ def ok(c, msg):
 tmp = tempfile.mkdtemp()
 PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
                     "1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082")
-logo = os.path.join(tmp, "bakery-logo.png"); open(logo, "wb").write(PNG)
-font = os.path.join(tmp, "Bakery-Sans.woff2"); open(font, "wb").write(b"wOF2\x00\x01\x00\x00" + b"\x00" * 120)
+RUN = str(int(__import__("time").time()))[-6:]  # per-run file names keep reruns independent
+logo = os.path.join(tmp, f"bakery-logo-{RUN}.png"); open(logo, "wb").write(PNG)
+font = os.path.join(tmp, f"Bakery-Sans-{RUN}.woff2"); open(font, "wb").write(b"wOF2\x00\x01\x00\x00" + b"\x00" * 120)
 photo = os.path.join(tmp, "result.png"); open(photo, "wb").write(PNG)
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
-    ctx = b.new_context(viewport={"width": 1280, "height": 900}); pg = ctx.new_page()
+    ctx = b.new_context(viewport={"width": 1280, "height": 900}); pg = ctx.new_page(); hydration.install(pg)
     errors = []; pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(f"{BASE}/api/demo/enter?key={KEY}", wait_until="networkidle")
     def be(name):
@@ -47,10 +49,12 @@ with sync_playwright() as p:
     seen(br.get_by_text("Frank Ruhl Libre"), "brand fonts")
     seen(br.get_by_text("הלוגו תמיד על רקע בהיר"), "guidelines")
     files = pg.get_by_test_id("brand-files")
-    seen(files.get_by_text("עוד אין קבצים למותג."), "no invented files")
+    # a fresh demo has no brand files; on a rerun only the files this test uploads may be there
+    names = [t.strip() for t in files.locator("li").all_inner_texts()]
+    ok(files.get_by_text("עוד אין קבצים למותג.").count() == 1 or all(("bakery-logo" in n or "Bakery-Sans" in n) for n in names), "no invented files")
     files.locator("input[type=file]").set_input_files([logo, font])
-    expect(files.get_by_text("bakery-logo.png")).to_be_visible(timeout=30000); ok(True, "")
-    expect(files.get_by_text("Bakery-Sans.woff2")).to_be_visible(timeout=30000); ok(True, "")
+    expect(files.get_by_text(f"bakery-logo-{RUN}.png").first).to_be_visible(timeout=30000); ok(True, "")
+    expect(files.get_by_text(f"Bakery-Sans-{RUN}.woff2").first).to_be_visible(timeout=30000); ok(True, "")
     seen(files.get_by_text("FONT"), "font file recognised")
     ed = pg.get_by_test_id("edit-brand"); ed.locator("summary").click()
     ed.get_by_label("טון דיבור").fill("חם ומשפחתי")
@@ -63,7 +67,7 @@ with sync_playwright() as p:
     expect(nb.get_by_role("status")).to_have_text(re.compile("צבע לא תקין"), timeout=20000); ok(True, "")
     nb.get_by_label("צבעים (HEX, מופרדים בפסיק)").fill("#E8B4BC, #351E28")
     nb.get_by_role("button", name="יצירת מותג").click()
-    pg.wait_for_timeout(1500); pg.reload(wait_until="networkidle")
+    hydration.reload_until(pg, lambda: pg.get_by_role("link", name=re.compile("קו קינוחים")))
     seen(pg.get_by_role("link", name=re.compile("קו קינוחים")), "second brand listed")
 
     # ---------------- share the logo on the order with the designer
@@ -73,17 +77,17 @@ with sync_playwright() as p:
     oid = pg.url.rstrip("/").split("/")[-1]
     ob = pg.get_by_test_id("order-brand")
     sh = ob.get_by_test_id("share-brand")
-    sh.locator("label").filter(has_text="bakery-logo").locator("input").check()
+    sh.locator("label").filter(has_text=f"bakery-logo-{RUN}").locator("input").check()
     sh.get_by_role("button", name="שיתוף עם העסק").click()
-    pg.wait_for_timeout(1500); pg.reload(wait_until="networkidle")
-    seen(pg.get_by_test_id("shared-brand-files").get_by_text("bakery-logo"), "logo shared on the order")
+    hydration.reload_until(pg, lambda: pg.get_by_test_id("shared-brand-files").get_by_text(f"bakery-logo-{RUN}"))
+    seen(pg.get_by_test_id("shared-brand-files").get_by_text(f"bakery-logo-{RUN}"), "logo shared on the order")
     seen(pg.get_by_text("שותפו 1 קבצי מותג"), "timeline entry")
 
     be("נור חטיב")
     pg.goto(f"{BASE}/he/app/nour-design-demo/orders/{oid}", wait_until="networkidle")
     sb = pg.get_by_test_id("shared-brand-files")
-    seen(sb.get_by_text("bakery-logo"), "designer sees the shared logo")
-    ok(sb.get_by_text("Bakery-Sans").count() == 0, "designer doesn't see unshared files")
+    seen(sb.get_by_text(f"bakery-logo-{RUN}"), "designer sees the shared logo")
+    ok(sb.get_by_text(f"Bakery-Sans-{RUN}").count() == 0, "designer doesn't see unshared files")
     href = sb.locator("a").first.get_attribute("href")
     r = pg.request.get(BASE + href)
     ok(r.status == 200, f"designer can open the shared file ({r.status})")

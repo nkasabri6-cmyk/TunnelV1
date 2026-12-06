@@ -4,6 +4,7 @@ a customer blocks a conversation and the business can no longer write there unti
 business and product pages. Run: DEMO_ACCESS_KEY=<key> python3 e2e/trust.py"""
 import os, re, time
 from playwright.sync_api import sync_playwright, expect
+import hydration
 
 BASE = os.environ.get("BASE", "http://localhost:3000")
 KEY = os.environ.get("DEMO_ACCESS_KEY", "")
@@ -28,7 +29,7 @@ def report(scope, reason, note=None):
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
-    pg = b.new_context(viewport={"width": 1280, "height": 900}).new_page()
+    pg = b.new_context(viewport={"width": 1280, "height": 900}).new_page(); hydration.install(pg)
     errors = []; pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(f"{BASE}/api/demo/enter?key={KEY}", wait_until="networkidle")
     def be(name):

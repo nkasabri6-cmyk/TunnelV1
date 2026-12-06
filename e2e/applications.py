@@ -4,6 +4,7 @@ Bypass checks: no account before the invite, a stranger can't redeem, a used/old
 Production mode, local database (auth.signup_open may be on or off). Run: BASE=http://localhost:3000 python3 e2e/applications.py"""
 import os, re, time
 from playwright.sync_api import sync_playwright, expect
+import hydration
 
 BASE = os.environ.get("BASE", "http://localhost:3000")
 RUN = str(int(time.time()))
@@ -31,7 +32,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     email = f"studio-{RUN}@apply.test"
     # ---- 1. apply without an account
-    pg = b.new_context(viewport={"width": 1280, "height": 900}).new_page()
+    pg = b.new_context(viewport={"width": 1280, "height": 900}).new_page(); hydration.install(pg)
     pg.goto(f"{BASE}/en/sell", wait_until="networkidle")
     seen(pg.get_by_role("heading", name="Join TUNNEL as a business"), "application page")
     pg.get_by_label("Business name").fill(f"Studio {RUN}"); pg.get_by_label("Contact name").fill("Dana Apply")

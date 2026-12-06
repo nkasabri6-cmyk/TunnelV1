@@ -68,9 +68,9 @@
   "id": "6",
   "title": "Marketplace — כל עולם השיווק",
   "counts": {
-   "done": 3,
+   "done": 17,
    "built": 0,
-   "partial": 16,
+   "partial": 2,
    "db": 0,
    "external": 0,
    "missing": 0
@@ -107,12 +107,12 @@
   "id": "9",
   "title": "Creative Brief Engine",
   "counts": {
-   "done": 2,
+   "done": 4,
    "built": 6,
    "partial": 1,
    "db": 0,
    "external": 0,
-   "missing": 2
+   "missing": 0
   },
   "total": 11
  },

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { InfoRequestForm } from "@/components/orders/brief-info";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -96,6 +97,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
               ))}
             </ul>
           </section>
+          {side === "vendor" && can("orders.manage") && !["completed", "cancelled", "declined", "delivered", "shipped"].includes(o.status) && <InfoRequestForm orderId={o.id} />}
           {side === "vendor" && <OrderWork ws={ws} order={o} locale={locale} canManage={can("projects.manage")} />}
           <OrderVersions order={o.id} side={side} />
           {(await hasBrandCenter()) && <OrderBrandFiles orderId={o.id} buyerOrgId={o.buyer_org_id} side={side === "vendor" ? "vendor" : "buyer"} open={!["declined", "cancelled", "completed"].includes(o.status)} />}

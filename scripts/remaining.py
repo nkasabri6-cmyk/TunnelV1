@@ -7,7 +7,8 @@ groups = {"needs_e2e": [], "external": [], "approval": [], "independent": []}
 for line in (root / "docs/requirements/MASTER-TRACKER.md").read_text().splitlines():
     if not re.match(r"^\| [0-9XYZ]+\.[0-9]+ ", line): continue
     c = [x.strip() for x in line.strip().strip("|").split("|")]
-    if len(c) < 5 or c[2] == "✅": continue
+    if len(c) < 3 or c[2] == "✅": continue
+    if len(c) < 5: c = c + [""] * (5 - len(c)); c[4] = c[3]  # section 33 (final report) has 4 columns: the note is in the 4th
     miss, ext = c[4], (c[6] if len(c) > 6 else "")
     key = "needs_e2e" if c[2] == "🟢" else "external" if ("🔌" in ext or "🔌" in c[2] or EXT.search(miss + " " + ext)) else "approval" if re.search(r"אישור|Production", miss) else "independent"
     groups[key].append((c[0], c[1][:90], c[2], miss[:140]))

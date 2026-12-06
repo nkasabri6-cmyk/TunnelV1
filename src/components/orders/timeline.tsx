@@ -7,6 +7,7 @@ export type OrderEvent = { id: string; to_status: string | null; note: string | 
 /** Order history: status changes, files and proof decisions, oldest first. Shared by the customer and business views. */
 export async function OrderTimeline({ events, tone = "blue", hideEvidence = false }: { events: OrderEvent[]; tone?: "blue" | "wine"; hideEvidence?: boolean }) {
   const [t, tf, ta, tw, tp, format, locale, tst, tb] = await Promise.all([getTranslations("orders"), getTranslations("files"), getTranslations("app"), getTranslations("work"), getTranslations("pay"), getFormatter(), getLocale(), getTranslations("stages"), getTranslations("brandCenter")]);
+  const tbi = await getTranslations("briefInfo");
   // the customer of an outdoor order sees installation photos only after the company approves them (Files section), not as raw upload events
   const list = [...events].filter((e) => !(hideEvidence && e.note?.startsWith("file:evidence:"))).sort((a, b) => a.created_at.localeCompare(b.created_at));
   const split = (note: string) => { const [, kind, ...rest] = note.split(":"); return { kind, rest: rest.join(":") }; };
@@ -17,6 +18,11 @@ export async function OrderTimeline({ events, tone = "blue", hideEvidence = fals
         if (e.note?.startsWith("file:fix_requested:")) {
           const [head, ...note] = e.note.split("\n");
           body = <p><span className="font-semibold">{tf("event_fix_requested")}</span> <FileName name={head.slice(19)} />{note.length > 0 && <span className="block whitespace-pre-line" dir="auto">{note.join("\n")}</span>}</p>;
+        } else if (e.note?.startsWith("brief:info_requested:")) {
+          const [, ...note] = e.note.split("\n");
+          body = <p><span className="font-semibold">{tbi("evInfo")}</span>{note.length > 0 && <span className="block whitespace-pre-line" dir="auto">{note.join("\n")}</span>}</p>;
+        } else if (e.note === "brief:updated") {
+          body = <p className="font-semibold">{tbi("evUpdated")}</p>;
         } else if (e.note?.startsWith("file:")) {
           const { kind, rest } = split(e.note);
           body = <p><span className="font-semibold">{tf(`event_${kind}`)}</span> <FileName name={rest} /></p>;

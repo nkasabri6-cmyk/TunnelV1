@@ -3,7 +3,7 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Configurator } from "@/components/catalog/configurator";
-import { BriefForm, briefErrors, type BriefAnswers, type BriefField } from "@/components/orders/brief-form";
+import { BriefForm, DraftNote, briefErrors, useBriefDraft, type BriefField } from "@/components/orders/brief-form";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { addToCart } from "@/lib/actions/orders";
@@ -19,7 +19,7 @@ export function ProductPurchase({
 }) {
   const t = useTranslations("store");
   const to = useTranslations("orders");
-  const [brief, setBrief] = useState<BriefAnswers>({});
+  const [brief, setBrief, draftRestored, clearDraft] = useBriefDraft(`offering:${offeringId}`);
   const [showErrors, setShowErrors] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
   const [pending, start] = useTransition();
@@ -45,7 +45,7 @@ export function ProductPurchase({
           {ordersOpen && briefFields.length > 0 && (
             <details className="group rounded-[var(--radius-field)] border border-line bg-paper/60 p-4" open={showErrors && errs.length > 0}>
               <summary className="cursor-pointer font-bold">{to("briefTitle")} {errs.length > 0 && <span className="ms-2 text-sm font-normal text-ink-soft">{to("briefRequired", { count: errs.length })}</span>}</summary>
-              <div className="mt-4"><BriefForm fields={briefFields} value={brief} onChange={setBrief} errors={showErrors ? errs : []} /></div>
+              <div className="mt-4 grid gap-3">{draftRestored && <DraftNote onClear={clearDraft} />}<BriefForm fields={briefFields} value={brief} onChange={setBrief} errors={showErrors ? errs : []} /></div>
             </details>
           )}
           {msg && <Notice tone={msg.tone}>{msg.text} {msg.tone === "ok" && <Link href="/cart" className="font-semibold underline">{to("goToCart")}</Link>}</Notice>}
@@ -55,6 +55,7 @@ export function ProductPurchase({
                 if (errs.length) { setShowErrors(true); return; }
                 start(async () => {
                   const r = await addToCart({ offeringId, selection: booking && day ? { ...sel, date: day } : sel, brief });
+                  if (r?.ok) clearDraft();
                   setMsg(r?.ok ? { tone: "ok", text: to("added") } : { tone: "bad", text: to(`err_${r?.error ?? "generic"}`) });
                 });
               }}>{to("addToCart")}</Button>

@@ -3,7 +3,7 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { createQuoteRequest } from "@/lib/actions/orders";
-import { BriefForm, briefErrors, type BriefAnswers, type BriefField } from "./brief-form";
+import { BriefForm, DraftNote, briefErrors, useBriefDraft, type BriefField } from "./brief-form";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 
@@ -17,7 +17,7 @@ export function RfqForm({ orgId, orgSlug, categories, categoryId, offeringId, ve
   const router = useRouter();
   const pathname = usePathname();
   const [title, setTitle] = useState("");
-  const [brief, setBrief] = useState<BriefAnswers>({});
+  const [brief, setBrief, draftRestored, clearDraft] = useBriefDraft(`rfq:${categoryId}`);
   const [bmin, setBmin] = useState(""); const [bmax, setBmax] = useState(""); const [date, setDate] = useState("");
   const [show, setShow] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -34,6 +34,7 @@ export function RfqForm({ orgId, orgSlug, categories, categoryId, offeringId, ve
         </select></label>
       <label className="grid gap-1.5"><span className="font-semibold">{t("rfqTitle")}</span>
         <input className={control} value={title} maxLength={140} onChange={(e) => setTitle(e.target.value)} aria-invalid={show && title.trim().length < 3} /></label>
+      {draftRestored && <DraftNote onClear={clearDraft} />}
       <BriefForm fields={fields} value={brief} onChange={setBrief} errors={show ? errs : []} />
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="grid gap-1.5"><span className="font-semibold">{t("budgetMin")}</span><input className={control} type="number" min={0} dir="ltr" value={bmin} onChange={(e) => setBmin(e.target.value)} /></label>
@@ -44,9 +45,10 @@ export function RfqForm({ orgId, orgSlug, categories, categoryId, offeringId, ve
         setShow(true);
         if (errs.length || title.trim().length < 3) return;
         start(async () => {
+          const sent = brief; clearDraft();
           const r = await createQuoteRequest({ orgId, orgSlug, categoryId, offeringId, vendorId: vendor?.id ?? null, title, brief,
             budgetMin: bmin ? Math.round(Number(bmin) * 100) : null, budgetMax: bmax ? Math.round(Number(bmax) * 100) : null, neededBy: date || null, customer });
-          if (r?.error) setErr(r.error);
+          if (r?.error) { setErr(r.error); setBrief(sent); }
         });
       }}>{t("sendRfq")}</Button>
     </div>

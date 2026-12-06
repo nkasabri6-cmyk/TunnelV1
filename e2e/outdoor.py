@@ -5,6 +5,7 @@ Excel/CSV import, CSV export, fault for the field crew, reports → installer se
 Run: DEMO_ACCESS_KEY=<key> python3 e2e/outdoor.py"""
 import os, re, tempfile
 from playwright.sync_api import sync_playwright, expect
+import hydration
 
 BASE = os.environ.get("BASE", "http://localhost:3000")
 KEY = os.environ.get("DEMO_ACCESS_KEY", "")
@@ -24,7 +25,7 @@ def seen(loc, msg, timeout=20000):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
     ctx = b.new_context(viewport={"width": 1366, "height": 900})
-    pg = ctx.new_page()
+    pg = ctx.new_page(); hydration.install(pg)
     errors = []; pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(f"{BASE}/api/demo/enter?key={KEY}", wait_until="networkidle")
     def be(name):

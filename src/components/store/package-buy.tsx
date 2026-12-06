@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { BriefForm, briefErrors, type BriefAnswers, type BriefField } from "@/components/orders/brief-form";
+import { BriefForm, DraftNote, briefErrors, useBriefDraft, type BriefField } from "@/components/orders/brief-form";
 import { Button, buttonClass } from "@/components/ui/button";
 import { addPackageToCart } from "@/lib/actions/store";
 
@@ -13,7 +13,7 @@ import { addPackageToCart } from "@/lib/actions/store";
 export function PackageBuy({ pkg, fields, signedIn, loginHref }: { pkg: string; fields: BriefField[]; signedIn: boolean; loginHref: string }) {
   const t = useTranslations("store");
   const [open, setOpen] = useState(false);
-  const [brief, setBrief] = useState<BriefAnswers>({});
+  const [brief, setBrief, draftRestored, clearDraft] = useBriefDraft(`package:${pkg}`);
   const [show, setShow] = useState(false);
   const [msg, setMsg] = useState<{ ok?: boolean; error?: string } | null>(null);
   const [pending, start] = useTransition();
@@ -26,7 +26,7 @@ export function PackageBuy({ pkg, fields, signedIn, loginHref }: { pkg: string; 
   const errs = briefErrors(fields, brief);
   const submit = () => {
     if (errs.length) { setShow(true); setOpen(true); return; }
-    start(async () => setMsg(await addPackageToCart({ pkg, brief })));
+    start(async () => { const r = await addPackageToCart({ pkg, brief }); if (r?.ok) clearDraft(); setMsg(r); });
   };
   return (
     <div className="grid gap-3" data-testid="package-buy">
@@ -34,6 +34,7 @@ export function PackageBuy({ pkg, fields, signedIn, loginHref }: { pkg: string; 
         <fieldset className="grid gap-2 rounded-[16px] bg-cream p-4">
           <legend className="sr-only">{t("pkgBriefTitle")}</legend>
           <p className="font-semibold">{t("pkgBriefTitle")}</p>
+          {draftRestored && <DraftNote onClear={clearDraft} />}
           <BriefForm fields={fields} value={brief} onChange={setBrief} errors={show ? errs : []} />
         </fieldset>
       )}

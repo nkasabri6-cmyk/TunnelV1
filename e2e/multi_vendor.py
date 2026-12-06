@@ -5,6 +5,7 @@ default), and the future rule does not apply yet. Needs the local stack. Run:
   set -a; . ./.env.local.e2e; set +a; DEMO_ACCESS_KEY=<key> python3 e2e/multi_vendor.py"""
 import datetime, json, os, re, time, urllib.request
 from playwright.sync_api import sync_playwright, expect
+import hydration
 
 BASE = os.environ.get("BASE", "http://localhost:3000"); KEY = os.environ.get("DEMO_ACCESS_KEY", "")
 SB = os.environ["NEXT_PUBLIC_SUPABASE_URL"]; SR = os.environ["LOCAL_SERVICE_ROLE_KEY"]
@@ -20,7 +21,7 @@ def svc(method, path, body=None):
 today = datetime.date.today(); later = today + datetime.timedelta(days=30)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
-    pg = b.new_context(viewport={"width": 1280, "height": 900}).new_page()
+    pg = b.new_context(viewport={"width": 1280, "height": 900}).new_page(); hydration.install(pg)
     errors = []; pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(f"{BASE}/api/demo/enter?key={KEY}", wait_until="networkidle")
     def be(name):

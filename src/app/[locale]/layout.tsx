@@ -9,6 +9,7 @@ import { DemoDock } from "@/components/demo/demo-dock";
 import { getBrand } from "@/lib/brand";
 import { RegisterSW } from "@/components/pwa/register-sw";
 import { NativeBridge } from "@/components/pwa/native-bridge";
+import { HydrationMark } from "@/components/site/hydration-mark";
 import { getUser } from "@/lib/session";
 import "@fontsource-variable/rubik/wght.css";
 import "@fontsource/titan-one/latin-400.css";
@@ -57,6 +58,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           {children}
           <DemoDock />
         </NextIntlClientProvider>
+        <HydrationMark />
       </body>
     </html>
   );
