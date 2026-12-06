@@ -346,6 +346,65 @@
         }
       },
       "options": []
+    },
+    "box": {
+      "pricing": {
+        "mode": "configurable",
+        "unit": "box",
+        "setup_fee": 5000,
+        "tiers": [
+          {
+            "min_qty": 1,
+            "unit_price": 1000
+          }
+        ],
+        "quantity": {
+          "min": 100,
+          "max": 5000,
+          "step": 100
+        },
+        "dimensions": {
+          "min_w": 5,
+          "max_w": 60,
+          "min_h": 5,
+          "max_h": 60,
+          "min_d": 2,
+          "max_d": 40
+        }
+      },
+      "options": []
+    },
+    "booklet_formula": {
+      "pricing": {
+        "mode": "configurable",
+        "unit": "piece",
+        "formula": "max(qty * 12 + pages * qty * 0.5, 30000) + 1500 * lam",
+        "quantity": {
+          "min": 50,
+          "max": 1000,
+          "step": 50
+        }
+      },
+      "options": [
+        {
+          "key": "pages",
+          "type": "number",
+          "required": true,
+          "min": 4,
+          "max": 64,
+          "step": 4,
+          "label": {
+            "he": "עמודים"
+          }
+        },
+        {
+          "key": "lam",
+          "type": "boolean",
+          "label": {
+            "he": "למינציה"
+          }
+        }
+      ]
     }
   },
   "cases": [
@@ -672,6 +731,69 @@
       "expect": {
         "total": 4000,
         "lead_days": 1
+      }
+    },
+    {
+      "name": "box: unfolded surface 2(wh+wd+hd) × qty × price per m² + setup",
+      "config": "box",
+      "sel": {
+        "quantity": 100,
+        "width": 20,
+        "height": 10,
+        "depth": 5
+      },
+      "lead": 3,
+      "expect": {
+        "total": 12000,
+        "lead_days": 3
+      }
+    },
+    {
+      "name": "box: depth required and in range",
+      "config": "box",
+      "sel": {
+        "quantity": 100,
+        "width": 20,
+        "height": 10,
+        "depth": 1
+      },
+      "lead": 3,
+      "expect": {
+        "errors": [
+          "depth"
+        ]
+      }
+    },
+    {
+      "name": "formula: minimum and a yes/no option",
+      "config": "booklet_formula",
+      "sel": {
+        "quantity": 100,
+        "options": {
+          "pages": 16,
+          "lam": true
+        }
+      },
+      "lead": 2,
+      "expect": {
+        "total": 31500,
+        "lead_days": 2
+      }
+    },
+    {
+      "name": "formula: per page above the minimum",
+      "config": "booklet_formula",
+      "sel": {
+        "quantity": 1000,
+        "options": {
+          "pages": 64,
+          "lam": false
+        }
+      },
+      "lead": 2,
+      "expect": {
+        "total": 44000,
+        "lead_days": 2
       }
     }
   ]

@@ -10,7 +10,7 @@ const pick = (l: L10n | undefined, locale: Locale) => (l ? l[locale] || l.he || 
 
 /** Turns a stored selection into readable "label: value" pairs using the snapshot taken when the order was placed. */
 export function describeSelection(
-  selection: { quantity?: number; width?: number; height?: number; date?: string; options?: Record<string, unknown>;
+  selection: { quantity?: number; width?: number; height?: number; depth?: number; date?: string; options?: Record<string, unknown>;
     outdoor?: boolean; code?: string; city?: string; starts?: string; ends?: string; days?: number; print?: boolean; install?: boolean },
   spec: SpecSnapshot, locale: Locale, words: { quantity: string; size: string; yes: string; date?: string; period?: string; site?: string; print?: string; install?: string },
 ): { label: string; value: string }[] {
@@ -28,7 +28,7 @@ export function describeSelection(
     out.push({ label: words.date ?? "📅", value: new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${selection.date}T00:00:00Z`)) });
   }
   if (selection.quantity !== undefined) out.push({ label: words.quantity, value: nf.format(selection.quantity) });
-  if (selection.width !== undefined) out.push({ label: words.size, value: `${nf.format(selection.width)}${selection.height !== undefined ? ` × ${nf.format(selection.height)}` : ""} cm` });
+  if (selection.width !== undefined) out.push({ label: words.size, value: `${nf.format(selection.width)}${selection.height !== undefined ? ` × ${nf.format(selection.height)}` : ""}${selection.depth !== undefined ? ` × ${nf.format(selection.depth)}` : ""} cm` });
   for (const [key, raw] of Object.entries(selection.options ?? {})) {
     if (raw === undefined || raw === "" || raw === false) continue;
     const opt = spec.options?.find((o) => o.key === key);

@@ -13,7 +13,8 @@ export function initialSelection(config: OfferingConfig): Selections {
     if (o.type === "number" && o.required) options[o.key] = o.min;
   }
   const d = config.pricing.dimensions;
-  return { quantity: config.pricing.quantity.presets?.[0] ?? config.pricing.quantity.min, width: d?.min_w, height: d?.min_h, options };
+  return { quantity: config.pricing.quantity.presets?.[0] ?? config.pricing.quantity.min, width: d?.min_w, height: d?.min_h,
+    ...(config.pricing.unit === "box" ? { depth: d?.min_d } : {}), options };
 }
 
 /** Live configurator. Price here is a preview; the server recomputes with compute_price() on order. */
@@ -79,11 +80,11 @@ export function Configurator({
         <fieldset className="grid gap-2.5">
           <legend className="mb-1 font-semibold">{t("size")}</legend>
           <div className="flex flex-wrap items-end gap-3" dir="ltr">
-            {((p.unit === "sqm" ? ["width", "height"] : ["width"]) as ("width" | "height")[]).map((dim) => (
+            {((p.unit === "box" ? ["width", "height", "depth"] : p.unit === "sqm" ? ["width", "height"] : ["width"]) as ("width" | "height" | "depth")[]).map((dim) => (
               <label key={dim} className="grid gap-1 text-sm">
                 <span>{t(dim)} ({t("cm")})</span>
                 <input type="number" inputMode="decimal" value={sel[dim] ?? ""} aria-invalid={err(dim)}
-                  min={dim === "width" ? p.dimensions!.min_w : p.dimensions!.min_h} max={dim === "width" ? p.dimensions!.max_w : p.dimensions!.max_h}
+                  min={dim === "width" ? p.dimensions!.min_w : dim === "height" ? p.dimensions!.min_h : p.dimensions!.min_d} max={dim === "width" ? p.dimensions!.max_w : dim === "height" ? p.dimensions!.max_h : p.dimensions!.max_d}
                   onChange={(e) => update({ ...sel, [dim]: e.target.value === "" ? undefined : Number(e.target.value) })}
                   className="h-10 w-28 rounded-[var(--radius-field)] border border-line bg-sheet px-3 text-center aria-[invalid=true]:border-bad" />
               </label>
@@ -92,6 +93,8 @@ export function Configurator({
           {(err("width") || err("height")) && (
             <p className="text-sm text-bad">{t("sizeHint", { w1: p.dimensions.min_w, w2: p.dimensions.max_w, h1: p.dimensions.min_h, h2: p.dimensions.max_h })}</p>
           )}
+          {err("depth") && <p className="text-sm text-bad">{t("depthHint", { d1: p.dimensions.min_d ?? 0, d2: p.dimensions.max_d ?? 0 })}</p>}
+          {p.unit === "box" && <p className="text-xs text-ink-soft">{t("boxNote")}</p>}
         </fieldset>
       )}
 
@@ -155,7 +158,7 @@ export function Configurator({
             </div>
           </>
         ) : (
-          <p className="text-ink-soft">{t("fixToPrice")}</p>
+          <p className="text-ink-soft">{err("formula") ? t("formulaError") : t("fixToPrice")}</p>
         )}
       </div>
       {children?.(sel, result.ok)}

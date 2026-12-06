@@ -39,6 +39,8 @@ with sync_playwright() as p:
         if rows: break
         time.sleep(0.5)
     ok(len(rows) == 1 and rows[0]["platform"] == "android" and rows[0]["profiles"]["email"] == "customer@demo.tunnel.test", f"token saved for the person: {rows}")
+    # the page may reload after sign-in; tap only once this page's app bridge is listening again
+    pg.wait_for_function("() => !!window.Capacitor.Plugins.PushNotifications._l.pushNotificationActionPerformed", timeout=15000)
     pg.evaluate("window.__tap('/orders')"); pg.wait_for_url(lambda u: "/orders" in u, timeout=15000); ok(True, "tapping a notification opens its page")
     pg.evaluate("window.__tap('https://evil.example/x')"); pg.wait_for_timeout(800); ok("evil.example" not in pg.url, "outside links from a notification are ignored")
     web = b.new_context(); wp = web.new_page(); wp.goto(f"{BASE}/api/demo/enter?key={KEY}", wait_until="networkidle")

@@ -486,7 +486,11 @@
     "withVat": "Incl. 18% VAT",
     "leadTime": "Estimated turnaround",
     "days": "{count, plural, one {1 business day} other {# business days}}",
-    "fixToPrice": "Complete your choices to see a price."
+    "fixToPrice": "Complete your choices to see a price.",
+    "depth": "Depth",
+    "depthHint": "Depth {d1}–{d2} cm.",
+    "boxNote": "Priced by the box's unfolded board area: 2 × (W×H + W×D + H×D).",
+    "formulaError": "No price can be worked out for this choice. Try other values or ask for a quote."
   },
   "store": {
     "from": "From",
@@ -821,7 +825,14 @@
     "translationsHint": "Optional. Without one, customers see the text in the language you wrote it in.",
     "preview": "What customers will see",
     "viewPublic": "View public page",
-    "deleteDraft": "Delete draft"
+    "deleteDraft": "Delete draft",
+    "unit_box": "Box (unfolded area)",
+    "dim_min_d": "Min depth (cm)",
+    "dim_max_d": "Max depth (cm)",
+    "formula": "Price formula (optional)",
+    "formulaHint": "Instead of tiers: the amount in agorot. Variables: qty, units, area (one piece), w / h / d (cm), and the keys of number or yes/no options. Operators: + − × / ( ) and min, max, ceil, floor, round.",
+    "formulaOk": "Formula OK. Example at the minimum quantity: {price}",
+    "formulaBad": "The formula isn't valid: check variable names, brackets and division by zero."
   },
   "brief": {
     "optional": "optional",

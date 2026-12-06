@@ -9,6 +9,7 @@
  * the final total is rounded half-up to whole agorot once, at the end.
  */
 import { z } from "zod";
+import { evalFormula } from "./formula";
 
 export type L10n = { he: string; ar?: string; en?: string };
 
@@ -46,7 +47,9 @@ const tier = z.object({ min_qty: z.number().positive(), unit_price: z.number().m
 export const offeringConfigSchema = z.object({
   pricing: z.object({
     mode: z.enum(["fixed", "configurable", "quote"]),
-    unit: z.enum(["piece", "sqm", "lm"]).default("piece"),
+    unit: z.enum(["piece", "sqm", "lm", "box"]).default("piece"),
+    /** 8.25: optional formula for the base amount (agorot) — see formula.ts. */
+    formula: z.string().trim().min(1).max(300).optional(),
     base_price: z.number().min(0).optional(),
     setup_fee: z.number().int().min(0).default(0),
     tiers: z.array(tier).max(30).default([]),
@@ -54,7 +57,8 @@ export const offeringConfigSchema = z.object({
       min: z.number().int().min(1), max: z.number().int().min(1), step: z.number().int().min(1).default(1),
       presets: z.array(z.number().int().positive()).max(12).default([]),
     }),
-    dimensions: z.object({ min_w: z.number().positive(), max_w: z.number().positive(), min_h: z.number().positive(), max_h: z.number().positive() }).optional(),
+    dimensions: z.object({ min_w: z.number().positive(), max_w: z.number().positive(), min_h: z.number().positive(), max_h: z.number().positive(),
+      min_d: z.number().positive().optional(), max_d: z.number().positive().optional() }).optional(),
     min_total: z.number().int().min(0).default(0),
   }),
   options: z.array(option).max(30).default([]),
@@ -71,7 +75,7 @@ export const offeringConfigSchema = z.object({
 });
 
 export type OfferingConfig = z.infer<typeof offeringConfigSchema>;
-export type Selections = { quantity?: number; width?: number; height?: number; date?: string; options?: Record<string, string | boolean | number> };
+export type Selections = { quantity?: number; width?: number; height?: number; depth?: number; date?: string; options?: Record<string, string | boolean | number> };
 
 export type PriceLine = { key: string; amount: number };
 export type PriceResult =
@@ -90,13 +94,14 @@ export function computePrice(config: OfferingConfig, sel: Selections, baseLeadDa
   if (!Number.isInteger(qty) || qty < p.quantity.min || qty > p.quantity.max || (qty - p.quantity.min) % p.quantity.step !== 0)
     errors.push("quantity");
 
-  let measure = 1; // area (m²) or length (m) of one piece
+  let measure = 1; // area (m²), length (m) or, for a box, unfolded surface (m²) of one piece
+  const w = Number(sel.width), h = Number(sel.height), dp = Number(sel.depth);
   if (p.unit !== "piece") {
     const d = p.dimensions;
-    const w = Number(sel.width), h = Number(sel.height);
     if (!d || !(w >= d.min_w && w <= d.max_w)) errors.push("width");
-    if (p.unit === "sqm" && (!d || !(h >= d.min_h && h <= d.max_h))) errors.push("height");
-    measure = p.unit === "sqm" ? (w * h) / 10000 : w / 100;
+    if ((p.unit === "sqm" || p.unit === "box") && (!d || !(h >= d.min_h && h <= d.max_h))) errors.push("height");
+    if (p.unit === "box" && (!d || d.min_d === undefined || d.max_d === undefined || !(dp >= d.min_d && dp <= d.max_d))) errors.push("depth");
+    measure = p.unit === "sqm" ? (w * h) / 10000 : p.unit === "box" ? (2 * (w * h + w * dp + h * dp)) / 10000 : w / 100;
   }
 
   const chosen = sel.options ?? {};
@@ -120,13 +125,24 @@ export function computePrice(config: OfferingConfig, sel: Selections, baseLeadDa
   if (errors.length) return { ok: false, errors: [...new Set(errors)] };
 
   const units = qty * measure;
-  const tiers = [...p.tiers].sort((a, b) => a.min_qty - b.min_qty);
-  // highest tier reached; below the first tier, the first tier's price applies (min_total protects the vendor)
-  const tierHit = tiers.filter((t) => units >= t.min_qty).pop() ?? tiers[0];
-  if (!tierHit && p.base_price === undefined) return { ok: false, errors: ["no_price"] };
-  const unitPrice = tierHit ? tierHit.unit_price : p.base_price!;
+  let base: number; let unitPrice: number;
+  if (p.formula) {
+    // variables: quantity, total units, one piece's measure, sizes (cm) and every number/boolean option by its key
+    const vars: Record<string, number> = { qty, units, area: measure, w: p.unit === "piece" ? 0 : w, h: Number.isFinite(h) ? h : 0, d: Number.isFinite(dp) ? dp : 0 };
+    for (const o of config.options) { const v = chosen[o.key]; if (o.type === "number") vars[o.key] = v === undefined || v === "" ? 0 : Number(v); else if (o.type === "boolean") vars[o.key] = v === true ? 1 : 0; }
+    try { base = evalFormula(p.formula, vars); } catch { return { ok: false, errors: ["formula"] }; }
+    if (base < 0) return { ok: false, errors: ["formula"] };
+    unitPrice = units ? base / units : base;
+  } else {
+    const tiers = [...p.tiers].sort((a, b) => a.min_qty - b.min_qty);
+    // highest tier reached; below the first tier, the first tier's price applies (min_total protects the vendor)
+    const tierHit = tiers.filter((t) => units >= t.min_qty).pop() ?? tiers[0];
+    if (!tierHit && p.base_price === undefined) return { ok: false, errors: ["no_price"] };
+    unitPrice = tierHit ? tierHit.unit_price : p.base_price!;
+    base = units * unitPrice;
+  }
 
-  const lines: PriceLine[] = [{ key: "base", amount: units * unitPrice }];
+  const lines: PriceLine[] = [{ key: "base", amount: base }];
   if (p.setup_fee) lines.push({ key: "setup", amount: p.setup_fee });
   let percent = 0;
   let lead = baseLeadDays;

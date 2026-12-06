@@ -3,11 +3,11 @@ import { useMemo, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { saveOffering, setOfferingStatus } from "@/lib/actions/catalog";
-import { offeringConfigSchema, type OfferingConfig } from "@/lib/domain/pricing";
+import { computePrice, offeringConfigSchema, shekel, type OfferingConfig } from "@/lib/domain/pricing";
 import type { OfferingInput } from "@/lib/domain/offering-input";
 import { Button } from "@/components/ui/button";
 import { Notice, StatusPill } from "@/components/ui/notice";
-import { Configurator } from "./configurator";
+import { Configurator, initialSelection } from "./configurator";
 
 type Opt = OfferingConfig["options"][number];
 type Choice = Extract<Opt, { type: "select" }>["choices"][number];
@@ -160,9 +160,10 @@ export function OfferingEditor({
               <label className="grid gap-1.5"><span className="font-semibold">{t("unit")}</span>
                 <select className={input} value={cfg.pricing.unit} onChange={(e) => {
                   const unit = e.target.value as OfferingConfig["pricing"]["unit"];
-                  setPricing({ unit, dimensions: unit === "piece" ? undefined : cfg.pricing.dimensions ?? { min_w: 10, max_w: 500, min_h: 10, max_h: 300 } });
+                  const dims = cfg.pricing.dimensions ?? { min_w: 10, max_w: 500, min_h: 10, max_h: 300 };
+                  setPricing({ unit, dimensions: unit === "piece" ? undefined : unit === "box" ? { min_d: 2, max_d: 100, ...dims } : dims });
                 }}>
-                  {(["piece", "sqm", "lm"] as const).map((u) => <option key={u} value={u}>{t(`unit_${u}`)}</option>)}
+                  {(["piece", "sqm", "lm", "box"] as const).map((u) => <option key={u} value={u}>{t(`unit_${u}`)}</option>)}
                 </select></label>
             )}
           </div>
@@ -181,7 +182,7 @@ export function OfferingEditor({
               </div>
               {cfg.pricing.unit !== "piece" && cfg.pricing.dimensions && (
                 <div className="grid gap-4 sm:grid-cols-4">
-                  {(["min_w", "max_w", ...(cfg.pricing.unit === "sqm" ? ["min_h", "max_h"] : [])] as const).map((k) => (
+                  {(["min_w", "max_w", ...(cfg.pricing.unit === "sqm" || cfg.pricing.unit === "box" ? ["min_h", "max_h"] : []), ...(cfg.pricing.unit === "box" ? ["min_d", "max_d"] : [])] as const).map((k) => (
                     <label key={k} className="grid gap-1.5"><span className="text-sm font-semibold">{t(`dim_${k}`)}</span>
                       <input className={input} type="number" min={1} dir="ltr" value={cfg.pricing.dimensions![k as "min_w"]}
                         onChange={(e) => setPricing({ dimensions: { ...cfg.pricing.dimensions!, [k]: Number(e.target.value) || 1 } })} /></label>
@@ -191,6 +192,16 @@ export function OfferingEditor({
               <div className="grid gap-2">
                 <span className="font-semibold">{t("tiers")}</span>
                 <span className="text-sm text-ink-soft">{t(cfg.pricing.unit === "piece" ? "tiersHint" : "tiersHintArea")}</span>
+                <label className="grid max-w-xl gap-1.5" data-testid="formula"><span className="text-sm font-semibold">{t("formula")}</span>
+                  <input className={input} dir="ltr" maxLength={300} placeholder="max(qty * 12, 30000)" value={cfg.pricing.formula ?? ""}
+                    onChange={(e) => setPricing({ formula: e.target.value.trim() ? e.target.value : undefined })} />
+                  <span className="text-xs text-ink-soft">{t("formulaHint")}</span>
+                  {cfg.pricing.formula && (() => {
+                    const r = computePrice({ ...cfg, pricing: { ...cfg.pricing } }, initialSelection(cfg));
+                    const bad = !r.ok && r.errors.includes("formula");
+                    return <span role="status" className={`text-sm font-semibold ${bad ? "text-bad" : "text-ok"}`}>{bad ? t("formulaBad") : r.ok ? t("formulaOk", { price: shekel(r.total, locale) }) : t("formulaOk", { price: "—" })}</span>;
+                  })()}
+                </label>
                 <table className="w-full max-w-xl text-sm">
                   <thead><tr className="text-start text-ink-soft"><th className="p-1 text-start font-medium">{t("fromQty")}</th><th className="p-1 text-start font-medium">{t("unitPrice")}</th><th /></tr></thead>
                   <tbody>

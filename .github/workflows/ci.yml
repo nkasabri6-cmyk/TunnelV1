@@ -134,6 +134,7 @@ jobs:
       - run: set -a && . ./.env.local.e2e && set +a && BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/native_bridge.py
       - run: set -a && . ./.env.local.e2e && set +a && BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/briefs.py
       - run: set -a && . ./.env.local.e2e && set +a && BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/inventory.py
+      - run: set -a && . ./.env.local.e2e && set +a && BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/pricing_formula.py
       - run: set -a && . ./.env.local.e2e && set +a && DEMO_USER_PASSWORD=ci-demo-password-0123456789 python3 e2e/api_security.py
       - run: set -a && . ./.env.local.e2e && set +a && BASE=http://localhost:3001 DEMO_ACCESS_KEY=ci-demo-access-key-0123456789abcdef python3 e2e/mfa.py
       # Payments (test provider, no money): card, bank transfer, refund, ledger, payout

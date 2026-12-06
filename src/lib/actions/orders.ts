@@ -28,7 +28,7 @@ async function db() {
 }
 
 const selection = z.object({
-  quantity: z.number().int().positive().optional(), width: z.number().positive().optional(), height: z.number().positive().optional(),
+  quantity: z.number().int().positive().optional(), width: z.number().positive().optional(), height: z.number().positive().optional(), depth: z.number().positive().optional(),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   options: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
 });

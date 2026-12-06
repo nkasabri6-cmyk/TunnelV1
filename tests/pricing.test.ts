@@ -47,3 +47,17 @@ describe("catalog presets", () => {
     expect(computePrice(cfg, { quantity: 50, options: { pages: 32, binding: "perfect" } }).ok).toBe(true);
   });
 });
+
+import { evalFormula } from "../src/lib/domain/formula";
+describe("price formulas (8.25)", () => {
+  it("evaluates arithmetic, precedence, unary minus and functions", () => {
+    expect(evalFormula("2*(w*h + w*d) / 100 + max(qty, 10) * -3 + round(2.5)", { w: 10, h: 20, d: 5, qty: 4 })).toBe(-22);
+    expect(evalFormula("min(1,2,3)+ceil(1.2)", {})).toBe(3);
+    expect(evalFormula("-(2+3)*2", {})).toBe(-10);
+    expect(evalFormula("floor(7/2) + round(-2.5)", {})).toBe(0);
+  });
+  it("refuses anything outside the language", () => {
+    for (const bad of ["qty;drop table x", "process.exit()", "unknown + 1", "1/0", "(1+2", "1+", "min()", "ceil(1,2)", "1 2", "a.b", "qty^2", "x".repeat(301)])
+      expect(() => evalFormula(bad, { qty: 1 }), bad).toThrow();
+  });
+});
