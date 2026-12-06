@@ -4949,7 +4949,10 @@
     "evInfo": "העסק ביקש השלמת פרטים",
     "evUpdated": "הבריף עודכן",
     "draftRestored": "שחזרנו את הטיוטה שהתחלתם.",
-    "draftClear": "ניקוי הטיוטה"
+    "draftClear": "ניקוי הטיוטה",
+    "filesTitle": "קבצים לעסק",
+    "filesHint": "לוגו, דוגמאות, טקסטים — לא חובה",
+    "filesRemove": "הסרה"
   },
   "inventory": {
     "title": "מלאי ווריאציות",

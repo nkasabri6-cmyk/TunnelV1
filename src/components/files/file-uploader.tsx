@@ -1,5 +1,5 @@
 "use client";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { browserClient } from "@/lib/supabase/browser";
@@ -13,7 +13,9 @@ type Item = { key: string; name: string; state: "uploading" | "checking" | "done
  * Uploads straight from the browser to a single-use signed URL (no size limit from the app server),
  * then the server checks the real content and registers the file.
  */
-export function FileUploader({ target, purposes, accept }: { target: FileTarget; purposes: Purpose[]; accept?: string }) {
+export function FileUploader({ target, purposes, accept, onUploaded, onBusy, refresh = true, hideNote = false }: {
+  target: FileTarget; purposes: Purpose[]; accept?: string; onUploaded?: (f: { id: string; name: string }) => void; onBusy?: (busy: boolean) => void; refresh?: boolean; hideNote?: boolean;
+}) {
   const t = useTranslations("files");
   const router = useRouter();
   const inputId = useId();
@@ -23,6 +25,7 @@ export function FileUploader({ target, purposes, accept }: { target: FileTarget;
   const [items, setItems] = useState<Item[]>([]);
   const [over, setOver] = useState(false);
   const busy = items.some((i) => i.state === "uploading" || i.state === "checking");
+  useEffect(() => { onBusy?.(busy); }, [busy, onBusy]);
 
   const update = (key: string, patch: Partial<Item>) => setItems((list) => list.map((i) => (i.key === key ? { ...i, ...patch } : i)));
 
@@ -34,7 +37,7 @@ export function FileUploader({ target, purposes, accept }: { target: FileTarget;
     }
     setNote("");
     if (input.current) input.current.value = "";
-    router.refresh();
+    if (refresh) router.refresh();
   }
 
   async function sendOne(f: File, key: string) {
@@ -48,6 +51,7 @@ export function FileUploader({ target, purposes, accept }: { target: FileTarget;
       update(key, { state: "checking" });
       const fin = await finalizeUpload({ ...target, path: prep.path, name: f.name, mime: prep.mime, purpose, note: note || undefined });
       update(key, "error" in fin ? { state: "error", error: t(`err_${fin.error}`) } : { state: "done" });
+      if (!("error" in fin)) onUploaded?.({ id: fin.id, name: f.name });
     }
   }
 
@@ -77,8 +81,8 @@ export function FileUploader({ target, purposes, accept }: { target: FileTarget;
         <input ref={input} id={inputId} type="file" multiple disabled={busy} accept={accept} className="sr-only"
           onChange={(e) => e.target.files?.length && void send(e.target.files)} />
       </label>
-      <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder={t("notePlaceholder")} aria-label={t("note")}
-        className="h-11 rounded-[var(--radius-field)] border border-line bg-sheet px-3 text-base focus:border-tunnel focus:outline-none" />
+      {!hideNote && <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder={t("notePlaceholder")} aria-label={t("note")}
+        className="h-11 rounded-[var(--radius-field)] border border-line bg-sheet px-3 text-base focus:border-tunnel focus:outline-none" />}
       {items.length > 0 && (
         <ul className="grid gap-1.5 text-sm" aria-live="polite">
           {items.map((i) => (

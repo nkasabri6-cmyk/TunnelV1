@@ -42,7 +42,7 @@ export function describeSelection(
 
 /** Brief answers with the question text and chosen labels. */
 export function describeBrief(brief: Record<string, unknown>, spec: SpecSnapshot, locale: Locale): { label: string; value: string }[] {
-  return Object.entries(brief).filter(([, v]) => v !== undefined && v !== "" && !(Array.isArray(v) && !v.length)).map(([key, v]) => {
+  return Object.entries(brief).filter(([k, v]) => !k.startsWith("_") && v !== undefined && v !== "" && !(Array.isArray(v) && !v.length)).map(([key, v]) => {
     const f = spec.brief_fields?.find((x) => x.key === key);
     const label = f ? pick(f.label, locale) : key;
     const one = (x: unknown) => pick(f?.choices?.find((c) => c.value === x)?.label, locale) || String(x);

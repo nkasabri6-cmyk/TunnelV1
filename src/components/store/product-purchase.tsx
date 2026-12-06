@@ -3,7 +3,7 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Configurator } from "@/components/catalog/configurator";
-import { BriefForm, DraftNote, briefErrors, useBriefDraft, type BriefField } from "@/components/orders/brief-form";
+import { BriefFiles, BriefForm, DraftNote, briefErrors, useBriefDraft, type BriefField } from "@/components/orders/brief-form";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { addToCart } from "@/lib/actions/orders";
@@ -22,9 +22,9 @@ export function availableFor(inv: Inventory | undefined, sel: Selections): numbe
 }
 
 export function ProductPurchase({
-  offeringId, vendorId, categoryId, config, leadDays, vatExempt, ordersOpen, loggedIn, briefFields, nextPath, quantityLabel, inventory, digital = false,
+  offeringId, vendorId, categoryId, config, leadDays, vatExempt, ordersOpen, loggedIn, briefFields, nextPath, quantityLabel, inventory, digital = false, buyer,
 }: {
-  quantityLabel?: string; inventory?: Inventory; digital?: boolean;
+  quantityLabel?: string; inventory?: Inventory; digital?: boolean; buyer?: { orgId: string; userId: string };
   offeringId: string; vendorId: string; categoryId: string; config: OfferingConfig; leadDays: number; vatExempt: boolean;
   ordersOpen: boolean; loggedIn: boolean; briefFields: BriefField[]; nextPath: string;
 }) {
@@ -32,6 +32,7 @@ export function ProductPurchase({
   const to = useTranslations("orders");
   const [brief, setBrief, draftRestored, clearDraft] = useBriefDraft(`offering:${offeringId}`);
   const [showErrors, setShowErrors] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
   const [pending, start] = useTransition();
   const booking = !!config.booking?.enabled;
@@ -62,13 +63,13 @@ export function ProductPurchase({
           {ordersOpen && briefFields.length > 0 && (
             <details className="group rounded-[var(--radius-field)] border border-line bg-paper/60 p-4" open={showErrors && errs.length > 0}>
               <summary className="cursor-pointer font-bold">{to("briefTitle")} {errs.length > 0 && <span className="ms-2 text-sm font-normal text-ink-soft">{to("briefRequired", { count: errs.length })}</span>}</summary>
-              <div className="mt-4 grid gap-3">{draftRestored && <DraftNote onClear={clearDraft} />}<BriefForm fields={briefFields} value={brief} onChange={setBrief} errors={showErrors ? errs : []} /></div>
+              <div className="mt-4 grid gap-3">{draftRestored && <DraftNote onClear={clearDraft} />}<BriefForm fields={briefFields} value={brief} onChange={setBrief} errors={showErrors ? errs : []} />{buyer && <BriefFiles orgId={buyer.orgId} userId={buyer.userId} value={brief} onChange={setBrief} onBusy={setUploading} />}</div>
             </details>
           )}
           {msg && <Notice tone={msg.tone}>{msg.text} {msg.tone === "ok" && <Link href="/cart" className="font-semibold underline">{to("goToCart")}</Link>}</Notice>}
           {ordersOpen ? (
             loggedIn ? (
-              <Button disabled={!ok || short || pending || (booking && !day)} onClick={() => {
+              <Button disabled={!ok || short || pending || uploading || (booking && !day)} onClick={() => {
                 if (errs.length) { setShowErrors(true); return; }
                 start(async () => {
                   const r = await addToCart({ offeringId, selection: booking && day ? { ...sel, date: day } : sel, brief });

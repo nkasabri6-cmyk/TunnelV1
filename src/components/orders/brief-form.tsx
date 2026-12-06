@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { FileUploader } from "@/components/files/file-uploader";
 
 export type BriefField = {
   key: string; type: "text" | "textarea" | "select" | "multiselect" | "number" | "date" | "url";
@@ -105,4 +106,36 @@ export function useBriefDraft(key: string): [BriefAnswers, (v: BriefAnswers) => 
 export function DraftNote({ onClear }: { onClear: () => void }) {
   const t = useTranslations("briefInfo");
   return <p role="status" className="flex flex-wrap items-center gap-2 rounded-[12px] bg-[#D7EFFF] px-3 py-2 text-sm text-[#351E28]" data-testid="brief-draft">{t("draftRestored")}<button type="button" onClick={onClear} className="font-semibold underline-offset-4 hover:underline">{t("draftClear")}</button></p>;
+}
+
+/**
+ * 9.8: reference files attached while filling the brief. Until the order exists they are the person's private drafts;
+ * the order line takes them over (see M69). Ids go in brief._files and names in brief._file_names (both hidden in
+ * brief summaries).
+ */
+export function BriefFiles({ orgId, userId, value, onChange, onBusy }: { orgId: string; userId: string; value: BriefAnswers; onChange: (v: BriefAnswers) => void; onBusy?: (b: boolean) => void }) {
+  const t = useTranslations("briefInfo");
+  const ids = (Array.isArray(value._files) ? value._files : []) as string[];
+  const names = (Array.isArray(value._file_names) ? value._file_names : []) as string[];
+  const latest = React.useRef(value); latest.current = value;
+  return (
+    <div className="grid gap-2" data-testid="brief-files">
+      <p className="font-semibold">{t("filesTitle")} <span className="ms-2 text-sm font-normal text-ink-soft">{t("filesHint")}</span></p>
+      {ids.length > 0 && (
+        <ul className="grid gap-1.5">
+          {ids.map((id, i) => (
+            <li key={id} className="flex items-center justify-between gap-3 rounded-[12px] bg-paper px-3 py-2 ring-1 ring-line">
+              <span className="min-w-0 truncate font-semibold" dir="auto">{names[i] ?? id}</span>
+              <button type="button" className="text-sm font-semibold text-bad" onClick={() => onChange({ ...value, _files: ids.filter((x) => x !== id), _file_names: names.filter((_, j) => j !== i) })}>{t("filesRemove")}</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {ids.length < 10 && (
+        <FileUploader target={{ orgId, entityType: "draft", entityId: userId }} purposes={["reference"]} refresh={false} hideNote onBusy={onBusy}
+          onUploaded={(f) => { const cur = latest.current; const ci = (Array.isArray(cur._files) ? cur._files : []) as string[]; const cn = (Array.isArray(cur._file_names) ? cur._file_names : []) as string[];
+            onChange({ ...cur, _files: [...ci, f.id].slice(0, 10), _file_names: [...cn, f.name.slice(0, 80)].slice(0, 10) }); }} />
+      )}
+    </div>
+  );
 }

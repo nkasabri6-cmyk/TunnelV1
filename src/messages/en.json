@@ -4949,7 +4949,10 @@
     "evInfo": "The business asked for more details",
     "evUpdated": "The brief was updated",
     "draftRestored": "We restored the draft you started.",
-    "draftClear": "Clear draft"
+    "draftClear": "Clear draft",
+    "filesTitle": "Files for the business",
+    "filesHint": "logo, examples, texts — optional",
+    "filesRemove": "Remove"
   },
   "inventory": {
     "title": "Stock and variants",
