@@ -120,9 +120,9 @@
   "id": "10",
   "title": "מנוע הזמנות והצעות מחיר",
   "counts": {
-   "done": 9,
+   "done": 10,
    "built": 6,
-   "partial": 2,
+   "partial": 1,
    "db": 0,
    "external": 0,
    "missing": 0
