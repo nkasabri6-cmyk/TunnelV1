@@ -9,6 +9,7 @@ import { shekelFmt } from "@/lib/domain/documents";
 import { requireWorkspace } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { MyDay } from "@/components/biz/my-day";
+import { ClockCard } from "@/components/biz/clock-card";
 
 export default async function Overview({ params }: { params: Promise<{ locale: Locale; org: string }> }) {
   const { locale, org } = await params;
@@ -76,6 +77,7 @@ export default async function Overview({ params }: { params: Promise<{ locale: L
           <dd className="rounded-full bg-paper px-3 py-1 font-semibold ring-1 ring-line">{t("members", { count: members ?? 1 })}</dd>
         </dl>
       </div>
+      {!ws.business_types.every((b) => b === "customer") && <div className="mt-6"><ClockCard orgId={ws.id} userId={profile.id} /></div>}
 
       <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
         {tiles.map((x, i) => {

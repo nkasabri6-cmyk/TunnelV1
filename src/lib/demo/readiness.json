@@ -146,9 +146,9 @@
   "id": "12",
   "title": "TUNNEL Business OS",
   "counts": {
-   "done": 14,
+   "done": 15,
    "built": 4,
-   "partial": 11,
+   "partial": 10,
    "db": 2,
    "external": 0,
    "missing": 0
@@ -796,9 +796,9 @@
   "id": "Y4",
   "title": "Operations Center",
   "counts": {
-   "done": 5,
+   "done": 8,
    "built": 0,
-   "partial": 5,
+   "partial": 2,
    "db": 0,
    "external": 0,
    "missing": 0

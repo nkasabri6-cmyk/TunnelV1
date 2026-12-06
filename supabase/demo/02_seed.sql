@@ -1122,6 +1122,26 @@ begin
         (values ('media', 'תקציב מדיה — מטא וגוגל', 1500000, 1), ('crew', 'צלם ועורך', 600000, 2), ('set', 'סט לצילומי החורף', 250000, 3), ('printing', 'שילוט בחנויות', 400000, 4)) v(c, l, a, s)
        where p.title = 'קמפיין חורף — רשת צעד' and p.org_id = demo.org('gal-agency-demo')$s$;
   end if;
+  -- departments, a subcontractor limited to one project, and recent shifts (M70)
+  if to_regclass('public.org_departments') is not null then
+    insert into public.org_departments(org_id, name, lead_id) values
+      (print_org, 'ייצור', demo.uid('print_production')), (print_org, 'גרפיקה', demo.uid('print_designer')),
+      (print_org, 'מכירות ושירות', demo.uid('print_sales')), (print_org, 'כספים', demo.uid('print_finance'));
+    update public.memberships m set department_id = d.id from public.org_departments d
+     where d.org_id = print_org and m.org_id = print_org and (
+       (d.name = 'ייצור' and m.user_id = demo.uid('print_production')) or (d.name = 'גרפיקה' and m.user_id = demo.uid('print_designer'))
+       or (d.name = 'מכירות ושירות' and m.user_id in (demo.uid('print_sales'), demo.uid('print_support'))) or (d.name = 'כספים' and m.user_id = demo.uid('print_finance')));
+    -- Rami (content creator, his own business) films reels for one agency project as an outside subcontractor
+    perform demo.member(agency, 'agency_owner', 'content_creator', 'external');
+    update public.memberships set is_external = true where org_id = agency and user_id = demo.uid('content_creator');
+    insert into public.project_members(project_id, user_id) values (p1, demo.uid('content_creator'));
+    insert into public.tasks(org_id, project_id, title, status, priority, assignee_id, due_date, created_by) values
+      (agency, p1, 'צילום 8 ריילס בחנויות', 'in_progress', 'high', demo.uid('content_creator'), current_date + 4, demo.uid('agency_owner'));
+    insert into public.attendance(org_id, user_id, clock_in, clock_out) values
+      (print_org, demo.uid('print_production'), date_trunc('day', now()) - interval '1 day' + interval '7 hours', date_trunc('day', now()) - interval '1 day' + interval '15 hours 30 minutes'),
+      (print_org, demo.uid('print_production'), date_trunc('day', now()) - interval '2 days' + interval '7 hours', date_trunc('day', now()) - interval '2 days' + interval '16 hours'),
+      (print_org, demo.uid('print_designer'), date_trunc('day', now()) - interval '1 day' + interval '9 hours', date_trunc('day', now()) - interval '1 day' + interval '17 hours');
+  end if;
   -- today's automatic outdoor reminders (M49), as the daily scheduler would queue them
   if to_regprocedure('public.outdoor_reminders_run(date)') is not null then perform public.outdoor_reminders_run(current_date); end if;
   update demo.marker set seeded_at = now(), seed_runs = seed_runs + 1;

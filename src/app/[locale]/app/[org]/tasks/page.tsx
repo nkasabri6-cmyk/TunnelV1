@@ -3,6 +3,8 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { TaskForm, TimeForm } from "@/components/biz/forms";
 import { TaskCard, type TaskRow } from "@/components/biz/task-card";
+import { TemplateForm } from "@/components/biz/team-structure";
+import { deleteTaskTemplate } from "@/lib/actions/team-structure";
 import { TASK_COLUMNS, getMembers, getProjectOptions } from "@/lib/data/biz";
 import { requireWorkspace } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
@@ -16,7 +18,7 @@ export default async function TasksPage({ params, searchParams }: { params: Prom
   const seeAll = can("projects.view_all") || manage;
   const view = (await searchParams).view === "team" && seeAll ? "team" : "mine";
   const supabase = await createClient();
-  let q = supabase.from("tasks").select("id,title,status,priority,due_date,assignee_id,project_id,description").eq("org_id", ws.id)
+  let q = supabase.from("tasks").select("id,title,status,priority,due_date,assignee_id,project_id,description,depends_on").eq("org_id", ws.id)
     .order("due_date", { ascending: true, nullsFirst: false }).limit(400);
   q = view === "mine" ? q.eq("assignee_id", profile.id) : q;
   const since = new Date(Date.now() - 14 * 864e5).toISOString();
@@ -25,6 +27,14 @@ export default async function TasksPage({ params, searchParams }: { params: Prom
   const tasks = (data ?? []) as TaskRow[];
   const name = new Map(members.map((m) => [m.id, m.name]));
   const ptitle = new Map(projects.map((p) => [p.id, p.title]));
+  const depIds = [...new Set(tasks.map((x) => x.depends_on).filter((x): x is string => !!x))];
+  const { data: deps } = depIds.length ? await supabase.from("tasks").select("id,title,status").in("id", depIds) : { data: [] };
+  const depMap = new Map(((deps ?? []) as { id: string; title: string; status: string }[]).map((d) => [d.id, d]));
+  const blocker = (x: TaskRow) => { const d = x.depends_on ? depMap.get(x.depends_on) : undefined; return d && d.status !== "done" ? d.title : undefined; };
+  const to = await getTranslations("teamOps");
+  const { data: tplRows } = manage ? await supabase.from("task_templates").select("id,name,name_i18n,org_id,business_type,steps").or(`org_id.eq.${ws.id},org_id.is.null`) : { data: [] };
+  const tpls = ((tplRows ?? []) as { id: string; name: string; name_i18n: Record<string, string> | null; org_id: string | null; business_type: string | null; steps: unknown[] }[])
+    .filter((x) => x.org_id || ws.business_types.includes(x.business_type as never));
   const tab = (on: boolean) => `inline-flex h-10 items-center rounded-full px-4 font-semibold ${on ? "bg-tunnel text-paper" : "hover:bg-ink/5"}`;
   const base = `/app/${ws.slug}`;
 
@@ -47,7 +57,7 @@ export default async function TasksPage({ params, searchParams }: { params: Prom
               <div className="grid gap-2">
                 {list.length === 0 && <p className="px-1 pb-2 text-sm text-ink-soft">{col === "todo" && view === "mine" ? t("noTasksMine") : t("columnEmpty")}</p>}
                 {list.map((task) => (
-                  <TaskCard key={task.id} task={task} assignee={view === "team" && task.assignee_id ? name.get(task.assignee_id) : view === "mine" ? name.get(profile.id) : undefined}
+                  <TaskCard key={task.id} task={task} blockedBy={blocker(task)} assignee={view === "team" && task.assignee_id ? name.get(task.assignee_id) : view === "mine" ? name.get(profile.id) : undefined}
                     project={task.project_id && ptitle.has(task.project_id) ? { href: `${base}/projects/${task.project_id}`, title: ptitle.get(task.project_id)! } : undefined}
                     canMove={manage || task.assignee_id === profile.id} canDelete={manage} />
                 ))}
@@ -56,6 +66,21 @@ export default async function TasksPage({ params, searchParams }: { params: Prom
           );
         })}
       </div>
+      {manage && (
+        <section aria-labelledby="tpls" className="mt-12 grid gap-4" data-testid="templates">
+          <div><h2 id="tpls" className="text-2xl font-extrabold">{to("tplTitle")}</h2><p className="mt-1 max-w-[70ch] text-ink-soft">{to("tplIntro")}</p></div>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {tpls.map((x) => (
+              <li key={x.id} className="flex items-center justify-between gap-3 rounded-[16px] bg-paper px-4 py-3 ring-1 ring-line" data-template={x.name}>
+                <span><span className="font-bold">{x.name_i18n?.[locale] ?? x.name}</span>
+                  <span className="ms-2 text-sm text-ink-soft">{x.org_id ? to("tplOwn") : to("tplBuiltIn")} · {to("tplStepsCount", { n: x.steps.length })}</span></span>
+                {x.org_id && <form action={deleteTaskTemplate}><input type="hidden" name="id" value={x.id} /><button className="text-sm font-semibold text-bad">{to("deptRemove")}</button></form>}
+              </li>
+            ))}
+          </ul>
+          <TemplateForm org={ws.id} />
+        </section>
+      )}
       <div className="mt-12 grid gap-10 lg:grid-cols-2">
         {manage && (
           <section aria-labelledby="new-task">

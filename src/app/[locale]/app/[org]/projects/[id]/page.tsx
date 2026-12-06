@@ -1,9 +1,11 @@
+import { israelToday } from "@/lib/domain/dates";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { ProjectForm, TaskForm, TimeForm, type ProjectValues } from "@/components/biz/forms";
 import { TaskCard, type TaskRow } from "@/components/biz/task-card";
+import { ApplyTemplateForm } from "@/components/biz/team-structure";
 import { FileList } from "@/components/files/file-list";
 import { FileUploader } from "@/components/files/file-uploader";
 import { buttonClass } from "@/components/ui/button";
@@ -31,7 +33,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ locale
   if (!p) notFound(); // RLS: only managers, members, and view_all roles see a project
   const manage = can("projects.manage");
   const [tasksRes, pm, time, members, clients, prof] = await Promise.all([
-    supabase.from("tasks").select("id,title,status,priority,due_date,assignee_id,project_id,description").eq("project_id", id).order("sort").order("created_at"),
+    supabase.from("tasks").select("id,title,status,priority,due_date,assignee_id,project_id,description,depends_on").eq("project_id", id).order("sort").order("created_at"),
     supabase.from("project_members").select("user_id").eq("project_id", id),
     supabase.from("time_entries").select("id,user_id,minutes,work_date,note").eq("project_id", id).order("work_date", { ascending: false }).limit(50),
     getMembers(ws.id),
@@ -46,6 +48,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ locale
   const money = (a: number) => shekelFmt(a, locale);
   const base = `/app/${ws.slug}`;
   const doneCount = tasks.filter((x) => x.status === "done").length;
+  const byTask = new Map(tasks.map((x) => [x.id, x]));
+  const blocker = (x: TaskRow) => { const d = x.depends_on ? byTask.get(x.depends_on) : undefined; return d && d.status !== "done" ? d.title : undefined; };
+  const { data: tpls } = manage ? await supabase.from("task_templates").select("id,name,name_i18n,org_id,business_type").or(`org_id.eq.${ws.id},org_id.is.null`) : { data: [] };
+  const templates = ((tpls ?? []) as { id: string; name: string; name_i18n: Record<string, string> | null; org_id: string | null; business_type: string | null }[])
+    .filter((x) => x.org_id || ws.business_types.includes(x.business_type as never))
+    .map((x) => ({ id: x.id, name: x.name_i18n?.[locale] ?? x.name }));
 
   return (
     <div className="mx-auto max-w-7xl">
@@ -89,7 +97,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ locale
                 <div className="grid gap-2">
                   {list.length === 0 && <p className="px-1 pb-2 text-sm text-ink-soft">{t("columnEmpty")}</p>}
                   {list.map((task) => (
-                    <TaskCard key={task.id} task={task} assignee={task.assignee_id ? name.get(task.assignee_id) : undefined}
+                    <TaskCard key={task.id} task={task} blockedBy={blocker(task)} assignee={task.assignee_id ? name.get(task.assignee_id) : undefined}
                       canMove={manage || task.assignee_id === profile.id} canDelete={manage} />
                   ))}
                 </div>
@@ -100,6 +108,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ locale
         {manage && (
           <details className="mt-4 rounded-[var(--radius-panel)] border border-line p-4 open:bg-sheet">
             <summary className="cursor-pointer font-bold text-tunnel">+ {t("addTask")}</summary>
+            {templates.length > 0 && <div className="mt-4"><ApplyTemplateForm project={p.id} templates={templates} today={israelToday()} /></div>}
             <div className="mt-4"><TaskForm orgId={ws.id} projectId={p.id} members={members.map((m) => ({ id: m.id, label: m.name }))} compact /></div>
           </details>
         )}

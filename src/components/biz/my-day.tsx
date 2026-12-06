@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { moveTask } from "@/lib/actions/biz";
 import { IconCheck, IconChevron, IconClock } from "@/components/ui/icons";
 import { createClient } from "@/lib/supabase/server";
+import { ClockCard } from "./clock-card";
 
 type Task = { id: string; title: string; status: "todo" | "in_progress" | "review" | "done"; priority: string; due_date: string | null; project_id: string | null };
 
@@ -48,6 +49,7 @@ export async function MyDay({ ws, profile, can }: {
       <p className="text-ink-soft">{format.dateTime(new Date(), { weekday: "long", day: "numeric", month: "long" })} · {ws.name}</p>
       <h1 className="mt-1 text-[clamp(2rem,6vw,3rem)] font-black leading-tight">{first ? t("hello", { name: first }) : t("title")}</h1>
       <p className="mt-1 text-lg text-ink-soft">{tasks.length ? t("summary", { count: tasks.length }) : t("allDone")}</p>
+      <div className="mt-5"><ClockCard orgId={ws.id} userId={profile.id} /></div>
 
       {(waiting.count != null || making.count != null) && (
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">
