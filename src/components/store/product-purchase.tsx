@@ -8,12 +8,23 @@ import { Button, buttonClass } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { addToCart } from "@/lib/actions/orders";
 import { DatePicker } from "@/components/booking/date-picker";
-import type { OfferingConfig } from "@/lib/domain/pricing";
+import type { OfferingConfig, Selections } from "@/lib/domain/pricing";
+
+export type Inventory = { stock: number | null; variants: { options: Record<string, string>; sku: string | null; stock: number | null }[] };
+
+/** Units still available for a selection (7.9/7.12): the product's own count and every matching variant; null = not tracked. */
+export function availableFor(inv: Inventory | undefined, sel: Selections): number | null {
+  if (!inv) return null;
+  const opts = sel.options ?? {};
+  const counts = [inv.stock, ...inv.variants.filter((v) => v.stock != null && Object.entries(v.options).every(([k, val]) => String(opts[k] ?? "") === val)).map((v) => v.stock)]
+    .filter((n): n is number => n != null);
+  return counts.length ? Math.min(...counts) : null;
+}
 
 export function ProductPurchase({
-  offeringId, vendorId, categoryId, config, leadDays, vatExempt, ordersOpen, loggedIn, briefFields, nextPath, quantityLabel,
+  offeringId, vendorId, categoryId, config, leadDays, vatExempt, ordersOpen, loggedIn, briefFields, nextPath, quantityLabel, inventory, digital = false,
 }: {
-  quantityLabel?: string;
+  quantityLabel?: string; inventory?: Inventory; digital?: boolean;
   offeringId: string; vendorId: string; categoryId: string; config: OfferingConfig; leadDays: number; vatExempt: boolean;
   ordersOpen: boolean; loggedIn: boolean; briefFields: BriefField[]; nextPath: string;
 }) {
@@ -39,8 +50,14 @@ export function ProductPurchase({
 
   return (
     <Configurator config={config} leadDays={leadDays} vatExempt={vatExempt} quantityLabel={quantityLabel}>
-      {(sel, ok) => (
+      {(sel, ok) => { const avail = availableFor(inventory, sel); const short = avail != null && avail < (sel.quantity ?? 1); return (
         <div className="grid gap-5">
+          {avail != null && (
+            <p role="status" data-testid="stock" data-available={avail} className={`text-sm font-semibold ${short ? "text-bad" : avail <= 50 ? "text-[#351E28]" : "text-ok"}`}>
+              {avail === 0 ? t("soldOut") : short ? t("stockShort", { n: avail }) : avail <= 50 ? t("stockLow", { n: avail }) : t("inStock")}
+            </p>
+          )}
+          {digital && <p className="rounded-[12px] bg-[#D7EFFF] px-3 py-2 text-sm text-[#351E28]" data-testid="digital-note">{t("digitalNote")}</p>}
           {booking && <DatePicker offeringId={offeringId} value={day} onChange={setDay} />}
           {ordersOpen && briefFields.length > 0 && (
             <details className="group rounded-[var(--radius-field)] border border-line bg-paper/60 p-4" open={showErrors && errs.length > 0}>
@@ -51,7 +68,7 @@ export function ProductPurchase({
           {msg && <Notice tone={msg.tone}>{msg.text} {msg.tone === "ok" && <Link href="/cart" className="font-semibold underline">{to("goToCart")}</Link>}</Notice>}
           {ordersOpen ? (
             loggedIn ? (
-              <Button disabled={!ok || pending || (booking && !day)} onClick={() => {
+              <Button disabled={!ok || short || pending || (booking && !day)} onClick={() => {
                 if (errs.length) { setShowErrors(true); return; }
                 start(async () => {
                   const r = await addToCart({ offeringId, selection: booking && day ? { ...sel, date: day } : sel, brief });
@@ -67,7 +84,7 @@ export function ProductPurchase({
             {to("customQuote")}
           </Link>
         </div>
-      )}
+      ); }}
     </Configurator>
   );
 }

@@ -3,6 +3,10 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { OfferingEditor } from "@/components/catalog/offering-editor";
+import { StockForm, VariantForm } from "@/components/catalog/inventory";
+import { deleteVariant } from "@/lib/actions/inventory";
+import { FileList } from "@/components/files/file-list";
+import { FileUploader } from "@/components/files/file-uploader";
 import { RevisionsForm } from "@/components/orders/revisions-form";
 import { hasPackages, hasVersions } from "@/lib/data/features";
 import { PackageTermsForm } from "@/components/catalog/package-terms-form";
@@ -34,6 +38,11 @@ export default async function EditOffering({ params }: { params: Promise<{ local
   const { data: blocks } = booking ? await supabase.from("booking_blocks").select("id,day,note,offering_id").eq("org_id", ws.id).or(`offering_id.is.null,offering_id.eq.${f.id}`).gte("day", new Date().toISOString().slice(0, 10)).order("day") : { data: [] };
   const tb = await getTranslations("booking");
   const format = await getFormatter();
+  const ti = await getTranslations("inventory");
+  const { data: variants } = await supabase.from("offering_variants").select("id,options,sku,stock").eq("offering_id", f.id).order("created_at");
+  const pickL = (l: unknown) => { const o = (l ?? {}) as Record<string, string>; return o[locale] ?? o.he ?? ""; };
+  const selectOptions = (cfg.options ?? []).filter((o) => o.type === "select").map((o) => ({ key: o.key, label: pickL(o.label),
+    choices: ((o as { choices?: { value: string; label: unknown }[] }).choices ?? []).map((c) => ({ value: c.value, label: pickL(c.label) })) }));
 
   return (
     <div className="mx-auto max-w-[1400px]">
@@ -61,6 +70,37 @@ export default async function EditOffering({ params }: { params: Promise<{ local
           shipping_fee: f.shipping_fee, translations: f.translations ?? {}, config: cfg,
         }}
       />
+      {cfg.pricing.mode !== "quote" && ["physical", "digital", "custom"].includes(f.kind) && (
+        <section aria-labelledby="inv" className="mt-10 grid gap-5 rounded-[20px] bg-paper p-5 ring-1 ring-line" data-testid="inventory">
+          <div><h2 id="inv" className="text-xl font-extrabold">{ti("title")}</h2><p className="mt-1 text-sm text-ink-soft">{ti("intro")}</p></div>
+          <StockForm id={f.id} stock={f.stock ?? null} />
+          {selectOptions.length > 0 && (
+            <div className="grid gap-3">
+              <h3 className="font-bold">{ti("variants")}</h3>
+              {(variants ?? []).length === 0 ? <p className="text-sm text-ink-soft">{ti("noVariants")}</p> : (
+                <ul className="divide-y divide-line rounded-[16px] ring-1 ring-line">
+                  {(variants ?? []).map((v) => (
+                    <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5" data-variant={v.sku ?? ""}>
+                      <span className="min-w-0"><span className="font-semibold">{selectOptions.filter((o) => (v.options as Record<string, string>)[o.key]).map((o) => `${o.label}: ${o.choices.find((c) => c.value === (v.options as Record<string, string>)[o.key])?.label ?? (v.options as Record<string, string>)[o.key]}`).join(" · ")}</span>
+                        {v.sku && <span className="ms-2 text-sm text-ink-soft" dir="ltr">{v.sku}</span>}</span>
+                      <span className="flex items-center gap-3"><span className={`tn-num font-semibold ${v.stock === 0 ? "text-bad" : ""}`}>{v.stock == null ? ti("untracked") : v.stock === 0 ? ti("soldOut") : `${ti("stock")}: ${v.stock}`}</span>
+                        <form action={deleteVariant}><input type="hidden" name="id" value={v.id} /><button className={buttonClass("ghost", "sm")}>{ti("remove")}</button></form></span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <VariantForm offering={f.id} options={selectOptions} />
+            </div>
+          )}
+        </section>
+      )}
+      {f.kind === "digital" && (
+        <section aria-labelledby="dl" className="mt-10 grid gap-4 rounded-[20px] bg-paper p-5 ring-1 ring-line" data-testid="digital-files">
+          <div><h2 id="dl" className="text-xl font-extrabold">{ti("digitalTitle")}</h2><p className="mt-1 text-sm text-ink-soft">{ti("digitalIntro")}</p></div>
+          <FileUploader target={{ orgId: ws.id, entityType: "offering", entityId: f.id }} purposes={["deliverable"]} />
+          <FileList entityType="offering" entityId={f.id} emptyText={ti("noFiles")} />
+        </section>
+      )}
       {f.kind === "subscription" && (await hasPackages()) && (
         <section aria-labelledby="pkg" className="mt-10 rounded-[20px] bg-paper p-5 ring-1 ring-line">
           <h2 id="pkg" className="text-xl font-extrabold">{(await getTranslations("packages"))("title")}</h2>

@@ -186,7 +186,7 @@ declare
   print_org uuid; agency uuid; nour uuid; signs uuid; outdoor uuid; photo uuid; films uuid; social uuid; maya uuid; rami uuid;
   bakery uuid; dana uuid; dana_studio uuid;
   pixel uuid; gala uuid; webloom uuid; brandit uuid; words uuid;
-  o_ads uuid; o_gads uuid; o_eventd uuid; o_booth uuid; o_lp uuid; o_site uuid; o_mugs uuid; o_bags uuid; o_copy uuid; o_trans uuid;
+  o_ads uuid; o_gads uuid; o_eventd uuid; o_booth uuid; o_lp uuid; o_site uuid; o_mugs uuid; o_bags uuid; o_shirts uuid; o_tpl uuid; o_copy uuid; o_trans uuid;
   ord10 uuid; ord11 uuid; ord12 uuid; ord13 uuid; bday date; rfq4 uuid; rfq5 uuid; q5 uuid; o_lpord uuid; wp uuid;
   o_cards uuid; o_flyers uuid; o_stickers uuid; o_posters uuid; o_logo uuid; o_brand uuid; o_meta uuid; o_campaign uuid; o_signs uuid; o_install uuid;
   o_bill uuid; o_prod uuid; o_event uuid; o_comm uuid; o_edit uuid; o_pages uuid; o_collab uuid; o_review uuid; o_ugc uuid;
@@ -211,7 +211,7 @@ begin
     '{logo,branding,campaign-management,meta-ads,page-management}', 'company', '578657975',
     'קמפיינים, מיתוג ודיגיטל לעסקים בצפון', 'משרד פרסום בוטיק: אסטרטגיה, קריאייטיב, מדיה ממומנת וניהול סושיאל.', '{צפון,מרכז}');
   nour := demo.vendor('designer_owner', 'נור חטיב — עיצוב', 'nour-design-demo', '{graphic_designer}',
-    '{logo,branding,packaging-design,print-design}', 'exempt_dealer', '543231948',
+    '{logo,branding,packaging-design,print-design,social-templates}', 'exempt_dealer', '543231948',
     'لوغو وهوية بصرية بالعربية والعبرية', 'מעצבת גרפית עצמאית מנצרת. לוגו, שפה גרפית ואריזות — בעברית, ערבית ואנגלית.', '{נצרת,צפון,ארצי}');
   signs := demo.vendor('signage_owner', 'שלטי הצפון', 'north-signs-demo', '{signage}',
     '{signs,illuminated-signs,window-graphics,installation,vehicle-wraps}', 'company', '529170342',
@@ -245,7 +245,7 @@ begin
     '{landing-pages,brand-websites,ecommerce,ux-ui}', 'company', '539101469',
     'דפי נחיתה ואתרי מותג מהירים', 'סטודיו לעיצוב ופיתוח אתרים: דפי נחיתה לקמפיינים, אתרי תדמית וחנויות אונליין. מסירה עם הדרכה.', '{ארצי}');
   brandit := demo.vendor('promo_owner', 'Brandit — מוצרי פרסום', 'brandit-promo-demo', '{promo_products}',
-    '{mugs,branded-bags,corporate-gifts,promo-items}', 'company', '538063058',
+    '{mugs,branded-bags,branded-apparel,corporate-gifts,promo-items}', 'company', '538063058',
     'ספלים, תיקים ומתנות ממותגות', 'מוצרי פרסום ממותגים לעסקים ולאירועים: הדפסה, רקמה וחריטה, משלוח לכל הארץ.', '{ארצי}');
   words := demo.vendor('copy_owner', 'Wordsmith — קופירייטינג', 'wordsmith-demo', '{copywriting}',
     '{copywriting,marketing-writing,translation}', 'exempt_dealer', '513966838',
@@ -308,6 +308,9 @@ begin
     10, digital);
   o_brand := demo.offer('designer_owner', nour, 'packaging-design', 'packaging', 'עיצוב אריזה', 'הצעת מחיר לפי מספר המוצרים',
     '{"pricing":{"mode":"quote","quantity":{"min":1,"max":50}}}', 14, digital);
+  -- a digital product: the files are attached by the studio and released to the buyer with the order (7.3)
+  o_tpl := demo.offer('designer_owner', nour, 'social-templates', 'insta-templates', 'ערכת תבניות לאינסטגרם', '30 תבניות פוסט וסטורי ל-Canva בעברית ובערבית, קובץ להורדה',
+    '{"pricing":{"mode":"fixed","unit":"piece","base_price":14900,"quantity":{"min":1,"max":1}}}', 1, digital, 0, 'digital');
 
   perform demo.act('agency_owner');
   o_meta := demo.offer('agency_owner', agency, 'meta-ads', 'meta-ads', 'ניהול קמפיין ממומן במטא — חודש', 'הקמה, קריאייטיב, אופטימיזציה ודוח חודשי (תקציב המדיה בנפרד)',
@@ -389,6 +392,19 @@ begin
   o_bags := demo.offer('promo_owner', brandit, 'branded-bags', 'branded-bags', 'תיקי בד ממותגים', 'כותנה טבעית 38×42 ס״מ, הדפסת משי בצבע אחד',
     '{"pricing":{"mode":"configurable","unit":"piece","setup_fee":20000,"quantity":{"min":100,"max":5000,"step":50},"tiers":[{"min_qty":100,"unit_price":1500},{"min_qty":500,"unit_price":1100}]}}',
     12, ship, 3500, 'physical');
+  -- stock per size and colour (7.9, 7.12); XL in black is sold out
+  o_shirts := demo.offer('promo_owner', brandit, 'branded-apparel', 'branded-shirts', 'חולצות טי ממותגות', 'כותנה 180 גרם, הדפסת לוגו על החזה; מלאי לפי מידה וצבע',
+    '{"pricing":{"mode":"configurable","unit":"piece","setup_fee":10000,"quantity":{"min":10,"max":500,"step":10},"tiers":[{"min_qty":10,"unit_price":3900},{"min_qty":100,"unit_price":3200}]},
+      "options":[{"key":"size","type":"select","required":true,"label":{"he":"מידה","ar":"المقاس","en":"Size"},
+        "choices":[{"value":"m","label":{"he":"M","ar":"M","en":"M"}},{"value":"l","label":{"he":"L","ar":"L","en":"L"}},{"value":"xl","label":{"he":"XL","ar":"XL","en":"XL"}}]},
+        {"key":"color","type":"select","required":true,"label":{"he":"צבע","ar":"اللون","en":"Colour"},
+        "choices":[{"value":"white","label":{"he":"לבן","ar":"أبيض","en":"White"}},{"value":"black","label":{"he":"שחור","ar":"أسود","en":"Black"}}]}]}',
+    7, ship, 3500, 'physical');
+  insert into public.offering_variants(offering_id, options, sku, stock) values
+    (o_shirts, '{"size":"m","color":"white"}', 'TS-M-WH', 300), (o_shirts, '{"size":"l","color":"white"}', 'TS-L-WH', 250),
+    (o_shirts, '{"size":"xl","color":"white"}', 'TS-XL-WH', 120), (o_shirts, '{"size":"m","color":"black"}', 'TS-M-BK', 200),
+    (o_shirts, '{"size":"l","color":"black"}', 'TS-L-BK', 40), (o_shirts, '{"size":"xl","color":"black"}', 'TS-XL-BK', 0);
+  update public.offerings set stock = 2000 where id = o_mugs;
 
   perform demo.act('copy_owner');
   o_copy := demo.offer('copy_owner', words, 'copywriting', 'copy-pack', 'טקסטים לאתר — חבילה', 'דף בית, אודות ו-3 עמודי שירות. שני סבבי תיקונים',

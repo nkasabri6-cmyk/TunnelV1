@@ -713,7 +713,12 @@
     "src_marketplace": "Marketplace",
     "src_quote": "Quotes",
     "src_outdoor": "Outdoor",
-    "tRevNote": "Orders you accepted (excluding declined and cancelled), before VAT, after discounts. Commission: 10% before VAT, excluding shipping. Not an accounting document."
+    "tRevNote": "Orders you accepted (excluding declined and cancelled), before VAT, after discounts. Commission: 10% before VAT, excluding shipping. Not an accounting document.",
+    "soldOut": "Sold out in this option",
+    "stockShort": "Only {n} left in this option",
+    "stockLow": "{n} left in stock",
+    "inStock": "In stock",
+    "digitalNote": "Digital product: the files appear for download on the order page once the business marks the order ready."
   },
   "catalog": {
     "title_page": "Catalog & pricing",
@@ -975,7 +980,8 @@
     "out_to_completed": "Campaign ended — close",
     "ful_installation": "On-site installation",
     "cartEmptyBody": "Pick a product from a business, set it up and add it — you can buy from several businesses at once.",
-    "err_proofNotApproved": "Production can't start until the customer approves the latest proof."
+    "err_proofNotApproved": "Production can't start until the customer approves the latest proof.",
+    "err_outOfStock": "There isn't enough stock for that quantity. Lower it or pick another option."
   },
   "biz": {
     "noAccess": "Your role doesn't have access to this screen. Ask the workspace owner to update it.",
@@ -4933,5 +4939,31 @@
     "evUpdated": "The brief was updated",
     "draftRestored": "We restored the draft you started.",
     "draftClear": "Clear draft"
+  },
+  "inventory": {
+    "title": "Stock and variants",
+    "intro": "Leave empty if you don't count stock. An order takes from stock, cancelling or declining returns it, and you're alerted when something runs out.",
+    "stock": "Stock",
+    "untracked": "Not tracked",
+    "saveStock": "Save stock",
+    "saved": "Saved.",
+    "variants": "Variants (SKU and stock per combination)",
+    "noVariants": "No variants yet.",
+    "any": "Any",
+    "sku": "SKU",
+    "saveVariant": "Save variant",
+    "remove": "Remove",
+    "variantHint": "A variant with the same combination is updated. \"Any\" isn't part of the combination.",
+    "soldOut": "Sold out",
+    "digitalTitle": "Download files (digital product)",
+    "digitalIntro": "The buyer sees the files on the order page only after you mark the order ready. Nobody else can download them.",
+    "noFiles": "No files attached yet.",
+    "downloads": "Your downloads",
+    "downloadsWait": "The files appear here once the business marks the order ready.",
+    "e_invalid": "Invalid number.",
+    "e_forbidden": "Not allowed.",
+    "e_failed": "Not saved. Try again.",
+    "e_variant": "Pick at least one value for the combination.",
+    "e_skuTaken": "That SKU is already used on this product."
   }
 }

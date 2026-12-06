@@ -44,7 +44,7 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
   const { data: o } = await supabase.from("orders").select("*").eq("id", id).in("buyer_org_id", ws.map((w) => w.id)).maybeSingle();
   if (!o) notFound();
   const [{ data: items }, { data: names }, { data: page }, { data: proofs }, { data: decisions, error: decisionsError }, { data: review }, { data: events }] = await Promise.all([
-    supabase.from("order_items").select("id,title,selection,price,spec_snapshot,offering_id,category_id,brief,offerings(cover_path)").eq("order_id", id),
+    supabase.from("order_items").select("id,title,selection,price,spec_snapshot,offering_id,category_id,brief,offerings(cover_path,kind)").eq("order_id", id),
     supabase.rpc("org_display_names", { p_ids: [o.vendor_org_id] }),
     supabase.from("vendor_pages").select("logo_path").eq("org_id", o.vendor_org_id).maybeSingle(),
     supabase.from("file_assets").select("id,name,created_at").eq("entity_type", "order").eq("entity_id", id).eq("purpose", "proof").is("deleted_at", null).order("created_at", { ascending: false }),
@@ -75,6 +75,9 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
   const infoAsked = editable && !!lastAsk && !answered;
   const infoNote = lastAsk?.note?.split("\n").slice(1).join("\n") ?? "";
   const tbi = await getTranslations("briefInfo");
+  const tinv = await getTranslations("inventory");
+  const digitalItems = (items ?? []).filter((i) => i.offering_id && (i as { offerings?: { kind?: string } | null }).offerings?.kind === "digital");
+  const released = ["ready", "shipped", "delivered", "completed"].includes(o.status);
   const briefs = new Map<string, BriefField[]>();
   if (editable) await Promise.all((items ?? []).map(async (i) => {
     const { data: tpl } = await supabase.rpc("brief_for_category", { p_category: (i as { category_id: string }).category_id });
@@ -183,6 +186,15 @@ export default async function TrackOrder({ params }: { params: Promise<{ locale:
             </dl>
             {!payments && <p className="mt-3 rounded-[12px] bg-cream p-3 text-sm text-ink-soft">{t("payNote")}</p>}
           </section>
+          {digitalItems.length > 0 && (
+            <section aria-labelledby="dl" className="rounded-[24px] bg-paper p-5 ring-1 ring-line" data-testid="downloads">
+              <h2 id="dl" className="text-lg font-extrabold">{tinv("downloads")}</h2>
+              {released ? (
+                <div className="mt-3 grid gap-4">{await Promise.all(digitalItems.map(async (i) => (
+                  <div key={i.id}><p className="mb-2 font-semibold">{i.title}</p><FileList entityType="offering" entityId={i.offering_id!} emptyText={tinv("noFiles")} /></div>)))}</div>
+              ) : <p className="mt-2 text-sm text-ink-soft">{tinv("downloadsWait")}</p>}
+            </section>
+          )}
           {payments && <CustomerPayment orderId={o.id} status={o.status} />}
 
           {/* Files */}

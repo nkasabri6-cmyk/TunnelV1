@@ -13,7 +13,7 @@ export type OrderState = { error?: string; ok?: string; detail?: string } | null
 function orderError(message: string | undefined): string {
   const m = (message ?? "").toLowerCase();
   for (const [needle, key] of [
-    ["not open", "notOpen"], ["brief incomplete", "briefIncomplete"], ["price unavailable", "priceChanged"],
+    ["not open", "notOpen"], ["out of stock", "outOfStock"], ["brief incomplete", "briefIncomplete"], ["price unavailable", "priceChanged"],
     ["address required", "addressRequired"], ["own workspace", "ownWorkspace"], ["fulfillment not offered", "fulfillmentNotOffered"],
     ["no longer available", "unavailable"], ["vendor unavailable", "unavailable"], ["quote expired", "expired"],
     ["note is required", "noteRequired"], ["proof not approved", "proofNotApproved"], ["transition not allowed", "notAllowed"], ["cannot quote", "cannotQuote"],
@@ -42,6 +42,8 @@ export async function addToCart(input: { offeringId: string; selection: unknown;
   const supabase = await createClient();
   const priced = await supabase.rpc("price_offering", { p_offering: p.data.offeringId, p_sel: p.data.selection });
   if (!priced.data?.ok) return { error: "priceChanged" };
+  const { data: avail } = await supabase.rpc("offering_available", { p_offering: p.data.offeringId, p_selection: p.data.selection });
+  if (typeof avail === "number" && avail < Number((p.data.selection as { quantity?: number }).quantity ?? 1)) return { error: "outOfStock" };
   const { count } = await supabase.from("cart_items").select("*", { count: "exact", head: true }).eq("user_id", user.id);
   if ((count ?? 0) >= 50) return { error: "cartFull" };
   const { error } = await supabase.from("cart_items").insert({ user_id: user.id, offering_id: p.data.offeringId, selection: p.data.selection, brief: p.data.brief });

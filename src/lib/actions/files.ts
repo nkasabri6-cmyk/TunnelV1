@@ -6,12 +6,12 @@ import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/lib/session";
 import { contentMatches, MAX_FILE_BYTES, resolveMime, storageKey, type AllowedMime } from "@/lib/files/rules";
 
-export type FileTarget = { orgId: string; entityType: "order" | "project" | "ticket" | "conversation" | "vendor_application" | "brand" | "team_channel"; entityId: string };
+export type FileTarget = { orgId: string; entityType: "order" | "project" | "ticket" | "conversation" | "vendor_application" | "brand" | "team_channel" | "offering"; entityId: string };
 export type Purpose = "general" | "print_file" | "reference" | "deliverable" | "proof" | "evidence" | "document";
 type Fail = { error: "forbidden" | "type" | "size" | "content" | "missing" | "generic" };
 
 const target = z.object({
-  orgId: z.uuid(), entityType: z.enum(["order", "project", "ticket", "conversation", "vendor_application", "brand", "team_channel"]), entityId: z.uuid(),
+  orgId: z.uuid(), entityType: z.enum(["order", "project", "ticket", "conversation", "vendor_application", "brand", "team_channel", "offering"]), entityId: z.uuid(),
 });
 const purpose = z.enum(["general", "print_file", "reference", "deliverable", "proof", "evidence", "document"]);
 const SVG_TEXT_LIMIT = 2 * 1024 * 1024;

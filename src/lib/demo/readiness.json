@@ -81,9 +81,9 @@
   "id": "7",
   "title": "מנוע מסחר ומכירת מוצרים",
   "counts": {
-   "done": 12,
+   "done": 15,
    "built": 1,
-   "partial": 6,
+   "partial": 3,
    "db": 0,
    "external": 0,
    "missing": 0

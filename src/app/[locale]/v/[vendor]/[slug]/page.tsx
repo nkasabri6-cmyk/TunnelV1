@@ -11,7 +11,7 @@ import { shekel } from "@/lib/domain/pricing";
 import type { Locale } from "@/i18n/routing";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
-import { ProductPurchase } from "@/components/store/product-purchase";
+import { ProductPurchase, type Inventory } from "@/components/store/product-purchase";
 import { getCategoryTree } from "@/lib/data/catalog";
 import { offering, vendor as getVendor } from "@/lib/data/store";
 import { categoryArt, mediaUrl } from "@/lib/media";
@@ -52,6 +52,12 @@ export default async function ProductPage({ params }: P) {
     supabase.rpc("brief_for_category", { p_category: f.category_id }),
     getUser(),
   ]);
+  const [{ data: stockRow }, { data: variants }] = await Promise.all([
+    supabase.from("offerings").select("stock").eq("id", f.id).maybeSingle(),
+    supabase.from("offering_variants").select("options,sku,stock").eq("offering_id", f.id),
+  ]);
+  const inventory = (stockRow?.stock != null || (variants ?? []).some((v) => v.stock != null))
+    ? { stock: (stockRow?.stock ?? null) as number | null, variants: (variants ?? []) as Inventory["variants"] } : undefined;
   const briefFields = [...((briefTpl as { fields?: BriefField[] } | null)?.fields ?? []), ...(((f as { brief_fields?: BriefField[] }).brief_fields) ?? [])];
 
   const v = await getVendor(d.vendor.slug);
@@ -111,7 +117,7 @@ export default async function ProductPage({ params }: P) {
           </div>
           <section aria-label={t("configure")} className="px-5 sm:px-0 lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-[20px] bg-paper p-5 shadow-[0_6px_28px_-14px_rgb(34_34_34/0.28)] ring-1 ring-line sm:p-7">
-              <ProductPurchase quantityLabel={f.kind === "subscription" ? (await getTranslations("packages"))("monthsLabel") : undefined} offeringId={f.id} vendorId={d.vendor.id} categoryId={f.category_id} config={cfg} leadDays={f.lead_time_days}
+              <ProductPurchase inventory={inventory} digital={f.kind === "digital"} quantityLabel={f.kind === "subscription" ? (await getTranslations("packages"))("monthsLabel") : undefined} offeringId={f.id} vendorId={d.vendor.id} categoryId={f.category_id} config={cfg} leadDays={f.lead_time_days}
                 vatExempt={d.vendor.vat_exempt} ordersOpen={!!flag?.enabled} loggedIn={!!user} briefFields={briefFields}
                 nextPath={`/v/${d.vendor.slug}/${slug}`} />
             </div>
